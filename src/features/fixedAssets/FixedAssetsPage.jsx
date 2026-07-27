@@ -14,7 +14,6 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { apiBaseURL } from '../../lib/apiClient';
 
 const EMPTY_ARRAY = [];
 const CATEGORY_LABELS = {
@@ -142,7 +141,7 @@ export function FixedAssetsPage() {
   });
 
   const handleDownload = async () => {
-    const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+    const logoUrl = user?.schoolLogoUrl || null;
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
       generateAccountingReportPdf({

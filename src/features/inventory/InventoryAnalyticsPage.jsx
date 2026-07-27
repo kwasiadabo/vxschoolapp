@@ -10,7 +10,6 @@ import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 // Same validated palette + theme wiring as Expense/Payment/Bill analytics —
@@ -102,7 +101,7 @@ export function InventoryAnalyticsPage() {
   const lowStock = analytics?.lowStockItems || [];
   const s = analytics?.summary;
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     setExporting(true);

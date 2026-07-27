@@ -8,7 +8,6 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { printReport, useClearPrintClassAfterPrint } from '../accounting/usePrintDocument';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -44,7 +43,7 @@ export function AdmissionPaymentsReportPage() {
   const selectedClass = classes.find((c) => c.id === range.classId);
   const scopeLabel = selectedClass?.name || selectedLevel?.name || 'All classes';
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     setExporting(true);

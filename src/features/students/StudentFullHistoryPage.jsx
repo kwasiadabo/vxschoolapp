@@ -10,7 +10,6 @@ import { OUTCOME_LABELS, VACCINE_LABELS } from '../health/constants';
 import { printReport, useClearPrintClassAfterPrint } from '../accounting/usePrintDocument';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { formatGHS } from '../../lib/formatCurrency';
-import { apiBaseURL } from '../../lib/apiClient';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
@@ -52,7 +51,7 @@ export function StudentFullHistoryPage() {
     if (!history) return;
     setExporting(true);
     try {
-      const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+      const logoUrl = user?.schoolLogoUrl || null;
       const [logoDataUrl, studentPhotoDataUrl] = await Promise.all([
         loadImageAsDataUrl(logoUrl),
         loadImageAsDataUrl(history.profile.photoUrl),

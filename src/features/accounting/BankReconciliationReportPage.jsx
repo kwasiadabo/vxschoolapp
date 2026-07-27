@@ -8,7 +8,6 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
 
@@ -34,7 +33,7 @@ export function BankReconciliationReportPage() {
     queryFn: () => fetchBankReconciliationReport(id),
   });
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleExportCsv = () => exportRowsAsCsv({
     filename: `bank-reconciliation-${report.cashAccount.name.replace(/[^a-z0-9]+/gi, '-')}-${report.statementDate}`,

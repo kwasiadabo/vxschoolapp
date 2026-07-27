@@ -7,7 +7,6 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { formatDateTime } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const TYPE_LABELS = { RESTOCK: 'Restock', ISSUE: 'Issued' };
@@ -41,7 +40,7 @@ export function StockMovementHistoryModal({ item, onClose }) {
     return () => window.removeEventListener('afterprint', clearPrintClass);
   }, []);
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     setExporting(true);

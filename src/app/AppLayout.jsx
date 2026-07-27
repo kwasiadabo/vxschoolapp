@@ -3,7 +3,6 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../store/AuthContext';
 import { useTenantAccent } from '../store/useTenantAccent';
-import { apiBaseURL } from '../lib/apiClient';
 import { SchoolMarkIcon } from '../features/auth/icons';
 import { fetchOpenIssueCount } from '../features/issues/api';
 import { fetchNotifications } from '../features/notifications/api';
@@ -1317,7 +1316,7 @@ export function AppLayout() {
   // link all close it again.
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const brandName = isPlatform ? 'VX School' : user?.schoolName || 'Your School';
-  const brandLogo = !isPlatform && user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const brandLogo = !isPlatform && user?.schoolLogoUrl || null;
   const isSchoolAdmin = hasRole('SCHOOL_ADMIN');
   // Accountant/Headmaster don't get the full SCHOOL_ADMIN nav, but still
   // need to reach Financials — checked separately rather than folded into

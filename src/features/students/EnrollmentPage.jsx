@@ -10,7 +10,6 @@ import { Modal } from '../../components/Modal';
 import { StudentForm, emptyStudentForm, studentFormFromRecord } from './StudentForm';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const STATUS_LABELS = {
@@ -61,7 +60,7 @@ export function EnrollmentPage() {
     });
   }, [students, filters]);
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     setExporting(true);

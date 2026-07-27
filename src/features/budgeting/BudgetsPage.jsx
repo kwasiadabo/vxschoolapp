@@ -14,7 +14,6 @@ import { formatDateTime } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { apiBaseURL } from '../../lib/apiClient';
 
 const EMPTY_ARRAY = [];
 const emptyLine = { accountId: '', termId: '', budgetedAmount: '' };
@@ -116,7 +115,7 @@ export function BudgetsPage() {
 
   const handleDownload = async () => {
     if (!vsActual || !selectedBudget) return;
-    const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+    const logoUrl = user?.schoolLogoUrl || null;
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
       generateAccountingReportPdf({

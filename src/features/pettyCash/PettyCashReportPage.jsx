@@ -7,7 +7,6 @@ import { generatePettyCashReportPdf } from './pettyCashReportPdf';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -54,7 +53,7 @@ export function PettyCashReportPage() {
   const selectedItem = expenseItems.find((i) => i.id === range.expenseItemId);
   const scopeLabel = selectedItem?.name || 'All categories';
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     setExporting(true);

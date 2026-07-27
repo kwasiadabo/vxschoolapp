@@ -9,7 +9,6 @@ import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 
 const EMPTY_ARRAY = [];
 const EMPTY_TOTALS = {};
@@ -25,7 +24,7 @@ export function APAgingPage() {
   const totalsByBucket = data?.totalsByBucket ?? EMPTY_TOTALS;
 
   useClearPrintClassAfterPrint();
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleExportCsv = () => exportRowsAsCsv({
     filename: 'ap-aging',

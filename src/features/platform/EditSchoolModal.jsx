@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Modal } from '../../components/Modal';
 import { updateSchool } from './api';
-import { apiBaseURL } from '../../lib/apiClient';
 import { AlertIcon } from '../auth/icons';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
@@ -12,7 +11,7 @@ const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
 
 function logoSrc(logoUrl) {
-  return logoUrl ? `${apiBaseURL}${logoUrl}` : null;
+  return logoUrl || null;
 }
 
 // `school` is the row being edited (from the schools list), or null when

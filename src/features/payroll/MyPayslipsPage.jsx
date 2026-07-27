@@ -7,7 +7,6 @@ import { formatDate } from '../../lib/formatDate';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 
 const EMPTY_ARRAY = [];
 
@@ -25,7 +24,7 @@ export function MyPayslipsPage() {
   });
 
   const handleOpenPdf = async (payslip, mode) => {
-    const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+    const logoUrl = user?.schoolLogoUrl || null;
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
       downloadPayslipPdf({

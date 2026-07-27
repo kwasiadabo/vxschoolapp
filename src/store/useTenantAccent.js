@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { useTheme } from './ThemeContext';
-import { apiBaseURL } from '../lib/apiClient';
 import { extractDominantHue, applyTenantAccent } from '../lib/tenantAccentColor';
 
 // Mounted once in AppLayout — re-derives the accent color whenever the
@@ -19,7 +18,7 @@ export function useTenantAccent() {
       return undefined;
     }
 
-    extractDominantHue(`${apiBaseURL}${logoUrl}`).then((hue) => {
+    extractDominantHue(logoUrl).then((hue) => {
       if (!cancelled) applyTenantAccent(hue, theme);
     });
 

@@ -4,7 +4,6 @@ import {
   fetchSchools, provisionSchool, blockSchool, suspendSchool, deactivateSchool, reactivateSchool,
 } from './api';
 import { EditSchoolModal } from './EditSchoolModal';
-import { apiBaseURL } from '../../lib/apiClient';
 import { AlertIcon } from '../auth/icons';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
@@ -50,7 +49,7 @@ function SchoolMarkIcon() {
 }
 
 function logoSrc(logoUrl) {
-  return logoUrl ? `${apiBaseURL}${logoUrl}` : null;
+  return logoUrl || null;
 }
 
 export function SchoolsPage() {

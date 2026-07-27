@@ -1,7 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../store/AuthContext';
-import { apiBaseURL } from '../lib/apiClient';
 import { SchoolMarkIcon } from '../features/auth/icons';
 import { fetchParentIssues } from '../features/parentPortal/api';
 import { fetchNotifications } from '../features/notifications/api';
@@ -172,7 +171,7 @@ function ParentFooter({ user, brandLogo }) {
 // first thing a parent sees, no browser chrome around it.
 export function ParentLayout() {
   const { user, logout } = useAuth();
-  const brandLogo = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const brandLogo = user?.schoolLogoUrl || null;
 
   const { data: issues = [] } = useQuery({
     queryKey: ['parent-issues'],

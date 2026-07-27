@@ -8,7 +8,6 @@ import { MarkSheetReportDocument } from './MarkSheetReportDocument';
 import { generateMarkSheetPdf, loadImageAsDataUrl } from './markSheetPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const EMPTY_ARRAY = [];
@@ -177,7 +176,7 @@ export function MarkSheetReportPage() {
   const selectedTerm = terms.find((t) => t.id === termId);
   const teacherName = grid?.assignedTeacher?.fullName || null;
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   useEffect(() => {
     const clearPrintClass = () => document.body.classList.remove('printing-document');

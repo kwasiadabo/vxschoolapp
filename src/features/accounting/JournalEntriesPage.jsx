@@ -10,7 +10,6 @@ import { generateAccountingReportPdf } from './reportPdf';
 import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
-import { apiBaseURL } from '../../lib/apiClient';
 
 const EMPTY_ARRAY = [];
 
@@ -142,7 +141,7 @@ export function JournalEntriesPage() {
     rows: entries,
   });
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     try {

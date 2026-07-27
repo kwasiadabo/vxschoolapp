@@ -14,7 +14,6 @@ import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
 import { useTheme } from '../../store/ThemeContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const EMPTY_ARRAY = [];
@@ -147,7 +146,7 @@ export function ReversalsReportPage() {
     rows: filteredRows,
   });
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     try {

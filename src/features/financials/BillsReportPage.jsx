@@ -7,7 +7,6 @@ import { generateBillsReportPdf } from './reportPdf';
 import { loadImageAsDataUrl } from './billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const emptyScope = { academicYearId: '', termId: '', levelId: 'all', classId: 'all' };
@@ -87,7 +86,7 @@ export function BillsReportPage() {
   const selectedClass = classes.find((c) => c.id === scope.classId);
   const scopeLabel = selectedClass?.name || selectedLevel?.name || 'All classes';
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     setExporting(true);

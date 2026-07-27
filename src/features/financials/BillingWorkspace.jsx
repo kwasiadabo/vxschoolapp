@@ -13,7 +13,6 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useAuth } from '../../store/AuthContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { generateClassBillsPdf, loadImageAsDataUrl } from './billPdf';
 import { BillDocument } from './BillDocument';
@@ -136,7 +135,7 @@ export function BillingWorkspace({ allowBulkGenerate }) {
     };
   }, [classes, levels, academicYears, terms, listFilters.classId, scope.academicYearId, scope.termId]);
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownloadClassBillsPdf = async () => {
     setExportingPdf(true);

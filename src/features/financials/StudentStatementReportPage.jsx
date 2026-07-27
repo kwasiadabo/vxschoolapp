@@ -8,7 +8,6 @@ import { generateStudentStatementPdf } from './reportPdf';
 import { loadImageAsDataUrl } from './billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -49,7 +48,7 @@ export function StudentStatementReportPage() {
     return () => window.removeEventListener('afterprint', clearPrintClass);
   }, []);
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     if (!data) return;

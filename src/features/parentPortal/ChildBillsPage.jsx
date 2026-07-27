@@ -9,7 +9,6 @@ import { BillDocument } from '../financials/BillDocument';
 import { generateClassBillsPdf, loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const EMPTY_ARRAY = [];
@@ -38,7 +37,7 @@ export function ChildBillsPage() {
     enabled: !!studentId,
   });
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   useEffect(() => {
     const clearPrintClass = () => document.body.classList.remove('printing-document');

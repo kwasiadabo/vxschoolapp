@@ -8,7 +8,6 @@ import { loadImageAsDataUrl } from './billPdf';
 import { Modal } from '../../components/Modal';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { formatGHS } from '../../lib/formatCurrency';
 
@@ -79,7 +78,7 @@ export function DebtorsReportPage() {
     prev.includes(studentId) ? prev.filter((id) => id !== studentId) : [...prev, studentId]
   ));
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     setExporting(true);

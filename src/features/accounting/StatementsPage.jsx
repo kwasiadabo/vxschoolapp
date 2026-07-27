@@ -12,7 +12,6 @@ import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 
 const EMPTY_ARRAY = [];
 
@@ -69,7 +68,7 @@ function useReportExport() {
   const { user } = useAuth();
   const toast = useToast();
   const [exporting, setExporting] = useState(false);
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const download = async (buildPdf) => {
     setExporting(true);

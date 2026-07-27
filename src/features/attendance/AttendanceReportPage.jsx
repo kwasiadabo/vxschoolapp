@@ -5,7 +5,6 @@ import { fetchAcademicYears, fetchTerms, fetchClasses } from '../academic/api';
 import { generateAttendanceReportPdf, loadImageAsDataUrl } from './attendanceReportPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { MONTHS, formatDateTime } from '../../lib/formatDate';
 
@@ -90,7 +89,7 @@ export function AttendanceReportPage() {
   const selectedClass = classOptions.find((c) => c.id === classId);
   const selectedTerm = terms.find((t) => t.id === termId);
   const selectedAcademicYear = academicYears.find((y) => y.id === academicYearId);
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   useEffect(() => {
     const clearPrintClass = () => document.body.classList.remove('printing-document');

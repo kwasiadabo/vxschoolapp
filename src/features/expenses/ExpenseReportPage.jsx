@@ -6,7 +6,6 @@ import { generateExpenseReportPdf } from './expenseReportPdf';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { apiBaseURL } from '../../lib/apiClient';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -48,7 +47,7 @@ export function ExpenseReportPage() {
   const selectedItem = expenseItems.find((i) => i.id === range.expenseItemId);
   const scopeLabel = selectedItem?.name || 'All expense items';
 
-  const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+  const logoUrl = user?.schoolLogoUrl || null;
 
   const handleDownload = async () => {
     setExporting(true);

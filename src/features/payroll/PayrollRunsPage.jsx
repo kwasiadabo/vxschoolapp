@@ -16,7 +16,6 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { apiBaseURL } from '../../lib/apiClient';
 
 const EMPTY_ARRAY = [];
 const emptyForm = { payPeriodStart: '', payPeriodEnd: '', payPeriodLabel: '' };
@@ -149,7 +148,7 @@ export function PayrollRunsPage() {
 
   const handleDownloadRegister = async () => {
     if (!selectedRun) return;
-    const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+    const logoUrl = user?.schoolLogoUrl || null;
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
       generateAccountingReportPdf({
@@ -203,7 +202,7 @@ export function PayrollRunsPage() {
 
   const handleSsnitReturnPdf = async (mode = 'download') => {
     if (!selectedRun) return;
-    const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+    const logoUrl = user?.schoolLogoUrl || null;
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
       const rows = statutoryReturnRows();
@@ -260,7 +259,7 @@ export function PayrollRunsPage() {
 
   const handlePayeReturnPdf = async (mode = 'download') => {
     if (!selectedRun) return;
-    const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+    const logoUrl = user?.schoolLogoUrl || null;
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
       const rows = statutoryReturnRows();
@@ -336,7 +335,7 @@ export function PayrollRunsPage() {
 
   const handleNonStatutoryDeductionsPdf = async (mode = 'download') => {
     if (!selectedRun) return;
-    const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+    const logoUrl = user?.schoolLogoUrl || null;
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
       const rows = nonStatutoryDeductionRows();
@@ -399,7 +398,7 @@ export function PayrollRunsPage() {
 
   const handleAllowancesReportPdf = async (mode = 'download') => {
     if (!selectedRun) return;
-    const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+    const logoUrl = user?.schoolLogoUrl || null;
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
       const rows = allowanceBeneficiaryRows();
@@ -470,7 +469,7 @@ export function PayrollRunsPage() {
 
   const handleSalaryAdvicePdf = async (mode = 'download') => {
     if (!selectedRun) return;
-    const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+    const logoUrl = user?.schoolLogoUrl || null;
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
       const groups = salaryAdviceGroups();
@@ -523,7 +522,7 @@ export function PayrollRunsPage() {
   };
 
   const handleViewPayslip = async (payslip) => {
-    const logoUrl = user?.schoolLogoUrl ? `${apiBaseURL}${user.schoolLogoUrl}` : null;
+    const logoUrl = user?.schoolLogoUrl || null;
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
       downloadPayslipPdf({
