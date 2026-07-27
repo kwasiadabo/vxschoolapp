@@ -1,0 +1,89 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchMessageBatches } from './api';
+import { formatDate } from '../../lib/formatDate';
+
+const AUDIENCE_LABELS = { PARENTS: 'Parents', TEACHERS: 'Teachers' };
+const SOURCE_LABELS = { COMPOSE: 'Compose', DEBT_REMINDER: 'Debt reminder' };
+
+export function MessageHistoryPage() {
+  const [audienceFilter, setAudienceFilter] = useState('all');
+  const [sourceFilter, setSourceFilter] = useState('all');
+
+  const { data: batches = [], isLoading } = useQuery({
+    queryKey: ['message-batches', audienceFilter, sourceFilter],
+    queryFn: () => fetchMessageBatches({
+      audience: audienceFilter !== 'all' ? audienceFilter : undefined,
+      source: sourceFilter !== 'all' ? sourceFilter : undefined,
+    }),
+  });
+
+  return (
+    <div>
+      <div className="page-header-row">
+        <h2>Message History</h2>
+      </div>
+      <p className="dashboard-subhead">
+        A record of every SMS/email batch sent from this school, newest first.
+      </p>
+
+      <div className="table-toolbar">
+        <select value={audienceFilter} onChange={(e) => setAudienceFilter(e.target.value)}>
+          <option value="all">All audiences</option>
+          <option value="PARENTS">Parents</option>
+          <option value="TEACHERS">Teachers</option>
+        </select>
+        <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)}>
+          <option value="all">All sources</option>
+          <option value="COMPOSE">Compose</option>
+          <option value="DEBT_REMINDER">Debt reminder</option>
+        </select>
+      </div>
+
+      {isLoading ? (
+        <p>Loading…</p>
+      ) : (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Audience</th>
+                <th>Source</th>
+                <th>Subject / Message</th>
+                <th>Recipients</th>
+                <th>SMS</th>
+                <th>Email</th>
+                <th>Sent by</th>
+              </tr>
+            </thead>
+            <tbody>
+              {batches.map((batch, index) => (
+                <tr key={batch.id}>
+                  <td className="cell-muted">{index + 1}</td>
+                  <td className="cell-muted">{formatDate(batch.createdAt)}</td>
+                  <td>{AUDIENCE_LABELS[batch.audience] || batch.audience}</td>
+                  <td><span className="badge">{SOURCE_LABELS[batch.source] || batch.source}</span></td>
+                  <td>
+                    {batch.subject && <strong>{batch.subject}</strong>}
+                    <div className="cell-muted">{(batch.messageTemplate || '').slice(0, 80)}{(batch.messageTemplate || '').length > 80 ? '…' : ''}</div>
+                  </td>
+                  <td>{batch.recipientCount}</td>
+                  <td>{batch.smsRequested ? `${batch.smsSent} sent / ${batch.smsFailed} failed` : '—'}</td>
+                  <td>{batch.emailRequested ? `${batch.emailSent} sent / ${batch.emailFailed} failed` : '—'}</td>
+                  <td className="cell-muted">{batch.sentBy?.fullName || batch.sentBy?.email || '—'}</td>
+                </tr>
+              ))}
+              {batches.length === 0 && (
+                <tr>
+                  <td colSpan={9} className="cell-muted">No messages sent yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

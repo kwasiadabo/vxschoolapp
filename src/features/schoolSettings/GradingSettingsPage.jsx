@@ -1,0 +1,318 @@
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  fetchGradingSettings, updateGradingWeights, updateGradeBands, updateClassworkSource,
+} from '../assessment/api';
+import { useToast } from '../../store/ToastContext';
+import { getErrorMessage } from '../../lib/errorMessage';
+
+function makeBandId() {
+  return Math.random().toString(36).slice(2);
+}
+
+// Common splits schools actually use — a quick-pick shortcut for the
+// underlying percentage inputs, not a replacement for them; any custom split
+// is still just a matter of typing a different number in the first field.
+const WEIGHT_PRESETS = [30, 40, 50, 60, 70];
+
+export function GradingSettingsPage() {
+  const toast = useToast();
+  const queryClient = useQueryClient();
+
+  const [caPercent, setCaPercent] = useState('30');
+  const [examPercent, setExamPercent] = useState('70');
+  const [bands, setBands] = useState([]);
+  const [classworkSourceMode, setClassworkSourceMode] = useState('MANUAL');
+  const [classworkPercent, setClassworkPercent] = useState('50');
+  const [projectPercent, setProjectPercent] = useState('50');
+
+  const { data, isLoading } = useQuery({ queryKey: ['grading-settings'], queryFn: fetchGradingSettings });
+
+  useEffect(() => {
+    if (!data) return;
+    setCaPercent(String(Math.round(data.caWeight * 100)));
+    setExamPercent(String(Math.round(data.examWeight * 100)));
+    setBands(data.gradeBands.map((b) => ({ ...b, key: makeBandId() })));
+    setClassworkSourceMode(data.classworkSourceMode);
+    setClassworkPercent(String(Math.round(data.classworkWeight * 100)));
+    setProjectPercent(String(Math.round(data.projectWeight * 100)));
+  }, [data]);
+
+  const weightsMutation = useMutation({
+    mutationFn: updateGradingWeights,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['grading-settings'] });
+      toast.success('Grading weights saved.');
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to save weights.')),
+  });
+
+  const classworkSourceMutation = useMutation({
+    mutationFn: updateClassworkSource,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['grading-settings'] });
+      toast.success('Classwork source saved.');
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to save classwork source.')),
+  });
+
+  const bandsMutation = useMutation({
+    mutationFn: updateGradeBands,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['grading-settings'] });
+      toast.success('Grade scale saved.');
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to save grade scale.')),
+  });
+
+  const handleCaChange = (value) => {
+    setCaPercent(value);
+    const numeric = Number(value);
+    if (!Number.isNaN(numeric)) setExamPercent(String(100 - numeric));
+  };
+
+  const handleSaveWeights = (e) => {
+    e.preventDefault();
+    const ca = Number(caPercent) / 100;
+    const exam = Number(examPercent) / 100;
+    weightsMutation.mutate({ caWeight: ca, examWeight: exam });
+  };
+
+  const handleClassworkPercentChange = (value) => {
+    setClassworkPercent(value);
+    const numeric = Number(value);
+    if (!Number.isNaN(numeric)) setProjectPercent(String(100 - numeric));
+  };
+
+  const handleSaveClassworkSource = (e) => {
+    e.preventDefault();
+    classworkSourceMutation.mutate({
+      classworkSourceMode,
+      classworkWeight: Number(classworkPercent) / 100,
+      projectWeight: Number(projectPercent) / 100,
+    });
+  };
+
+  const updateBand = (key, field, value) => {
+    setBands((prev) => prev.map((b) => (b.key === key ? { ...b, [field]: value } : b)));
+  };
+
+  const addBand = () => {
+    setBands((prev) => [...prev, {
+      key: makeBandId(), minScore: '', maxScore: '', grade: '', remark: '',
+    }]);
+  };
+
+  const removeBand = (key) => {
+    setBands((prev) => prev.filter((b) => b.key !== key));
+  };
+
+  const handleSaveBands = (e) => {
+    e.preventDefault();
+    bandsMutation.mutate(bands.map(({ key: _key, ...band }) => band));
+  };
+
+  if (isLoading) return <p>Loading…</p>;
+
+  return (
+    <div>
+      <div className="page-header-row">
+        <h2>Grading Settings</h2>
+      </div>
+      <p className="dashboard-subhead">
+        Configure how classwork and exam marks are weighted, and the grade scale used on report cards and mark
+        sheets.
+      </p>
+
+      <form className="modal-form" style={{ maxWidth: 480 }} onSubmit={handleSaveWeights}>
+        <h3>Classwork / Exam weighting</h3>
+        <div className="fee-amount-scope-row">
+          <div className="form-field">
+            <label htmlFor="ca-percent">Classwork (%)</label>
+            <input
+              id="ca-percent"
+              type="number"
+              min="1"
+              max="99"
+              value={caPercent}
+              onChange={(e) => handleCaChange(e.target.value)}
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor="exam-percent">Exam (%)</label>
+            <input id="exam-percent" type="number" value={examPercent} disabled />
+          </div>
+        </div>
+        <div className="row-actions">
+          {WEIGHT_PRESETS.map((preset) => (
+            <button
+              type="button"
+              key={preset}
+              className="button-link"
+              onClick={() => handleCaChange(String(preset))}
+            >
+              {preset}/{100 - preset}
+            </button>
+          ))}
+        </div>
+        <p className="form-field-hint">The two must sum to 100% — the exam percentage is filled in automatically.</p>
+        <div className="modal-actions">
+          <button type="submit" disabled={weightsMutation.isPending}>
+            {weightsMutation.isPending ? 'Saving…' : 'Save weighting'}
+          </button>
+        </div>
+      </form>
+
+      <form className="modal-form" style={{ maxWidth: 480 }} onSubmit={handleSaveClassworkSource}>
+        <h3>Classwork source</h3>
+        <p className="form-field-hint">
+          Choose whether the &quot;Classwork&quot; figure on Exam Scores is typed in by the teacher, or worked out
+          automatically from the Classwork and Project score grids.
+        </p>
+        <div className="form-field">
+          <label id="classwork-source-label">Classwork source</label>
+          <div className="radio-option-group" role="radiogroup" aria-labelledby="classwork-source-label">
+            <label className={`radio-option${classworkSourceMode === 'MANUAL' ? ' active' : ''}`}>
+              <input
+                type="radio"
+                name="classwork-source"
+                value="MANUAL"
+                checked={classworkSourceMode === 'MANUAL'}
+                onChange={() => setClassworkSourceMode('MANUAL')}
+              />
+              <span className="radio-option-body">
+                <span className="radio-option-label">Manual entry</span>
+                <span className="radio-option-hint">Teachers type the classwork mark directly, as today.</span>
+              </span>
+            </label>
+            <label className={`radio-option${classworkSourceMode === 'COMPUTED' ? ' active' : ''}`}>
+              <input
+                type="radio"
+                name="classwork-source"
+                value="COMPUTED"
+                checked={classworkSourceMode === 'COMPUTED'}
+                onChange={() => setClassworkSourceMode('COMPUTED')}
+              />
+              <span className="radio-option-body">
+                <span className="radio-option-label">Computed from Classwork + Project</span>
+                <span className="radio-option-hint">
+                  Averaged from the Classwork and Project score grids, blended by the weights below.
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        {classworkSourceMode === 'COMPUTED' && (
+          <>
+            <div className="fee-amount-scope-row">
+              <div className="form-field">
+                <label htmlFor="classwork-percent">Classwork average (%)</label>
+                <input
+                  id="classwork-percent"
+                  type="number"
+                  min="1"
+                  max="99"
+                  value={classworkPercent}
+                  onChange={(e) => handleClassworkPercentChange(e.target.value)}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="project-percent">Project average (%)</label>
+                <input id="project-percent" type="number" value={projectPercent} disabled />
+              </div>
+            </div>
+            <div className="row-actions">
+              {WEIGHT_PRESETS.map((preset) => (
+                <button
+                  type="button"
+                  key={preset}
+                  className="button-link"
+                  onClick={() => handleClassworkPercentChange(String(preset))}
+                >
+                  {preset}/{100 - preset}
+                </button>
+              ))}
+            </div>
+            <p className="form-field-hint">
+              If a student has no Project scores yet (or no Classwork scores), the mark uses whichever category is
+              available on its own until both are recorded.
+            </p>
+          </>
+        )}
+
+        <div className="modal-actions">
+          <button type="submit" disabled={classworkSourceMutation.isPending}>
+            {classworkSourceMutation.isPending ? 'Saving…' : 'Save classwork source'}
+          </button>
+        </div>
+      </form>
+
+      <form className="modal-form" onSubmit={handleSaveBands}>
+        <h3>Grade scale</h3>
+        <div className="table-scroll">
+          <table className="fee-grid">
+            <thead>
+              <tr>
+                <th>Min score</th>
+                <th>Max score</th>
+                <th>Grade</th>
+                <th>Remark</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {bands.map((band) => (
+                <tr key={band.key}>
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      className="fee-grid-input"
+                      value={band.minScore}
+                      onChange={(e) => updateBand(band.key, 'minScore', e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      className="fee-grid-input"
+                      value={band.maxScore}
+                      onChange={(e) => updateBand(band.key, 'maxScore', e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      className="fee-grid-input"
+                      value={band.grade}
+                      onChange={(e) => updateBand(band.key, 'grade', e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      className="fee-grid-input"
+                      value={band.remark}
+                      onChange={(e) => updateBand(band.key, 'remark', e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <button type="button" className="button-link" onClick={() => removeBand(band.key)}>Remove</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="modal-actions">
+          <button type="button" onClick={addBand}>Add band</button>
+          <button type="submit" disabled={bandsMutation.isPending}>
+            {bandsMutation.isPending ? 'Saving…' : 'Save grade scale'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

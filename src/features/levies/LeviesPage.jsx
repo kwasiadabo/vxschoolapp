@@ -1,0 +1,407 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
+import {
+  fetchLevies, createLevy, updateLevy, closeLevy, reopenLevy, deleteLevy, fetchLevy,
+} from './api';
+import { fetchAcademicYears, fetchLevels, fetchClasses } from '../academic/api';
+import { formatGHS } from '../../lib/formatCurrency';
+import { formatDate } from '../../lib/formatDate';
+import { useToast } from '../../store/ToastContext';
+import { useConfirm } from '../../store/ConfirmContext';
+import { getErrorMessage } from '../../lib/errorMessage';
+
+const EMPTY_ARRAY = [];
+
+const TARGET_TYPE_LABELS = { SCHOOL: 'Entire school', CLASS: 'Specific classes' };
+
+const emptyForm = {
+  name: '', description: '', academicYearId: '', targetType: 'SCHOOL', amountPesewas: '', startDate: '', dueDate: '',
+};
+
+export function LeviesPage() {
+  const navigate = useNavigate();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const queryClient = useQueryClient();
+
+  const [editingLevyId, setEditingLevyId] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [classAmountsDraft, setClassAmountsDraft] = useState({});
+  const [scopePanelOpen, setScopePanelOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('all');
+
+  const { data: academicYears = EMPTY_ARRAY } = useQuery({ queryKey: ['academic-years'], queryFn: fetchAcademicYears });
+  const { data: levels = EMPTY_ARRAY } = useQuery({ queryKey: ['levels'], queryFn: fetchLevels });
+  const { data: classes = EMPTY_ARRAY } = useQuery({ queryKey: ['classes'], queryFn: () => fetchClasses() });
+
+  useEffect(() => {
+    if (!form.academicYearId && academicYears.length > 0) {
+      setForm((prev) => ({ ...prev, academicYearId: (academicYears.find((y) => y.isCurrent) || academicYears[0]).id }));
+    }
+  }, [academicYears, form.academicYearId]);
+
+  const { data: levies = EMPTY_ARRAY, isLoading } = useQuery({
+    queryKey: ['levies'],
+    queryFn: () => fetchLevies(),
+  });
+
+  const filteredLevies = useMemo(() => {
+    if (statusFilter === 'all') return levies;
+    return levies.filter((l) => l.status === statusFilter);
+  }, [levies, statusFilter]);
+
+  const { data: editingLevyDetail } = useQuery({
+    queryKey: ['levy', editingLevyId],
+    queryFn: () => fetchLevy(editingLevyId),
+    enabled: !!editingLevyId,
+  });
+
+  useEffect(() => {
+    if (!editingLevyDetail) return;
+    setForm({
+      name: editingLevyDetail.name,
+      description: editingLevyDetail.description || '',
+      academicYearId: editingLevyDetail.academicYearId,
+      targetType: editingLevyDetail.targetType,
+      amountPesewas: (editingLevyDetail.amountPesewas / 100).toString(),
+      startDate: editingLevyDetail.startDate || '',
+      dueDate: editingLevyDetail.dueDate || '',
+    });
+    const draft = {};
+    editingLevyDetail.classAmounts.forEach((ca) => {
+      draft[ca.classId] = { checked: true, amount: ca.amountPesewas != null ? (ca.amountPesewas / 100).toString() : '' };
+    });
+    setClassAmountsDraft(draft);
+    setScopePanelOpen(editingLevyDetail.targetType === 'CLASS' || editingLevyDetail.classAmounts.length > 0);
+  }, [editingLevyDetail]);
+
+  const resetForm = () => {
+    setEditingLevyId(null);
+    setForm({ ...emptyForm, academicYearId: form.academicYearId });
+    setClassAmountsDraft({});
+    setScopePanelOpen(false);
+  };
+
+  const invalidateLevies = () => queryClient.invalidateQueries({ queryKey: ['levies'] });
+
+  const buildClassAmountsPayload = () => {
+    if (form.targetType === 'CLASS') {
+      return Object.entries(classAmountsDraft)
+        .filter(([, v]) => v.checked)
+        .map(([classId, v]) => ({ classId, amountPesewas: v.amount ? Math.round(Number(v.amount) * 100) : null }));
+    }
+    return Object.entries(classAmountsDraft)
+      .filter(([, v]) => v.amount)
+      .map(([classId, v]) => ({ classId, amountPesewas: Math.round(Number(v.amount) * 100) }));
+  };
+
+  const createMutation = useMutation({
+    mutationFn: createLevy,
+    onSuccess: () => {
+      invalidateLevies();
+      resetForm();
+      toast.success('Levy created.');
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to create levy.')),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }) => updateLevy(id, payload),
+    onSuccess: () => {
+      invalidateLevies();
+      resetForm();
+      toast.success('Levy updated.');
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to update levy.')),
+  });
+
+  const closeMutation = useMutation({
+    mutationFn: closeLevy,
+    onSuccess: () => { invalidateLevies(); toast.success('Levy closed to new payments.'); },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to close levy.')),
+  });
+
+  const reopenMutation = useMutation({
+    mutationFn: reopenLevy,
+    onSuccess: () => { invalidateLevies(); toast.success('Levy reopened.'); },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to reopen levy.')),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteLevy,
+    onSuccess: () => { invalidateLevies(); toast.success('Levy removed.'); },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to remove levy.')),
+  });
+
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.academicYearId || !form.amountPesewas) return;
+    const amountPesewas = Math.round(Number(form.amountPesewas) * 100);
+    if (Number.isNaN(amountPesewas) || amountPesewas <= 0) return;
+
+    const classAmounts = buildClassAmountsPayload();
+    if (form.targetType === 'CLASS' && classAmounts.length === 0) {
+      toast.error('Select at least one class for a class-scoped levy.');
+      return;
+    }
+
+    const payload = {
+      name: form.name.trim(),
+      description: form.description.trim() || undefined,
+      academicYearId: form.academicYearId,
+      targetType: form.targetType,
+      amountPesewas,
+      startDate: form.startDate || undefined,
+      dueDate: form.dueDate || undefined,
+      classAmounts,
+    };
+
+    if (editingLevyId) updateMutation.mutate({ id: editingLevyId, payload });
+    else createMutation.mutate(payload);
+  };
+
+  const handleDelete = async (levy) => {
+    const ok = await confirm({
+      title: 'Delete this levy?',
+      message: `Delete "${levy.name}"? This only works if no payments have been recorded against it yet.`,
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
+    deleteMutation.mutate(levy.id);
+  };
+
+  const toggleClassChecked = (classId) => {
+    setClassAmountsDraft((prev) => ({
+      ...prev,
+      [classId]: { checked: !prev[classId]?.checked, amount: prev[classId]?.amount || '' },
+    }));
+  };
+
+  const setClassAmount = (classId, amount) => {
+    setClassAmountsDraft((prev) => ({ ...prev, [classId]: { checked: prev[classId]?.checked || false, amount } }));
+  };
+
+  const isSaving = createMutation.isPending || updateMutation.isPending;
+
+  return (
+    <div>
+      <div className="page-header-row">
+        <h2>Levies</h2>
+      </div>
+      <p className="dashboard-subhead">
+        Arbitrary, scoped, time-bound fees — graduation fee, canteen fee, trip levy, and the like. Collection here is
+        kept separate from school fees.
+      </p>
+
+      <form className="modal-form modal-form-grid" onSubmit={handleSubmit}>
+        <div className="form-field">
+          <label htmlFor="levy-name">Name</label>
+          <input
+            id="levy-name"
+            placeholder="e.g. Graduation Fee, Canteen Fee"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            disabled={isSaving}
+            required
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="levy-year">Academic year</label>
+          <select
+            id="levy-year"
+            value={form.academicYearId}
+            onChange={(e) => setForm({ ...form, academicYearId: e.target.value })}
+            disabled={isSaving}
+          >
+            <option value="" disabled>Select year</option>
+            {academicYears.map((y) => (
+              <option key={y.id} value={y.id}>{y.name}{y.isCurrent ? ' (current)' : ''}</option>
+            ))}
+          </select>
+        </div>
+        <div className="form-field form-field-span-2">
+          <label htmlFor="levy-description">Description (optional)</label>
+          <input
+            id="levy-description"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            disabled={isSaving}
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="levy-target-type">Who pays</label>
+          <select
+            id="levy-target-type"
+            value={form.targetType}
+            onChange={(e) => { setForm({ ...form, targetType: e.target.value }); setScopePanelOpen(e.target.value === 'CLASS'); }}
+            disabled={isSaving}
+          >
+            <option value="SCHOOL">{TARGET_TYPE_LABELS.SCHOOL}</option>
+            <option value="CLASS">{TARGET_TYPE_LABELS.CLASS}</option>
+          </select>
+        </div>
+        <div className="form-field">
+          <label htmlFor="levy-amount">Default amount (GH₵)</label>
+          <input
+            id="levy-amount"
+            type="number"
+            min="0"
+            step="0.01"
+            value={form.amountPesewas}
+            onChange={(e) => setForm({ ...form, amountPesewas: e.target.value })}
+            disabled={isSaving}
+            required
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="levy-start-date">Collection starts (optional)</label>
+          <input
+            id="levy-start-date"
+            type="date"
+            value={form.startDate}
+            onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+            disabled={isSaving}
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="levy-due-date">Due date (optional)</label>
+          <input
+            id="levy-due-date"
+            type="date"
+            value={form.dueDate}
+            onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+            disabled={isSaving}
+          />
+        </div>
+
+        <div className="form-field form-field-span-2">
+          <button type="button" className="fee-amount-toggle" onClick={() => setScopePanelOpen((v) => !v)}>
+            {scopePanelOpen ? '▾' : '▸'} {form.targetType === 'CLASS' ? 'Choose classes' : 'Class overrides (optional)'}
+          </button>
+          {scopePanelOpen && (
+            <div className="fee-amount-class-panel">
+              {levels.map((level) => {
+                const levelClasses = classes.filter((c) => c.levelId === level.id);
+                if (levelClasses.length === 0) return null;
+                return (
+                  <div key={level.id}>
+                    <p className="cell-muted" style={{ marginTop: 8, marginBottom: 4 }}>{level.name}</p>
+                    {levelClasses.map((klass) => (
+                      <div key={klass.id} className="fee-amount-class-row">
+                        {form.targetType === 'CLASS' && (
+                          <input
+                            type="checkbox"
+                            checked={!!classAmountsDraft[klass.id]?.checked}
+                            onChange={() => toggleClassChecked(klass.id)}
+                            disabled={isSaving}
+                          />
+                        )}
+                        <span className="fee-amount-class-name">{klass.name}</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          className="fee-grid-input"
+                          placeholder={form.targetType === 'SCHOOL' ? `Inherits GH₵${form.amountPesewas || '0.00'}` : 'Use default amount'}
+                          value={classAmountsDraft[klass.id]?.amount || ''}
+                          onChange={(e) => setClassAmount(klass.id, e.target.value)}
+                          disabled={isSaving || (form.targetType === 'CLASS' && !classAmountsDraft[klass.id]?.checked)}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+              {classes.length === 0 && <p className="cell-muted">No classes configured yet.</p>}
+            </div>
+          )}
+        </div>
+
+        <div className="modal-actions">
+          {editingLevyId && (
+            <button type="button" onClick={resetForm} disabled={isSaving}>Cancel edit</button>
+          )}
+          <button type="submit" disabled={isSaving || !form.name.trim() || !form.academicYearId || !form.amountPesewas}>
+            {isSaving ? 'Saving…' : editingLevyId ? 'Save changes' : 'Create levy'}
+          </button>
+        </div>
+      </form>
+
+      <div className="page-header-row">
+        <h3>Existing levies</h3>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <option value="all">All statuses</option>
+          <option value="ACTIVE">Active</option>
+          <option value="CLOSED">Closed</option>
+        </select>
+      </div>
+
+      {isLoading ? (
+        <p>Loading…</p>
+      ) : (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Scope</th>
+                <th>Window</th>
+                <th>Status</th>
+                <th className="cell-amount">Expected</th>
+                <th className="cell-amount">Collected</th>
+                <th className="cell-amount">Outstanding</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredLevies.map((levy, index) => (
+                <tr key={levy.id}>
+                  <td className="cell-muted">{index + 1}</td>
+                  <td>
+                    <button type="button" className="link-button" onClick={() => navigate(`/admin/levies/${levy.id}`)}>
+                      {levy.name}
+                    </button>
+                    {levy.description && <div className="cell-muted">{levy.description}</div>}
+                  </td>
+                  <td>{TARGET_TYPE_LABELS[levy.targetType]}</td>
+                  <td className="cell-muted">
+                    {levy.startDate ? formatDate(levy.startDate) : '—'} – {levy.dueDate ? formatDate(levy.dueDate) : '—'}
+                  </td>
+                  <td>
+                    <span className={`badge ${levy.status === 'ACTIVE' ? 'badge-status-active' : 'badge-status-closed'}`}>
+                      {levy.status === 'ACTIVE' ? 'Active' : 'Closed'}
+                    </span>
+                  </td>
+                  <td className="cell-amount">{formatGHS(levy.summary.totalExpectedPesewas)}</td>
+                  <td className="cell-amount">{formatGHS(levy.summary.totalCollectedPesewas)}</td>
+                  <td className="cell-amount">{formatGHS(levy.summary.totalOutstandingPesewas)}</td>
+                  <td>
+                    <div className="row-actions">
+                      <button type="button" onClick={() => navigate(`/admin/levies/${levy.id}`)}>Collection</button>
+                      <button type="button" onClick={() => setEditingLevyId(levy.id)}>Edit</button>
+                      {levy.status === 'ACTIVE' ? (
+                        <button type="button" onClick={() => closeMutation.mutate(levy.id)} disabled={closeMutation.isPending}>Close</button>
+                      ) : (
+                        <button type="button" onClick={() => reopenMutation.mutate(levy.id)} disabled={reopenMutation.isPending}>Reopen</button>
+                      )}
+                      <button type="button" onClick={() => handleDelete(levy)} disabled={deleteMutation.isPending}>Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {filteredLevies.length === 0 && (
+                <tr>
+                  <td colSpan={9} className="cell-muted">No levies yet — create one above.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,197 @@
+import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchStudents, setStudentStatus } from './api';
+import { formatDate } from '../../lib/formatDate';
+import { Modal } from '../../components/Modal';
+import { useToast } from '../../store/ToastContext';
+import { useConfirm } from '../../store/ConfirmContext';
+import { getErrorMessage } from '../../lib/errorMessage';
+
+const STATUS_LABELS = {
+  TRANSFERRED: 'Transferred',
+  WITHDRAWN: 'Withdrawn',
+  GRADUATED: 'Graduated',
+};
+
+const emptyStatusForm = { status: 'TRANSFERRED', statusDate: '', statusNote: '' };
+
+export function TransferWithdrawalPage() {
+  const toast = useToast();
+  const confirm = useConfirm();
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState('');
+  const [statusStudent, setStatusStudent] = useState(null);
+  const [statusForm, setStatusForm] = useState(emptyStatusForm);
+
+  const { data: students = [], isLoading } = useQuery({
+    queryKey: ['students'],
+    queryFn: () => fetchStudents(),
+  });
+
+  const activeStudents = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return students.filter((s) => {
+      if (s.status !== 'ACTIVE') return false;
+      if (query) return s.fullName.toLowerCase().includes(query) || s.studentNumber.toLowerCase().includes(query);
+      return true;
+    });
+  }, [students, search]);
+
+  const inactiveStudents = useMemo(() => students.filter((s) => s.status !== 'ACTIVE'), [students]);
+
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['students'] });
+
+  const statusMutation = useMutation({
+    mutationFn: ({ studentId, payload }) => setStudentStatus(studentId, payload),
+    onSuccess: (_, variables) => {
+      invalidate();
+      setStatusStudent(null);
+      toast.success(
+        variables.payload.status === 'ACTIVE'
+          ? 'Student reactivated.'
+          : `Student marked as ${STATUS_LABELS[variables.payload.status].toLowerCase()}.`,
+      );
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err, 'Failed to update student status.'));
+    },
+  });
+
+  const openStatusModal = (student) => {
+    setStatusForm(emptyStatusForm);
+    setStatusStudent(student);
+  };
+
+  const handleReactivate = async (student) => {
+    const ok = await confirm({
+      title: 'Reactivate this student?',
+      message: `Reactivate ${student.fullName}?`,
+      confirmLabel: 'Reactivate',
+    });
+    if (!ok) return;
+    statusMutation.mutate({ studentId: student.id, payload: { status: 'ACTIVE' } });
+  };
+
+  const handleSubmitStatus = (e) => {
+    e.preventDefault();
+    statusMutation.mutate({ studentId: statusStudent.id, payload: statusForm });
+  };
+
+  return (
+    <div>
+      <h2>Transfer / Withdrawal</h2>
+
+      <div className="table-toolbar">
+        <input
+          className="table-search"
+          placeholder="Search active students by name or student #"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {isLoading ? (
+        <p>Loading…</p>
+      ) : (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Student #</th><th>Name</th><th></th></tr>
+            </thead>
+            <tbody>
+              {activeStudents.map((student, index) => (
+                <tr key={student.id}>
+                  <td className="cell-muted">{index + 1}</td>
+                  <td className="cell-muted">{student.studentNumber}</td>
+                  <td>{student.fullName}</td>
+                  <td>
+                    <div className="row-actions">
+                      <button type="button" onClick={() => openStatusModal(student)}>Change status</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {activeStudents.length === 0 && (
+                <tr><td colSpan={4} className="cell-muted">No active students match this search.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h3>Inactive students</h3>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Student #</th><th>Name</th><th>Status</th><th>Date</th><th>Note</th><th></th></tr>
+          </thead>
+          <tbody>
+            {inactiveStudents.map((student, index) => (
+              <tr key={student.id}>
+                <td className="cell-muted">{index + 1}</td>
+                <td className="cell-muted">{student.studentNumber}</td>
+                <td>{student.fullName}</td>
+                <td><span className={`badge badge-status-${student.status.toLowerCase()}`}>{STATUS_LABELS[student.status]}</span></td>
+                <td className="cell-muted">{student.statusDate ? formatDate(student.statusDate) : '—'}</td>
+                <td className="cell-muted">{student.statusNote || '—'}</td>
+                <td>
+                  <div className="row-actions">
+                    <button type="button" onClick={() => handleReactivate(student)}>Reactivate</button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {inactiveStudents.length === 0 && (
+              <tr><td colSpan={7} className="cell-muted">No transferred, withdrawn, or graduated students.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <Modal open={statusStudent !== null} onClose={() => setStatusStudent(null)} title="Change status">
+        {statusStudent && (
+          <form className="modal-form" onSubmit={handleSubmitStatus}>
+            <p>{statusStudent.fullName} ({statusStudent.studentNumber})</p>
+            <div className="form-field">
+              <label htmlFor="status-value">New status</label>
+              <select
+                id="status-value"
+                value={statusForm.status}
+                onChange={(e) => setStatusForm({ ...statusForm, status: e.target.value })}
+                disabled={statusMutation.isPending}
+              >
+                {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="status-date">Effective date</label>
+              <input
+                id="status-date"
+                type="date"
+                value={statusForm.statusDate}
+                onChange={(e) => setStatusForm({ ...statusForm, statusDate: e.target.value })}
+                disabled={statusMutation.isPending}
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="status-note">Note (optional)</label>
+              <input
+                id="status-note"
+                value={statusForm.statusNote}
+                onChange={(e) => setStatusForm({ ...statusForm, statusNote: e.target.value })}
+                disabled={statusMutation.isPending}
+              />
+            </div>
+            <div className="modal-actions">
+              <button type="button" onClick={() => setStatusStudent(null)} disabled={statusMutation.isPending}>Cancel</button>
+              <button type="submit" disabled={statusMutation.isPending}>Save</button>
+            </div>
+          </form>
+        )}
+      </Modal>
+    </div>
+  );
+}

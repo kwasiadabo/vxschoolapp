@@ -1,0 +1,5989 @@
+:root {
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --text-quaternary: #94a3b8;
+  --bg: #f2f4f8;
+  --surface: #fafbfc;
+  --border: #dfe6f0;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-secondary: #3b82f6;
+  --muted: #ecf0f7;
+  --destructive: #dc2626;
+  --destructive-bg: #fef2f2;
+  --destructive-border: #fecaca;
+  --destructive-text: #991b1b;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success-text: #065f46;
+  --ring: #2563eb;
+  --header-bg: rgba(242, 244, 248, 0.9);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -16px rgba(15, 23, 42, 0.12);
+  --font-body: 'Work Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Work Sans', system-ui, 'Segoe UI', sans-serif;
+  --font-landing-heading: 'Work Sans', system-ui, sans-serif;
+  --font-onboarding: 'Work Sans', system-ui, 'Segoe UI', sans-serif;
+  --chip-blue-bg: #eaf2ff;
+  --chip-blue-fg: #2563eb;
+  --chip-amber-bg: #fef3c7;
+  --chip-amber-fg: #b45309;
+  --chip-green-bg: #d1fae5;
+  --chip-green-fg: #047857;
+  --chip-violet-bg: #ede9fe;
+  --chip-violet-fg: #6d28d9;
+  --brand-purple: #7e14ff;
+  --brand-cyan: #47bfff;
+  color-scheme: light;
+  font: 15px/1.5 var(--font-body);
+}
+
+:root[data-theme='dark'] {
+  --text: #e6e9f0;
+  --text-secondary: #a8b3c7;
+  --text-tertiary: #8fa0ba;
+  --text-quaternary: #64708a;
+  --bg: #0a0f1a;
+  --surface: #111a2b;
+  --border: #232f45;
+  --accent: #5b9dff;
+  --accent-hover: #7db2ff;
+  --accent-secondary: #7db2ff;
+  --muted: #16202f;
+  --destructive: #f87171;
+  --destructive-bg: #2a1416;
+  --destructive-border: #5c2626;
+  --destructive-text: #fca5a5;
+  --success-bg: #0f2a22;
+  --success-border: #1f5c46;
+  --success-text: #6ee7b7;
+  --ring: #5b9dff;
+  --header-bg: rgba(10, 15, 26, 0.85);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  --chip-blue-bg: rgba(91, 157, 255, 0.15);
+  --chip-blue-fg: #8fc0ff;
+  --chip-amber-bg: rgba(217, 158, 6, 0.18);
+  --chip-amber-fg: #fbbf24;
+  --chip-green-bg: rgba(16, 185, 129, 0.16);
+  --chip-green-fg: #34d399;
+  --chip-violet-bg: rgba(139, 92, 246, 0.18);
+  --chip-violet-fg: #c4b5fd;
+  --brand-purple: #9b5cff;
+  --brand-cyan: #47bfff;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+h1, h2, h3, h4, h5, h6, strong, b {
+  font-weight: 400;
+}
+
+body,
+.auth-card,
+.provision-card,
+.year-card,
+table,
+.landing-feature-card,
+.landing-price-card,
+.landing-faq-item,
+.landing-footer {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+a,
+button,
+input[type='button'],
+input[type='submit'],
+[role='button'] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Auth / login */
+
+.auth-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 50% 0%, var(--muted) 0%, var(--bg) 60%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--card-shadow);
+  padding: 2.5rem 2.25rem 2.25rem;
+}
+
+.auth-crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 1.25rem;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.auth-card-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.auth-card-header .auth-wordmark {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1.7rem;
+  letter-spacing: 0.01em;
+  margin: 0 0 0.4rem;
+  color: var(--text);
+}
+
+.auth-card-header h1 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1.3rem;
+  margin: 0 0 0.3rem;
+}
+
+.auth-card-header p {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.88rem;
+}
+
+.auth-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  width: 40px;
+  margin: 0.75rem auto 0;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.auth-field label {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+/* Login page only — overrides the bold weight .auth-field labels use elsewhere. */
+.login-page .auth-field label {
+  font-weight: 400;
+}
+
+.auth-field-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.auth-field-row label {
+  margin: 0;
+}
+
+.auth-inline-link {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.auth-inline-link:hover {
+  text-decoration: underline;
+}
+
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  text-decoration: none;
+  margin-bottom: 1.5rem;
+}
+
+.auth-back-link:hover {
+  color: var(--text);
+}
+
+.auth-crest-warning {
+  background: var(--destructive-bg);
+  color: var(--destructive);
+  border-color: var(--destructive-border);
+}
+
+.auth-forbidden-signout {
+  display: block;
+  width: auto;
+  margin: 0.85rem auto 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.auth-forbidden-signout:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+}
+
+.auth-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: var(--success-text);
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  padding: 0.75rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.auth-success svg {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.auth-hint {
+  color: var(--text-tertiary);
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.auth-dev-note {
+  margin-top: 1rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: var(--muted);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
+.auth-dev-note strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--text);
+}
+
+.auth-dev-note a {
+  color: var(--accent);
+}
+
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-field input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.95rem;
+  min-height: 44px;
+}
+
+.auth-input-wrap input {
+  padding-right: 2.6rem;
+}
+
+.auth-field input[aria-invalid='true'] {
+  border-color: var(--destructive);
+}
+
+.auth-toggle-visibility {
+  position: absolute;
+  right: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  border-radius: 6px;
+}
+
+.auth-toggle-visibility:hover {
+  background: var(--muted);
+  color: var(--text);
+}
+
+.auth-field-error {
+  color: var(--destructive);
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.auth-field-error svg {
+  flex: none;
+}
+
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--destructive-text);
+  background: var(--destructive-bg);
+  border: 1px solid var(--destructive-border);
+  padding: 0.65rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.form-error svg {
+  flex: none;
+  margin-top: 0.1rem;
+}
+
+.auth-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  font-weight: 400;
+  margin-top: 0.25rem;
+  text-decoration: none;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.auth-submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.auth-submit-spaced {
+  margin-top: 1.1rem;
+}
+
+.auth-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: auth-spin 700ms linear infinite;
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+}
+
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  flex: none;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.25rem 1.25rem 1rem;
+  min-width: 0;
+}
+
+.app-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  flex: none;
+  overflow: hidden;
+}
+
+.app-brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The sidebar's own brand mark (as opposed to the compact mobile-topbar/
+   parent-mobile-header ones, which stay small and cropped on purpose) gets
+   a bigger box with object-fit: contain so a non-square school logo is
+   never cropped and reads clearly at the top of the nav. */
+.app-sidebar .app-brand-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.app-sidebar .app-brand-mark img {
+  object-fit: contain;
+}
+
+.app-brand-name {
+  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.75rem;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.app-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 400;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.app-nav a svg {
+  flex: none;
+}
+
+.app-nav a:hover {
+  background: var(--muted);
+  color: var(--text);
+}
+
+.app-nav a.active {
+  background: var(--chip-blue-bg, var(--muted));
+  color: var(--accent);
+}
+
+.app-nav-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.app-nav-group-toggle:hover {
+  background: var(--muted);
+  color: var(--text);
+}
+
+.app-nav-group-toggle.active {
+  color: var(--accent);
+}
+
+.app-nav-group-chevron {
+  margin-left: auto;
+  flex: none;
+  transition: transform 150ms ease;
+}
+
+.app-nav-group-chevron.open {
+  transform: rotate(90deg);
+}
+
+.app-nav-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-left: 1.6rem;
+  margin-top: 0.15rem;
+}
+
+.app-nav-group-items a {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.87rem;
+}
+
+/* A non-interactive caption breaking up a large merged menu (Academics,
+   Financials) into recognizable sub-sections — see AppLayout.jsx's
+   SectionLabel. Not the first thing in the list, so no top margin/border
+   on :first-child, avoiding an odd gap right under the toggle button. */
+.app-nav-section-label {
+  padding: 0.5rem 0.75rem 0.2rem;
+  margin-top: 0.3rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.app-nav-section-label:first-child {
+  margin-top: 0;
+  border-top: none;
+}
+
+.app-sidebar-footer {
+  padding: 0.75rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.app-user-email {
+  padding: 0 0.25rem;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-sidebar-footer-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.app-sidebar-footer button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  flex: 1;
+  padding: 0.4rem 0.7rem;
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.app-sidebar-footer button:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+  }
+  .app-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .app-brand {
+    padding: 0.85rem 1rem;
+  }
+  .app-nav {
+    flex-direction: row;
+    flex: none;
+    width: 100%;
+    padding: 0 0.5rem 0.5rem;
+    overflow-x: auto;
+  }
+  .app-sidebar-footer {
+    flex-direction: row;
+    align-items: center;
+    border-top: none;
+    border-left: 1px solid var(--border);
+    margin-left: auto;
+  }
+  .app-user-email {
+    display: none;
+  }
+  .app-sidebar-footer button {
+    width: auto;
+    white-space: nowrap;
+  }
+  .app-main {
+    padding: 1.25rem;
+  }
+}
+
+/* ---- Admin shell: mobile off-canvas sidebar ----
+   Below 768px the sidebar becomes a slide-in drawer (triggered by a
+   hamburger in a new slim top bar) instead of the generic .app-shell
+   collapse above, which squeezes everything into a horizontally-scrolling
+   strip — with the number of nav groups this app has (Academics,
+   Financials, Transport...), that strip has nowhere near enough room.
+   Scoped away from .parent-shell, which has its own bottom-tab-bar
+   treatment (see below) and never renders this drawer markup at all. */
+
+.app-mobile-topbar {
+  display: none;
+}
+
+.app-nav-overlay {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .app-shell:not(.parent-shell) .app-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: min(300px, 84vw);
+    height: 100dvh;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    transform: translateX(-100%);
+    transition: transform 220ms ease;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  .app-shell:not(.parent-shell) .app-sidebar.app-sidebar-open {
+    transform: translateX(0);
+  }
+
+  .app-shell:not(.parent-shell) .app-sidebar .app-brand {
+    padding: 1.1rem 1.25rem 0.85rem;
+    padding-top: max(1.1rem, env(safe-area-inset-top));
+  }
+
+  .app-shell:not(.parent-shell) .app-sidebar .app-nav {
+    flex-direction: column;
+    width: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .app-shell:not(.parent-shell) .app-sidebar .app-sidebar-footer {
+    flex-direction: column;
+    align-items: stretch;
+    border-top: 1px solid var(--border);
+    border-left: none;
+    margin-left: 0;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .app-shell:not(.parent-shell) .app-sidebar .app-sidebar-footer-row {
+    justify-content: flex-start;
+  }
+
+  .app-shell:not(.parent-shell) .app-sidebar .app-user-email {
+    display: block;
+  }
+
+  .app-mobile-topbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 0.6rem 0.85rem;
+    padding-top: max(0.6rem, env(safe-area-inset-top));
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .app-mobile-topbar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: none;
+    flex: none;
+  }
+
+  .app-mobile-topbar-toggle:hover {
+    background: var(--muted);
+    color: var(--text);
+    box-shadow: none;
+  }
+
+  .app-mobile-topbar .app-brand {
+    padding: 0;
+    min-width: 0;
+  }
+
+  .app-nav-overlay.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background: rgba(10, 15, 26, 0.45);
+    animation: modal-fade-in 180ms ease;
+  }
+
+  .app-shell:not(.parent-shell) .app-main {
+    padding: 1.25rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell:not(.parent-shell) .app-sidebar {
+    transition: none;
+  }
+}
+
+/* ---- Parent portal: mobile shell ----
+   Most parents open this on a phone, so below 768px it stops being a
+   sidebar app entirely: a slim top header replaces the brand block, and a
+   fixed bottom tab bar (the pattern every native phone app uses) replaces
+   in-page navigation. Both are hidden on desktop, where the sidebar from
+   the generic .app-shell rules above still applies. */
+
+.parent-mobile-header {
+  display: none;
+}
+
+.parent-tabbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* The generic .app-shell rule turns .app-sidebar into a horizontal strip
+     at this width — for the parent shell specifically it's replaced
+     wholesale by the header + tab bar below, so hide it outright. Two
+     classes beats the generic rule's one on specificity, regardless of
+     source order. */
+  .parent-shell .app-sidebar {
+    display: none;
+  }
+
+  .parent-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 0.6rem 0.85rem;
+    padding-top: max(0.6rem, env(safe-area-inset-top));
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .parent-mobile-header .app-brand {
+    padding: 0;
+    min-width: 0;
+  }
+
+  .parent-mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: none;
+  }
+
+  .parent-mobile-header-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: none;
+  }
+
+  .parent-mobile-header-logout:hover {
+    background: var(--muted);
+    color: var(--text);
+    box-shadow: none;
+  }
+
+  .parent-shell .app-main {
+    padding: 1rem 1rem calc(4.75rem + env(safe-area-inset-bottom));
+  }
+
+  .parent-tabbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .parent-tabbar-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    min-height: 56px;
+    padding: 0.4rem 0.25rem;
+    color: var(--text-tertiary);
+    text-decoration: none;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  .parent-tabbar-item svg {
+    flex: none;
+  }
+
+  .parent-tabbar-item.active {
+    color: var(--accent);
+  }
+
+  .parent-tabbar-icon-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .parent-tabbar-badge {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.55rem;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 0.3rem;
+    font-size: 0.62rem;
+  }
+}
+
+input, select, button, textarea {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  /* A flex/grid item's default min-width is auto, which floors it at its
+     content's intrinsic size — for a <select> with long option text (e.g.
+     an account name), that floor can be wider than a phone screen, and the
+     item refuses to shrink even inside a flex-wrap row, forcing the whole
+     page to scroll horizontally. min-width: 0 removes that floor; inert
+     everywhere these aren't a flex/grid item. */
+  min-width: 0;
+  max-width: 100%;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:disabled, textarea:disabled {
+  background: var(--muted);
+  color: var(--text-quaternary);
+}
+
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+  box-shadow: none;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 1rem;
+  background: var(--surface);
+}
+
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.year-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: var(--surface);
+}
+
+.badge {
+  font-size: 0.7rem;
+  background: var(--accent);
+  color: white;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  vertical-align: middle;
+  margin-right: 0.3rem;
+}
+
+.birthday-badge {
+  margin-left: 0.4rem;
+  margin-right: 0;
+  background: #b45309;
+}
+
+.student-full-history-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.student-full-history-name {
+  margin: 0 0 0.3rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.role-multiselect {
+  position: relative;
+}
+
+.role-multiselect-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 180px;
+  max-width: 260px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.role-multiselect-trigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.role-multiselect-trigger svg {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+.role-multiselect-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role-multiselect-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  min-width: 200px;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.role-multiselect-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.role-multiselect-option:hover {
+  background: var(--muted);
+}
+
+.multi-select {
+  position: relative;
+}
+
+.multi-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 180px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.multi-select-trigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.multi-select-trigger svg {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+.multi-select-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-select-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.multi-select-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  margin-bottom: 0.3rem;
+  background: var(--surface);
+}
+
+.multi-select-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.multi-select-option:hover {
+  background: var(--muted);
+}
+
+.multi-select-empty {
+  margin: 0;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+}
+
+.multi-select-select-all {
+  align-self: flex-start;
+  padding: 0.3rem 0.4rem;
+  margin-bottom: 0.15rem;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent);
+  font-size: 0.8rem;
+  width: 100%;
+  text-align: left;
+}
+
+.multi-select-select-all:hover {
+  background: var(--muted);
+  box-shadow: none;
+}
+
+.searchable-select {
+  position: relative;
+  display: inline-block;
+}
+
+.searchable-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 180px;
+  max-width: 260px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.searchable-select-trigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.searchable-select-trigger svg {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+.searchable-select-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchable-select-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  width: max(220px, 100%);
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.searchable-select-search {
+  width: 100%;
+}
+
+.searchable-select-options {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.searchable-select-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 400;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  box-shadow: none;
+}
+
+.searchable-select-option:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.searchable-select-option.selected {
+  color: var(--accent);
+}
+
+.searchable-select-empty {
+  margin: 0;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+}
+
+/* Scoped widen — the shared component defaults to a compact inline width
+   for its other usages (e.g. the target picker in Billing); this is the one
+   spot it should read as the primary control of the screen. */
+.new-payment-student-search .searchable-select {
+  display: block;
+  width: 100%;
+}
+
+.new-payment-student-search .searchable-select-trigger {
+  width: 100%;
+  max-width: none;
+}
+
+/* Same widen as .new-payment-student-search — the statement report's student
+   picker is the primary control of its scope row, so it should read larger
+   than the date inputs beside it rather than share their compact width. */
+.statement-report-student-field {
+  flex: 1 1 320px;
+}
+
+.statement-report-student-field .searchable-select {
+  display: block;
+  width: 100%;
+}
+
+.statement-report-student-field .searchable-select-trigger {
+  width: 100%;
+  max-width: none;
+}
+
+/* Same widen, generalized for the Incidents/Health features' student (and
+   staff) pickers — both the create-modal fields and the toolbar filter — so
+   long student names/numbers aren't clipped by the shared component's
+   compact default width. */
+.wide-select {
+  flex: 1 1 320px;
+}
+
+.wide-select .searchable-select {
+  display: block;
+  width: 100%;
+}
+
+.wide-select .searchable-select-trigger {
+  width: 100%;
+  max-width: none;
+}
+
+/* Same full-width widen as .new-payment-student-search, plus a taller
+   dropdown — this is the student picker for a "record transport payment"
+   flow that's often used right after a bulk subscribe, so scanning a long
+   roster to find the right student matters more here than the shared
+   component's compact 220px/~7-row default allows. ~15 rows before scroll,
+   paired with the modal's `tall` prop so the taller panel has room to open
+   without getting clipped by the modal's own overflow. */
+.transport-payment-student-field .searchable-select {
+  display: block;
+  width: 100%;
+}
+
+.transport-payment-student-field .searchable-select-trigger {
+  width: 100%;
+  max-width: none;
+}
+
+.transport-payment-student-field .searchable-select-options {
+  max-height: 480px;
+}
+
+.form-field-inline-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* Modal */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(10, 15, 26, 0.45);
+  animation: modal-fade-in 180ms ease;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 2.5rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--card-shadow);
+  animation: modal-scale-in 180ms ease;
+}
+
+.modal-panel-wide {
+  max-width: 820px;
+}
+
+/* Trims the overlay's own padding too (not just the panel's max-height) —
+   the panel is already capped by the overlay's inset, so growing one
+   without the other has no visible effect. */
+.modal-overlay-tall {
+  padding: 0.5rem;
+}
+
+.modal-panel-tall {
+  max-height: calc(100dvh - 1rem);
+  /* Without a floor, the panel shrinks to fit whatever content happens to
+     be showing (e.g. just the student search, before a student is picked) —
+     min-height keeps it reading as a large, roomy modal throughout, not
+     just once it's full of content. Capped by max-height above, so it never
+     overflows the viewport on short screens. */
+  min-height: min(85vh, 760px);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  border: none;
+  box-shadow: none;
+}
+
+.modal-close:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.modal-body {
+  padding: 1.25rem;
+}
+
+/* ---- Confirm dialog (window.confirm replacement) ---- */
+/* Above regular modals (a confirm can be triggered from inside one) but
+   below toasts — same layering rationale as .toast-viewport's z-index. */
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(10, 15, 26, 0.45);
+  animation: modal-fade-in 180ms ease;
+}
+
+.confirm-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 380px;
+  padding: 1.75rem 1.75rem 1.5rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+  animation: modal-scale-in 180ms ease;
+}
+
+.confirm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 0.4rem;
+  border-radius: 999px;
+  background: var(--chip-blue-bg);
+  color: var(--accent);
+}
+
+.confirm-icon-danger {
+  background: var(--destructive-bg);
+  color: var(--destructive);
+}
+
+.confirm-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.confirm-message {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.9rem;
+}
+
+.confirm-actions button {
+  flex: 1;
+  justify-content: center;
+}
+
+.confirm-button-cancel {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.confirm-button-cancel:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.confirm-button-confirm {
+  background: var(--accent);
+  color: white;
+  border: 1px solid transparent;
+}
+
+.confirm-button-confirm:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.confirm-button-danger {
+  background: var(--destructive);
+}
+
+.confirm-button-danger:hover:not(:disabled) {
+  background: var(--destructive-text);
+}
+
+@media (max-width: 480px) {
+  .confirm-actions {
+    flex-direction: column-reverse;
+  }
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.modal-form .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.modal-form .form-field label {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* Section divider within a single-column modal form (e.g. StaffPage's
+   "Bank details" group) — same treatment as .modal-form-grid h4, just for
+   the flex-column layout instead of a grid. */
+.modal-form h4 {
+  margin: 0.4rem 0 -0.3rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-top: 1px solid var(--border);
+  padding-top: 0.85rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.modal-actions button[type='button'] {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.modal-actions button[type='button']:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--text);
+  box-shadow: none;
+}
+
+/* 2-column modal forms — keeps long forms (student enrollment) from
+   scrolling vertically as much as a single stacked column would. */
+.modal-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem 1rem;
+}
+
+.modal-form-grid .form-field-span-2 {
+  grid-column: 1 / -1;
+}
+
+.modal-form-grid h4 {
+  grid-column: 1 / -1;
+  margin: 0.4rem 0 -0.3rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-top: 1px solid var(--border);
+  padding-top: 0.85rem;
+}
+
+.modal-form-grid .modal-actions {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 560px) {
+  .modal-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.page-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-header-row h2,
+.page-header-row h3 {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Toasts */
+
+.toast-viewport {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(360px, calc(100vw - 2rem));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 0.7rem 0.75rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--text-quaternary);
+  border-radius: 8px;
+  box-shadow: var(--card-shadow);
+  width: 100%;
+  animation: toast-slide-in 200ms ease;
+}
+
+.toast-icon {
+  flex: none;
+  margin-top: 0.05rem;
+  color: var(--text-tertiary);
+}
+
+.toast-message {
+  flex: 1;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.toast-success {
+  border-left-color: var(--success-text);
+}
+
+.toast-success .toast-icon {
+  color: var(--success-text);
+}
+
+.toast-error {
+  border-left-color: var(--destructive);
+}
+
+.toast-error .toast-icon {
+  color: var(--destructive);
+}
+
+/* Informational toasts (the default type, and anything that isn't an
+   error) read as the same "all good" green as success — not a separate
+   blue/neutral treatment — so the color language stays binary: green for
+   informational, red for error. */
+.toast-info {
+  border-left-color: var(--success-text);
+}
+
+.toast-info .toast-icon {
+  color: var(--success-text);
+}
+
+.toast-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-top: -0.1rem;
+  background: transparent;
+  color: var(--text-tertiary);
+  border: none;
+  box-shadow: none;
+}
+
+.toast-close:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--text);
+  box-shadow: none;
+}
+
+@keyframes toast-slide-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .toast-viewport {
+    left: 1rem;
+    right: 1rem;
+    transform: none;
+    width: auto;
+  }
+}
+
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.tenant-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.35rem;
+}
+
+.radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 400;
+}
+
+.tenant-action-buttons button {
+  white-space: nowrap;
+}
+
+.table-search {
+  flex: 1 1 220px;
+  min-width: 180px;
+  max-width: 320px;
+}
+
+/* A search box that sits beside <select> filters in a .fee-amount-scope-row
+   (Debtors Report, Compose Message) — .table-search's toolbar-width growth
+   (up to 320px) reads oversized there, so this fixes it to a normal-input
+   width, just a bit longer than the selects beside it. */
+.filter-search {
+  flex: 0 0 auto;
+  width: 340px;
+  min-height: 40px;
+}
+
+/* Compose Message: form on the left, recipients table on the right — a
+   fixed-comfortable-width column for the form so it doesn't stretch into an
+   awkwardly wide textarea, with the table taking the remaining space.
+   Single column on narrow screens (message first, table below). */
+.compose-layout {
+  display: grid;
+  /* minmax(0, 1fr), not a bare 1fr — a grid track's automatic minimum size
+     otherwise floors it at its widest item's min-content size (e.g. a
+     recipient list/table below), which can exceed a phone's width and
+     force the whole single-column stack to overflow. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .compose-layout {
+    grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+  }
+}
+
+.compose-message-column .modal-form {
+  max-width: none;
+}
+
+.fee-payments-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.fee-payments-search {
+  flex: 1 1 320px;
+  min-width: 220px;
+}
+
+.fee-payments-date-range {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fee-payments-date-range label {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.fee-payments-date-sep {
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 640px) {
+  .fee-payments-search {
+    flex-basis: 100%;
+  }
+
+  .fee-payments-date-range {
+    width: 100%;
+  }
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  min-width: 100%;
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-scale-in {
+  from { opacity: 0; transform: scale(0.97) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay, .modal-panel {
+    animation: none;
+  }
+}
+
+.users-form {
+  align-items: flex-start;
+}
+
+.users-form .form-field {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.row-actions button {
+  white-space: nowrap;
+  padding: 0.28rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 400;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.row-actions button:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--text);
+  border-color: var(--text-quaternary);
+  box-shadow: none;
+}
+
+.row-actions button:disabled {
+  background: transparent;
+}
+
+/* One labelled row per exportable document (e.g. Statutory Returns: an
+   "SSNIT Return" row and a "PAYE Tax Return" row), each with its own tight
+   View/Download/Export cluster. Stacks label-above-actions on narrow
+   screens so a long label never squeezes the buttons into a wrap. */
+.document-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.document-action-row + .document-action-row {
+  margin-top: 0.6rem;
+}
+
+.document-action-label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* A tight, connected cluster of related actions on the same document —
+   touching borders like a segmented control instead of .row-actions'
+   evenly-gapped buttons, so "these three belong together" reads at a
+   glance. */
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.button-group button {
+  white-space: nowrap;
+  padding: 0.32rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 400;
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  margin-left: -1px;
+  box-shadow: none;
+}
+
+.button-group button:first-child {
+  margin-left: 0;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.button-group button:last-child {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.button-group button:hover:not(:disabled) {
+  position: relative;
+  z-index: 1;
+  background: var(--surface-hover, var(--muted));
+  color: var(--text);
+  border-color: var(--text-quaternary);
+}
+
+.button-group button:disabled {
+  background: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .document-action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .button-group button {
+    flex: 1;
+  }
+}
+
+/* Attendance register's Present/Absent/Late control — a compact radio group
+   (native radio semantics, unlike a plain toggle button) with its own
+   per-status color so the selected state is clear at a glance across a long
+   roster. .radio-option elsewhere in the app (ExamScorePage's entry-mode
+   toggle) is deliberately much larger/heavier — sized for a single
+   page-level choice, not for repeating once per table row. */
+.attendance-status-group {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.attendance-status-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.24rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.attendance-status-option:hover {
+  border-color: var(--text-quaternary);
+}
+
+.attendance-status-option input[type='radio'] {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+
+.attendance-status-option.status-present input[type='radio'] { accent-color: var(--success-text); }
+.attendance-status-option.status-absent input[type='radio'] { accent-color: var(--destructive-text); }
+
+.attendance-status-option.status-present.checked {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+
+.attendance-status-option.status-absent.checked {
+  background: var(--destructive-bg);
+  color: var(--destructive-text);
+  border-color: var(--destructive-text);
+}
+
+/* Tints the whole register row by its selected status, not just the radio
+   control, so the day's pattern is scannable at a glance down a long
+   roster. :first-child needs an explicit override since
+   .fee-grid td:first-child (the sticky "#" column) hardcodes its own
+   background otherwise and would stay uncolored. */
+.attendance-row-present td,
+.attendance-row-present td:first-child {
+  background: var(--success-bg);
+}
+
+.attendance-row-absent td,
+.attendance-row-absent td:first-child {
+  background: var(--destructive-bg);
+}
+
+/* A student already saved for this date is locked (see
+   AttendanceRegisterPage.jsx#isLocked) — shown as a static badge instead of
+   editable radios, since re-marking would silently overwrite what's already
+   recorded and re-notify their parent by SMS. */
+.attendance-status-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+}
+
+.attendance-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.attendance-status-badge.status-present {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+
+.attendance-status-badge.status-absent {
+  background: var(--destructive-bg);
+  color: var(--destructive-text);
+  border-color: var(--destructive-text);
+}
+
+/* Attendance Report — the ✓ / ✗ icons shown per student per day, plus the
+   legend explaining them. Same per-status color tokens as the register
+   badges above, so a "present" icon and a "present" badge read as the same
+   color language across both pages. */
+.attendance-report-legend {
+  display: flex;
+  gap: 1.2rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.attendance-report-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.attendance-report-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.attendance-report-icon.status-present { color: var(--success-text); }
+.attendance-report-icon.status-absent { color: var(--destructive-text); }
+
+/* Provision school */
+
+.provision-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  background: var(--surface);
+  max-width: 640px;
+}
+
+.provision-form fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+.provision-form legend {
+  font-weight: 400;
+  font-size: 0.95rem;
+  padding: 0 0 0.75rem;
+  margin: 0;
+}
+
+.provision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 560px) {
+  .provision-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.provision-grid .form-field.span-2 {
+  grid-column: 1 / -1;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-field label {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.form-field input,
+.form-field select {
+  min-height: 40px;
+}
+
+/* A read-only "locked to current" value standing in for a picker (e.g.
+   Exam Scores/Attendance Register's Academic Year and Term, once locked) —
+   matches the 40px height of a real input/select exactly, so its label
+   lines up with every other label in the same scope row instead of sitting
+   higher (a bare <p> is only as tall as its own text). */
+.form-field-static {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 0.1rem;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+/* A row of checkbox+label pairs inside a single .form-field (e.g. "SMS" /
+   "Email" channel toggles) — without this, .form-field's column flex
+   direction stacks each <label> as its own flex item, one per line. */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.checkbox-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.form-field-hint {
+  color: var(--text-tertiary);
+  font-size: 0.78rem;
+  margin: 0;
+}
+
+.logo-upload {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logo-preview {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: none;
+  color: var(--text-quaternary);
+}
+
+.logo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.logo-upload-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.logo-upload-controls input[type='file'] {
+  border: none;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.provision-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.table-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--text-quaternary);
+}
+
+.table-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+td.cell-muted {
+  color: var(--text-tertiary);
+}
+
+td.cell-amount, th.cell-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+td.cell-index, th.cell-index {
+  width: 32px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.link-button {
+  display: inline;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  border: none;
+  border-radius: 0;
+  font: inherit;
+  text-decoration: underline;
+  box-shadow: none;
+}
+
+.link-button:hover:not(:disabled) {
+  color: var(--accent-hover);
+  box-shadow: none;
+  transform: none;
+}
+
+.row-selected {
+  background: var(--muted);
+}
+
+/* Landing page */
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--accent);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 0 0 6px 0;
+  font-weight: 400;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+.landing {
+  background: var(--bg);
+}
+
+.landing h1,
+.landing h2,
+.landing h3 {
+  font-family: var(--font-landing-heading);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  font-weight: 400;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+/* "Create your school" nav button only — kept visually subdued, not bold. */
+.landing-header-actions .landing-btn-secondary {
+  font-weight: 400;
+}
+
+.landing-btn:active {
+  transform: scale(0.98);
+}
+
+.landing-btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.landing-btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.landing-btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.landing-btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Always a white pill on the accent-colored CTA banner, independent of theme */
+.landing-btn-cta {
+  background: #fff;
+  color: #2563eb;
+}
+
+.landing-btn-cta:hover {
+  background: #eef2f9;
+}
+
+.landing-btn-lg {
+  padding: 0.75rem 1.5rem;
+  font-size: 0.95rem;
+}
+
+.landing-link {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+.landing-link:hover {
+  color: var(--accent);
+}
+
+/* Header */
+
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--header-bg);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  transition: background-color 200ms ease;
+}
+
+.landing-header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.9rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.landing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-landing-heading);
+  font-weight: 400;
+  font-size: 1.15rem;
+  color: var(--text);
+}
+
+.landing-brand svg {
+  color: var(--accent);
+}
+
+.landing-nav {
+  display: none;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+.landing-nav a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.landing-nav a:hover {
+  color: var(--text);
+}
+
+.landing-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+@media (min-width: 840px) {
+  .landing-nav {
+    display: flex;
+  }
+  .landing-header-actions {
+    margin-left: 0;
+  }
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  padding: 0;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Header-less pages (auth, onboarding, billing) — pins the toggle to the
+   corner instead of needing a nav bar to sit in. */
+.theme-toggle-fixed {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+}
+
+/* Hero */
+
+.landing-hero {
+  background-image:
+    radial-gradient(circle at 8% -10%, rgba(37, 99, 235, 0.14) 0%, transparent 55%),
+    radial-gradient(circle at 100% 15%, rgba(217, 119, 6, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 60% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
+  background-color: var(--bg);
+  padding: 3rem 1.5rem 4rem;
+}
+
+.landing-hero-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .landing-hero {
+    padding: 5rem 1.5rem 5.5rem;
+  }
+  .landing-hero-inner {
+    grid-template-columns: minmax(0, 5.5fr) minmax(0, 4.5fr);
+    gap: 3.5rem;
+  }
+}
+
+.landing-hero-content {
+  min-width: 0;
+}
+
+.landing-eyebrow {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--accent);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  margin-bottom: 1.25rem;
+}
+
+.landing-hero h1 {
+  font-size: 2.25rem;
+  line-height: 1.12;
+  margin-bottom: 1.1rem;
+}
+
+@media (min-width: 640px) {
+  .landing-hero h1 {
+    font-size: 2.85rem;
+  }
+}
+
+.landing-hero-copy {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0 0 2rem;
+  max-width: 560px;
+}
+
+.landing-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 2.25rem;
+}
+
+.landing-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.85rem;
+}
+
+.landing-trust-row li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+.landing-trust-row li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.landing-hero-image-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  box-shadow: var(--card-shadow);
+}
+
+.landing-hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.landing-hero-image-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: var(--text-quaternary);
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.landing-hero-image-fallback svg {
+  width: 32px;
+  height: 32px;
+}
+
+.landing-hero-image-fallback p {
+  margin: 0;
+  font-size: 0.8rem;
+  max-width: 220px;
+}
+
+/* Generic section shell */
+
+.landing-section {
+  padding: 4rem 1.5rem;
+}
+
+.landing-section-muted {
+  background: var(--muted);
+}
+
+.landing-section-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.landing-section-inner-narrow {
+  max-width: 720px;
+}
+
+.landing-kicker {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+
+.landing-section h2 {
+  font-size: 1.9rem;
+  max-width: 640px;
+  margin-bottom: 0.75rem;
+}
+
+.landing-section-subhead {
+  color: var(--text-tertiary);
+  font-size: 0.95rem;
+  max-width: 560px;
+  margin: 0 0 2.5rem;
+}
+
+.landing-section > .landing-section-inner > h2 + .landing-feature-grid,
+.landing-section > .landing-section-inner > h2 + .landing-steps,
+.landing-section > .landing-section-inner > h2 + .landing-pricing-grid {
+  margin-top: 2.5rem;
+}
+
+/* Features */
+
+.landing-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+.landing-feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+
+.landing-feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--muted);
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.landing-feature-icon-blue {
+  background: var(--chip-blue-bg);
+  color: var(--chip-blue-fg);
+}
+
+.landing-feature-icon-amber {
+  background: var(--chip-amber-bg);
+  color: var(--chip-amber-fg);
+}
+
+.landing-feature-icon-green {
+  background: var(--chip-green-bg);
+  color: var(--chip-green-fg);
+}
+
+.landing-feature-icon-violet {
+  background: var(--chip-violet-bg);
+  color: var(--chip-violet-fg);
+}
+
+.landing-feature-card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+
+.landing-feature-card p {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Steps */
+
+.landing-steps {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 2rem;
+}
+
+.landing-step {
+  display: flex;
+  gap: 1rem;
+}
+
+.landing-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--step-color, var(--accent));
+  color: #fff;
+  font-weight: 400;
+  font-size: 0.9rem;
+  flex: none;
+}
+
+.landing-step h3 {
+  font-size: 1.02rem;
+  margin-bottom: 0.4rem;
+}
+
+.landing-step p {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Pricing */
+
+.landing-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.landing-price-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-price-card-highlight {
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px -12px rgba(37, 99, 235, 0.35);
+}
+
+.landing-price-badge {
+  position: absolute;
+  top: -0.75rem;
+  left: 1.75rem;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 400;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+}
+
+.landing-price-card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+
+.landing-price-amount {
+  font-size: 1.9rem;
+  font-weight: 400;
+  color: var(--text);
+  margin: 0 0 0.5rem;
+  font-family: var(--font-landing-heading);
+}
+
+.landing-price-amount span {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  font-family: var(--font-body);
+}
+
+.landing-price-description {
+  color: var(--text-tertiary);
+  font-size: 0.88rem;
+  margin: 0 0 1.25rem;
+}
+
+.landing-price-features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+.landing-price-features li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.landing-price-features li svg {
+  color: var(--accent);
+  flex: none;
+}
+
+.landing-price-card .landing-btn {
+  width: 100%;
+}
+
+/* FAQ */
+
+.landing-faq-list {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.landing-faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.landing-faq-item summary {
+  cursor: pointer;
+  font-weight: 400;
+  font-size: 0.95rem;
+  list-style: none;
+}
+
+.landing-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.landing-faq-item summary::before {
+  content: '+';
+  display: inline-block;
+  width: 1.2em;
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.landing-faq-item[open] summary::before {
+  content: '\2212';
+}
+
+.landing-faq-item p {
+  margin: 0.75rem 0 0 1.2em;
+  color: var(--text-tertiary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* CTA banner */
+
+.landing-cta {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #6d28d9 100%);
+  padding: 4rem 1.5rem;
+  text-align: center;
+}
+
+.landing-cta-inner {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.landing-cta h2 {
+  color: #fff;
+  font-size: 1.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.landing-cta p {
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0 0 1.75rem;
+  font-size: 0.98rem;
+}
+
+/* Footer */
+
+.landing-footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 2rem 1.5rem;
+}
+
+.landing-footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.landing-brand-footer {
+  font-size: 1rem;
+}
+
+.landing-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.landing-footer-nav a {
+  color: var(--text-tertiary);
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.landing-footer-nav a:hover {
+  color: var(--accent);
+}
+
+.landing-footer-copyright {
+  color: var(--text-quaternary);
+  font-size: 0.82rem;
+}
+
+/* Billing / plan selection */
+
+.billing-page {
+  min-height: 100dvh;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 50% -10%, var(--muted) 0%, var(--bg) 55%);
+  padding: 3rem 1.5rem 4rem;
+}
+
+.billing-page-header {
+  max-width: 640px;
+  margin: 0 auto 2.5rem;
+  text-align: center;
+}
+
+.billing-page-header h1 {
+  font-family: var(--font-landing-heading);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-size: 1.6rem;
+  margin: 0 0 0.5rem;
+}
+
+.billing-page-header p {
+  color: var(--text-secondary);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.billing-pricing-grid {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.billing-page-error {
+  max-width: 480px;
+  margin: 0 auto 1.5rem;
+}
+
+.billing-page-logout {
+  display: block;
+  margin: 2.5rem auto 0;
+}
+
+/* Public onboarding (self-serve school signup) */
+
+.onboarding-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.25rem;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 50% -10%, var(--muted) 0%, var(--bg) 55%);
+  font-family: var(--font-onboarding);
+}
+
+/* Labels here read as plain field captions, not bold section headers —
+   overrides the bold weight .form-field/.auth-field labels use elsewhere. */
+.onboarding-page label {
+  font-weight: 400;
+}
+
+.onboarding-card {
+  width: 100%;
+  max-width: 640px;
+}
+
+.onboarding-header {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.onboarding-header h1 {
+  font-family: var(--font-onboarding);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-size: 1.5rem;
+  margin: 0.75rem 0 0.4rem;
+}
+
+.onboarding-header p {
+  color: var(--text-secondary);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.onboarding-card .provision-card {
+  max-width: none;
+}
+
+.onboarding-footer-link {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+}
+
+.onboarding-footer-link a {
+  color: var(--accent);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.onboarding-footer-link a:hover {
+  text-decoration: underline;
+}
+
+/* Dashboard */
+
+.dashboard-subhead {
+  color: var(--text-secondary);
+  margin: -0.5rem 0 1.75rem;
+}
+
+.dashboard-role-note {
+  margin: -1.25rem 0 1.75rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.dashboard-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dashboard-card-label {
+  font-size: 0.78rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-tertiary);
+}
+
+.dashboard-card-main {
+  font-size: 1.15rem;
+  font-weight: 400;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dashboard-card-meta {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.dashboard-level-counts {
+  list-style: none;
+  margin: 0.25rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.dashboard-level-counts li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.dashboard-level-counts li span:last-child {
+  font-weight: 400;
+  color: var(--text);
+}
+
+.dashboard-card-link {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.dashboard-card-link:hover {
+  text-decoration: underline;
+}
+
+/* Soft reminder, not an error — same amber "not done yet" treatment as
+   .report-card-pending-notice, reused here for the "mark today's register"
+   nudge rather than inventing a second banner style. */
+.dashboard-alert-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: -0.5rem 0 1.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--chip-amber-bg);
+  border: 1px solid color-mix(in srgb, var(--chip-amber-fg) 35%, transparent);
+  border-radius: 10px;
+  color: var(--chip-amber-fg);
+}
+
+.dashboard-alert-banner .dashboard-card-link {
+  margin-top: 0;
+  white-space: nowrap;
+  color: var(--chip-amber-fg);
+  font-weight: 600;
+}
+
+.cell-negative {
+  color: var(--destructive-text);
+  font-weight: 500;
+}
+
+.cell-positive {
+  color: var(--success-text);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+/* ---- Generic colored chips (Notion-style tag palette) ---- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.chip-blue { background: var(--chip-blue-bg); color: var(--chip-blue-fg); }
+.chip-amber { background: var(--chip-amber-bg); color: var(--chip-amber-fg); }
+.chip-green { background: var(--chip-green-bg); color: var(--chip-green-fg); }
+.chip-violet { background: var(--chip-violet-bg); color: var(--chip-violet-fg); }
+
+/* ---- SelectedList: removable list of currently-picked items ---- */
+
+.selected-list {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+  background: var(--surface);
+}
+
+.selected-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.selected-list-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.selected-list-clear {
+  padding: 0.15rem 0.4rem;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
+.selected-list-clear:hover {
+  background: var(--muted);
+  box-shadow: none;
+}
+
+.selected-list-empty {
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+}
+
+.selected-list-items {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.selected-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.selected-list-item:hover {
+  background: var(--muted);
+}
+
+.selected-list-item-remove {
+  padding: 0 0.35rem;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-tertiary);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.selected-list-item-remove:hover {
+  color: var(--danger, #d33);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---- Parent portal: page shell ---- */
+
+/* Centers every parent-portal screen as a single column, and washes the
+   content area (not the sidebar) in a soft gradient echoing the brand
+   mark's purple-to-cyan diagonal — restrained enough to still read as a
+   neutral backdrop rather than a colored surface. */
+/* display:flex column here (rather than app-main's default block) is what
+   lets .parent-footer's margin-top: auto push it all the way to the bottom
+   of the viewport on short pages, while still flowing right after the
+   content — not overlapping it — on pages long enough to scroll. */
+.parent-shell .app-main {
+  display: flex;
+  flex-direction: column;
+  background-image:
+    radial-gradient(ellipse 520px 320px at 12% 0%, color-mix(in srgb, var(--brand-purple) 10%, transparent), transparent 60%),
+    radial-gradient(ellipse 460px 300px at 88% 30%, color-mix(in srgb, var(--brand-cyan) 10%, transparent), transparent 60%);
+  background-repeat: no-repeat;
+}
+
+.parent-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* Always the bottommost thing on the page: margin-top: auto (inside
+   .parent-main's column flex) consumes any leftover vertical space, pinning
+   the footer to the bottom of the viewport when the page content is short,
+   while still landing right after the content — not overlapping it — once
+   content is tall enough to scroll. */
+.parent-footer {
+  margin-top: auto;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.parent-footer-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.3rem;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+}
+
+.parent-footer-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.parent-footer-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.parent-footer-details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.parent-footer-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.parent-footer-detail svg {
+  flex: none;
+}
+
+/* ---- Parent portal: Home (announcements landing) ---- */
+
+.parent-hero {
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto 2.5rem;
+  padding: 1.75rem;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+@media (min-width: 640px) {
+  .parent-hero {
+    padding: 2.25rem 2.5rem;
+  }
+}
+
+/* A soft brand wash sitting behind the hero copy, echoing the purple-to-
+   cyan diagonal of the school mark — the page's one deliberately
+   "colorful" surface; everything else stays neutral so it still reads as
+   a highlight rather than decoration. */
+.parent-hero-decor {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 480px 260px at 8% -10%, color-mix(in srgb, var(--brand-purple) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 420px 240px at 100% 10%, color-mix(in srgb, var(--brand-cyan) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 360px 220px at 60% 120%, color-mix(in srgb, var(--brand-purple) 10%, transparent), transparent 65%);
+  opacity: 0.9;
+}
+
+.parent-hero-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+@media (min-width: 640px) {
+  .parent-hero-content {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.parent-hero-copy {
+  min-width: 0;
+}
+
+.parent-hero-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.parent-hero-subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.parent-hero-term {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.parent-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+  padding: 0.65rem 1.1rem;
+  background: var(--accent);
+  color: white;
+  font-weight: 500;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.parent-hero-cta:hover {
+  background: var(--accent-hover);
+}
+
+.parent-hero-cta-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 0.4rem;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.parent-section-header {
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.announcement-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.announcement-card {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--card-shadow);
+}
+
+.announcement-card-blue { border-left-color: var(--chip-blue-fg); }
+.announcement-card-violet { border-left-color: var(--chip-violet-fg); }
+.announcement-card-amber { border-left-color: var(--chip-amber-fg); }
+.announcement-card-green { border-left-color: var(--chip-green-fg); }
+
+.announcement-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.announcement-card-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.announcement-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.announcement-card-head h4 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.announcement-date {
+  flex: none;
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+}
+
+.announcement-body {
+  margin: 0.6rem 0 0;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.announcement-empty {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  background: var(--muted);
+  border-radius: 12px;
+}
+
+/* Older announcements, revealed on demand — a single quiet list rather
+   than full cards, so history stays available without competing with the
+   two most recent items above it. */
+.announcement-older-toggle {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 auto 1rem;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--text-tertiary);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.announcement-older-toggle:hover:not(:disabled) {
+  color: var(--accent);
+  background: none;
+  box-shadow: none;
+}
+
+.announcement-older-toggle svg {
+  flex: none;
+  transition: transform 150ms ease;
+}
+
+.announcement-older-toggle.open svg {
+  transform: rotate(180deg);
+}
+
+.announcement-older-list {
+  display: flex;
+  flex-direction: column;
+  max-width: 960px;
+  margin: 0 auto 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  animation: modal-fade-in 150ms ease;
+}
+
+.announcement-older-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--surface);
+}
+
+.announcement-older-row + .announcement-older-row {
+  border-top: 1px solid var(--border);
+}
+
+.announcement-older-row h5 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Notifications (staff + parent, same list either way) ---- */
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 720px;
+}
+
+.notification-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.notification-row:hover {
+  background: var(--muted);
+}
+
+.notification-row-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.4rem;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.notification-row-unread .notification-row-dot {
+  background: var(--accent);
+}
+
+.notification-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-row-title {
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.notification-row-unread .notification-row-title {
+  font-weight: 600;
+}
+
+.notification-row-body {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notification-row-date {
+  flex: none;
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.announcement-empty p {
+  margin: 0 0 0.25rem;
+}
+
+/* ---- Parent portal: Report Card (draft/not-yet-published state) ---- */
+
+/* Amber rather than the destructive red — this isn't an error, just a
+   normal "not ready yet" state a parent will hit for most of the term. */
+.report-card-pending-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: 640px;
+  padding: 0.85rem 1rem;
+  background: var(--chip-amber-bg);
+  border: 1px solid color-mix(in srgb, var(--chip-amber-fg) 35%, transparent);
+  border-radius: 10px;
+  color: var(--chip-amber-fg);
+}
+
+.report-card-pending-notice svg {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.report-card-pending-notice p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* ---- Parent portal: My Children grid ---- */
+
+.ward-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+@media (min-width: 640px) {
+  .ward-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .ward-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.ward-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.ward-tile:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.ward-tile:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.ward-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ward-tile-identity {
+  min-width: 0;
+}
+
+.ward-tile-name {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ward-tile-class {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+}
+
+.ward-tile-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.ward-tile-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ward-tile-stat dt {
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+}
+
+.ward-tile-stat dd {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ward-tile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: -0.25rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* ---- Parent portal: individual ward profile page ---- */
+
+.ward-profile-page {
+  max-width: 720px;
+}
+
+.ward-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.ward-profile-name {
+  margin: 0 0 0.4rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ward-profile-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.5rem;
+  margin: 0 0 2rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+@media (max-width: 480px) {
+  .ward-profile-details {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ward-profile-details dt {
+  margin: 0 0 0.2rem;
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+}
+
+.ward-profile-details dd {
+  margin: 0;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ward-profile-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 560px) {
+  .ward-profile-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.ward-profile-action {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.ward-profile-action:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.ward-profile-action-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ward-profile-action-desc {
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+}
+
+.dashboard-section-title {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.dashboard-section-title:first-of-type {
+  margin-top: 0.5rem;
+}
+
+.dashboard-section-links {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+
+/* This week's duty roster table — today's row picks up the same accent
+   tint used for an active nav link, and each day's assignments wrap as
+   chips rather than a comma-joined string so a busy day stays scannable. */
+.row-active {
+  background: var(--chip-blue-bg, var(--muted));
+}
+
+.dashboard-duty-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Tabs */
+
+.tabs {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  background: var(--muted);
+  border-radius: 999px;
+  /* A pill-shaped tab bar wrapping to a second row looks broken (the
+     999px radius reads as a shape bug, not a tab group) — horizontal
+     scroll keeps the pill intact and is the same affordance iOS/Android
+     segmented controls use once there are more tabs than fit. */
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-button {
+  flex: none;
+}
+
+.tab-button {
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  box-shadow: none;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.tab-button:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.tab-button.active {
+  background: #25d366;
+  color: white;
+}
+
+/* Radio option cards — a settings/mode switch presented as real
+   <input type="radio"> controls (e.g. Exam Scores' entry mode), so the
+   "pick exactly one" affordance is the native, universally-recognized radio
+   dot rather than an ambiguous pill/tab. Each card carries a one-line hint
+   under its label so the two choices are self-explanatory. */
+.radio-option-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.radio-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-width: 220px;
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.radio-option:hover {
+  border-color: var(--text-tertiary);
+}
+
+.radio-option.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.radio-option input[type='radio'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 0.1rem;
+  accent-color: var(--accent);
+}
+
+.radio-option-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.radio-option-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.radio-option-hint {
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+}
+
+.radio-option.active .radio-option-hint {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 560px) {
+  .radio-option {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+}
+
+/* WhatsApp-green action buttons — pill-shaped so the radius stays
+   proportional to the button's own height at any size (form CTA vs
+   compact row actions), instead of a fixed radius that looks off at
+   small sizes. Selectors are scoped with .row-actions/.tabs prefixes so
+   they out-specificity `.row-actions button`'s transparent/outline default. */
+.btn-whatsapp,
+.row-actions .btn-whatsapp {
+  background: #25d366;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.btn-whatsapp:hover:not(:disabled),
+.row-actions .btn-whatsapp:hover:not(:disabled) {
+  background: #1fb459;
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 2px 6px -2px rgba(37, 211, 102, 0.5);
+}
+
+.btn-whatsapp:disabled,
+.row-actions .btn-whatsapp:disabled {
+  background: #25d366;
+  opacity: 0.5;
+}
+
+/* Duty roster calendar */
+
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.calendar-nav button {
+  padding: 0.3rem 0.6rem;
+  line-height: 1;
+}
+
+.calendar-label {
+  margin: 0;
+  min-width: 160px;
+  text-align: center;
+  font-weight: 400;
+}
+
+.calendar-scroll {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  min-width: 640px;
+}
+
+.calendar-weekday {
+  background: var(--muted);
+  padding: 0.4rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.calendar-day {
+  background: var(--surface);
+  min-height: 110px;
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.calendar-day-outside {
+  background: var(--bg);
+}
+
+.calendar-day-outside .calendar-day-number {
+  color: var(--text-quaternary);
+}
+
+.calendar-day-number {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.calendar-day-today .calendar-day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: white;
+}
+
+.calendar-day-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+}
+
+.calendar-entry {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0.05rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 10px;
+  background: #25d366;
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.calendar-entry-duty {
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.calendar-entry-staff {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* Timetable weekly calendar view */
+
+.timetable-week-grid {
+  display: grid;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  min-width: 720px;
+}
+
+.timetable-week-row {
+  display: contents;
+}
+
+.timetable-week-header {
+  background: var(--muted);
+  padding: 0.5rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.timetable-period-cell {
+  background: var(--surface);
+  padding: 0.5rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.timetable-slot-cell {
+  background: var(--surface);
+  min-height: 64px;
+  padding: 0.4rem;
+  display: flex;
+  align-items: flex-start;
+}
+
+.timetable-slot-cell .chip {
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  gap: 0.1rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.timetable-break-cell {
+  grid-column: span 5;
+  background: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+  font-size: 0.8rem;
+  padding: 0.4rem;
+}
+
+.timetable-entry-subject {
+  display: block;
+  font-weight: 600;
+}
+
+.timetable-entry-staff {
+  display: block;
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+/* Students */
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--text-tertiary);
+  font-weight: 500;
+  overflow: hidden;
+  flex: none;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-sm {
+  width: 28px;
+  height: 28px;
+  font-size: 0.75rem;
+}
+
+.avatar-md {
+  width: 56px;
+  height: 56px;
+  font-size: 1.3rem;
+  border: 1px solid var(--border);
+  flex: none;
+}
+
+.avatar-lg {
+  width: 144px;
+  height: 144px;
+  font-size: 3rem;
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
+}
+
+.avatar-xl {
+  width: 160px;
+  height: 160px;
+  font-size: 3.2rem;
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
+}
+
+.badge-status-active {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.badge-status-transferred {
+  background: var(--chip-amber-bg);
+  color: var(--chip-amber-fg);
+}
+
+.badge-status-withdrawn {
+  background: var(--destructive-bg);
+  color: var(--destructive-text);
+}
+
+.badge-status-graduated {
+  background: var(--chip-violet-bg);
+  color: var(--chip-violet-fg);
+}
+
+.badge-status-open {
+  background: var(--chip-amber-bg);
+  color: var(--chip-amber-fg);
+}
+
+.badge-status-resolved {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.badge-severity-minor {
+  background: var(--muted);
+  color: var(--text-tertiary);
+}
+
+.badge-severity-major {
+  background: var(--chip-amber-bg);
+  color: var(--chip-amber-fg);
+}
+
+.badge-severity-severe {
+  background: var(--destructive-bg);
+  color: var(--destructive-text);
+}
+
+.badge-bill-provisional {
+  background: var(--chip-amber-bg);
+  color: var(--chip-amber-fg);
+}
+
+.badge-bill-confirmed {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.badge-edited {
+  background: var(--chip-amber-bg);
+  color: var(--chip-amber-fg);
+  margin-left: 0.4rem;
+}
+
+.badge-status-closed {
+  background: var(--muted);
+  color: var(--text-tertiary);
+}
+
+.receipt-preview-frame {
+  width: 100%;
+  height: 70vh;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.revision-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.revision-entry:last-child {
+  border-bottom: none;
+}
+
+.revision-reason {
+  margin: 0;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.student-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.student-profile h3 {
+  margin: 0;
+}
+
+.student-profile-details {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0 0;
+  text-align: left;
+}
+
+.student-profile-details dt {
+  color: var(--text-tertiary);
+  font-size: 0.8rem;
+}
+
+.student-profile-details dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.student-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+  padding: 0.85rem 1rem;
+  background: var(--muted);
+  border-radius: 10px;
+}
+
+.student-summary-info {
+  min-width: 0;
+}
+
+.student-summary-name {
+  margin: 0 0 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.student-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.ledger-section {
+  width: 100%;
+  text-align: left;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.ledger-section h4 {
+  margin: 0 0 0.6rem;
+}
+
+.ledger-section-flush {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 1rem;
+}
+
+.ledger-balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.75rem;
+  background: var(--muted);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.ledger-balance-amount {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.ledger-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem 0.6rem;
+  font-size: 0.82rem;
+}
+
+.ledger-row-debit {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.ledger-row-credit {
+  color: var(--success-text);
+  font-weight: 500;
+}
+
+.photo-capture {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.photo-capture-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  color: var(--text-quaternary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: none;
+}
+
+.photo-capture-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-capture-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.photo-capture-camera {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.photo-capture-video {
+  width: 220px;
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #000;
+  transform: scaleX(-1); /* mirror, so it behaves like a selfie camera */
+}
+
+.photo-capture-camera-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.photo-capture-error {
+  width: 100%;
+  color: var(--destructive-text);
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.badge-stage-enrolled {
+  background: var(--chip-blue-bg);
+  color: var(--chip-blue-fg);
+}
+
+.badge-stage-class_assigned {
+  background: var(--chip-amber-bg);
+  color: var(--chip-amber-fg);
+}
+
+.badge-stage-admitted {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.student-profile-badges {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* Admission wizard */
+
+.admission-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.admission-page h2,
+.admission-page .dashboard-subhead {
+  text-align: center;
+}
+
+.wizard-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.75rem;
+}
+
+.wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-tertiary);
+}
+
+.wizard-step-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.78rem;
+  flex: none;
+}
+
+.wizard-step-label {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.wizard-step-connector {
+  width: clamp(24px, 6vw, 64px);
+  height: 1px;
+  background: var(--border);
+  margin: 0 0.25rem;
+}
+
+.wizard-step.active {
+  color: var(--text);
+}
+
+.wizard-step.active .wizard-step-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.wizard-step.done .wizard-step-dot {
+  border-color: var(--success-text);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.wizard-step.done .wizard-step-connector {
+  background: var(--success-text);
+}
+
+.wizard-panel {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.wizard-summary {
+  grid-column: 1 / -1;
+  margin: 0 0 0.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--text-secondary);
+}
+
+.wizard-summary-exit {
+  flex: none;
+  padding: 0.28rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 400;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.wizard-summary-exit:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.wizard-panel .modal-actions {
+  justify-content: flex-start;
+}
+
+.wizard-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+  padding: 2rem 0;
+}
+
+.wizard-done h3 {
+  margin: 0.25rem 0 0;
+}
+
+.wizard-done-actions {
+  margin-top: 1rem;
+  justify-content: center;
+}
+
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+.button-link:hover {
+  background: var(--muted);
+  color: var(--text);
+}
+
+.fee-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.fee-item-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+}
+
+.fee-item-row + .fee-item-row {
+  border-top: 1px solid var(--border);
+}
+
+.fee-item-list-3col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.2rem 1.5rem;
+}
+
+.fee-item-list-3col .fee-item-row {
+  padding: 0.15rem 0;
+}
+
+.fee-item-list-3col .fee-item-row + .fee-item-row {
+  border-top: none;
+}
+
+@media (max-width: 760px) {
+  .fee-item-list-3col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .fee-item-list-3col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fee-item-checkbox {
+  flex: 1 1 180px;
+  color: var(--text);
+}
+
+.fee-item-amount {
+  width: 110px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.fee-item-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.wizard-total {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+@media (max-width: 560px) {
+  .wizard-panel.modal-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .wizard-step-label {
+    display: none;
+  }
+}
+
+/* Fees setup grid */
+
+.fee-grid {
+  min-width: 100%;
+}
+
+.fee-grid th:first-child,
+.fee-grid td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.fee-grid-category-badge {
+  margin-left: 0.4rem;
+  padding: 0.08rem 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  background: var(--muted);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.fee-grid-input {
+  width: 110px;
+}
+
+.fee-grid-input[aria-invalid='true'] {
+  border-color: var(--destructive);
+  outline-color: var(--destructive);
+}
+
+.fee-grid-apply-row th {
+  background: var(--muted);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.fee-grid-apply-row th:first-child {
+  background: var(--muted);
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.fee-grid-apply-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fee-grid-apply-btn {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.fee-amount-scope-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.fee-amount-admission-hint {
+  margin: 0;
+  align-self: center;
+}
+
+.fee-amount-level-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fee-amount-toggle {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.fee-amount-toggle:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.fee-amount-class-panel-row td {
+  background: var(--muted);
+}
+
+.fee-amount-class-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+}
+
+.fee-amount-class-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fee-amount-class-name {
+  flex: 1 1 160px;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.fee-amount-clear-btn {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.fee-amount-clear-btn:hover:not(:disabled) {
+  background: var(--destructive-bg);
+  color: var(--destructive-text);
+  box-shadow: none;
+}
+
+/* Billing */
+
+.billing-item-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+}
+
+.billing-item-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.billing-add-item-row {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Bill preview / document */
+
+.bill-preview-toolbar,
+.report-preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.bill-preview-list,
+.report-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.bill-document {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.bill-document-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.bill-document-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.bill-document-school {
+  margin: 0;
+  min-width: 0;
+  font-size: 1.05rem;
+}
+
+.bill-document-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 480px) {
+  .bill-document-meta {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bill-document-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.bill-document-student-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.bill-document-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.bill-document-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.bill-document-item-row-arrears {
+  color: #b45309;
+  font-weight: 500;
+}
+
+.bill-document-item-row-discount {
+  color: #15803d;
+  font-weight: 500;
+}
+
+.bill-document-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--border);
+  font-size: 1.05rem;
+}
+
+.bill-document-total strong {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+/* Reports (Bills Report / Fee Payments Report) */
+
+.report-document {
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.report-document-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* The untyped wrapper div around the school name/title/scope text, next to
+   the logo — without min-width: 0 a flex child defaults to the width of its
+   longest unbreakable content, so a long school name would push past the
+   card's edge instead of wrapping on a narrow phone screen. */
+.report-document-header > div {
+  min-width: 0;
+}
+
+.report-document-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 6px;
+  flex: none;
+}
+
+.report-document-school {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.report-document-title {
+  margin: 0.15rem 0 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.report-document-scope {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.promotion-class-group {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.promotion-class-group > summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.promotion-class-group table {
+  margin-top: 0.75rem;
+}
+
+.promotion-advanced {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.promotion-advanced > summary {
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}
+
+.report-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.report-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  background: var(--muted);
+  border-radius: 8px;
+}
+
+.report-stat-label {
+  font-size: 0.72rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-tertiary);
+}
+
+.report-stat-value {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-document-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+}
+
+/* Drop-off Recording — mobile-first: used mainly on a phone/tablet on the
+   bus, so the roster reads as a scannable list of large tap targets rather
+   than a dense table that would force horizontal scrolling. */
+
+.dropoff-recording-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.dropoff-recording-filters .form-field {
+  flex: 1 1 200px;
+}
+
+.dropoff-roster-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 640px;
+}
+
+.dropoff-roster-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.dropoff-roster-card.is-done {
+  background: var(--muted);
+}
+
+.dropoff-roster-card-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.dropoff-roster-card-index {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--text-tertiary);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.dropoff-roster-card.is-done .dropoff-roster-card-index {
+  background: var(--surface);
+}
+
+.dropoff-roster-card-info {
+  min-width: 0;
+}
+
+.dropoff-roster-card-name {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropoff-roster-card-meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropoff-roster-card-action {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.dropoff-roster-card-done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.dropoff-record-button {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Below ~480px, stack each card so the name never competes with the button
+   for horizontal space, and let the button reach full width — a bigger,
+   easier tap target one-handed on a phone. */
+@media (max-width: 480px) {
+  .dropoff-roster-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dropoff-roster-card-action {
+    justify-content: stretch;
+  }
+
+  .dropoff-roster-card-done {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .dropoff-record-button {
+    width: 100%;
+  }
+}
+
+/* Bill analytics charts */
+
+.chart-grid {
+  display: grid;
+  /* min(420px, 100%) rather than a bare 420px — on a phone-width container
+     that's narrower than 420px, a bare minimum forces the track (and the
+     whole page) to overflow horizontally instead of shrinking to fit. */
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  min-width: 0;
+}
+
+.chart-card h3 {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.chart-card-wide {
+  grid-column: span 2;
+}
+
+@media (max-width: 900px) {
+  .chart-card-wide {
+    grid-column: span 1;
+  }
+}
+
+.gauge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.gauge-value-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.gauge-value {
+  font-size: 1.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--muted);
+  overflow: hidden;
+}
+
+.gauge-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 300ms ease;
+}
+
+.gauge-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.chart-tooltip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  box-shadow: var(--card-shadow);
+}
+
+.chart-tooltip-label {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.chart-tooltip-row {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.chart-data-table {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  font-size: 0.78rem;
+  border-collapse: collapse;
+  /* Unlike the main report tables, these backup tables under a chart are
+     never wrapped in .table-scroll — display:block + overflow-x:auto turns
+     the table itself into the scroll container instead, so a wide one
+     (many chart categories) scrolls in place rather than pushing the whole
+     page wider than a phone screen. */
+  overflow-x: auto;
+}
+
+.chart-data-table th,
+.chart-data-table td {
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.chart-data-table th {
+  color: var(--text-tertiary);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+}
+
+/* Printing a bill preview (still shown in a modal, e.g. Billing's class-bill
+   export) or a report (shown inline on its page, see .report-print-area):
+   hide everything except the one subtree being printed — "hide all, reveal
+   one subtree" is simpler and more robust than hiding specific chrome
+   elements by selector. Both flows share the same body class; only one of
+   the two reveal targets is ever present in the DOM at a time. */
+@media print {
+  body.printing-document * {
+    visibility: hidden;
+  }
+
+  body.printing-document .modal-overlay,
+  body.printing-document .modal-overlay *,
+  body.printing-document .report-print-area,
+  body.printing-document .report-print-area * {
+    visibility: visible;
+  }
+
+  body.printing-document .modal-overlay {
+    position: absolute;
+    inset: 0;
+    align-items: flex-start;
+    background: white;
+    padding: 0;
+  }
+
+  body.printing-document .modal-panel {
+    max-width: 100%;
+    max-height: none;
+    width: 100%;
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  body.printing-document .report-print-area {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 24px;
+  }
+
+  body.printing-document .modal-header,
+  body.printing-document .bill-preview-toolbar,
+  body.printing-document .report-preview-toolbar {
+    display: none !important;
+  }
+
+  body.printing-document .bill-document,
+  body.printing-document .report-document {
+    break-inside: avoid;
+  }
+
+  body.printing-document .bill-preview-list > .bill-document:not(:last-child) {
+    break-after: page;
+  }
+}
+
+/* ---- Accounting subsystem (Chart of Accounts, Cash Accounts, Journal
+   Entries, Statements, AP Aging, Payroll, Fixed Assets, Budgets) ----
+   Scoped under .accounting-page rather than widening .form-field/
+   .inline-form globally — these forms hold long content (account codes +
+   names, cash account names) that the rest of the app's compact 40px
+   fields weren't sized for. */
+
+.accounting-page .inline-form {
+  gap: 1rem 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.accounting-page .form-field {
+  min-width: 200px;
+}
+
+.accounting-page .form-field input,
+.accounting-page .form-field select {
+  min-height: 44px;
+  font-size: 0.95rem;
+}
+
+.accounting-page .modal-form-grid {
+  gap: 1.1rem 1.25rem;
+}
+
+/* Nursery/KG Activities — the Activity/Description fields hold full
+   sentence-length text (e.g. "Can count from 1 to 10 and back down again")
+   that the compact default 40px/content-width fields clip; widened here
+   rather than globally, same scoping convention as .accounting-page above. */
+.activities-page .inline-form {
+  gap: 1rem 1.25rem;
+}
+
+.activities-page .form-field {
+  min-width: 180px;
+}
+
+.activities-page .form-field-wide {
+  flex: 2 1 320px;
+}
+
+.activities-page .form-field input {
+  width: 100%;
+  min-height: 44px;
+  font-size: 0.95rem;
+}
+
+.activities-page table input {
+  width: 100%;
+  min-height: 36px;
+}
+
+/* Account/cash-account pickers specifically — these hold "1100 —
+   Accounts Receivable - Student Fees"-length text that a content-sized
+   <select> clips. */
+.account-select {
+  min-width: 260px;
+}
+
+.accounting-page h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Emphasized total/summary row at the foot of a report table — heavier
+   weight, a top divider, and a quiet background so the bottom-line figure
+   reads first without needing a bigger font. */
+.accounting-page tfoot tr,
+.accounting-page tr.totals-row {
+  font-weight: 600;
+  background: var(--muted);
+}
+
+.accounting-page tfoot td,
+.accounting-page tr.totals-row td {
+  border-top: 2px solid var(--border);
+}
+
+/* Surplus/positive vs deficit/negative amounts — paired with the sign
+   already present in the figure itself (never color alone). */
+.amount-positive {
+  color: var(--success-text);
+}
+
+.amount-negative {
+  color: var(--destructive-text);
+}
+
+/* ---- Sidebar nav count badges (admin Issues, parent Issues) ---- */
+
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 0.35rem;
+  margin-left: auto;
+  background: var(--destructive);
+  color: white;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* ---- Admin: Issues list + thread ---- */
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.clickable-row:hover {
+  background: var(--muted);
+}
+
+.row-actions-link {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.issue-waiting-badge {
+  margin-left: 0.5rem;
+}
+
+/* ---- Issue thread (shared shape for admin + parent portal) ---- */
+
+.issue-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  max-width: 720px;
+  margin: 1.5rem 0;
+}
+
+.issue-message {
+  max-width: 80%;
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+/* "Mine" (the viewer's own side of the conversation — staff replies on the
+   admin thread, the parent's own messages on the parent thread) is
+   right-aligned and accent-tinted, following standard chat-thread
+   convention; "theirs" stays left-aligned and neutral. */
+.issue-message-mine {
+  align-self: flex-end;
+  background: var(--chip-blue-bg);
+  border-color: transparent;
+}
+
+.issue-message-theirs {
+  align-self: flex-start;
+}
+
+.issue-message-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.issue-message-author {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.issue-message-body {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.issue-reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 720px;
+}
+
+.issue-reply-form textarea {
+  width: 100%;
+}
+
+.issue-reply-form button {
+  align-self: flex-end;
+}
+
+/* ---- Parent portal: Issues list ---- */
+
+.issue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 720px;
+}
+
+.issue-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--card-shadow);
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.issue-list-item:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.issue-list-item-main {
+  min-width: 0;
+}
+
+.issue-list-item-subject {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.2rem;
+  font-weight: 600;
+}
+
+.issue-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--destructive);
+  flex: none;
+}
+
+/* ---- Parent portal: new issue form (plain page, no modal) ---- */
+
+.issue-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 520px;
+}
+
+.issue-form button[type='submit'] {
+  align-self: flex-start;
+}

@@ -1,0 +1,147 @@
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { formatDate, formatDateTime } from '../../lib/formatDate';
+
+// jsPDF's standard fonts can't render the ₵ glyph, so reports use the "GHS"
+// prefix instead — same convention as expenses/expenseReportPdf.js.
+function formatAmount(amountPesewas) {
+  if (amountPesewas === null || amountPesewas === undefined) return '—';
+  return `GHS ${(amountPesewas / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function imageFormatFromDataUrl(dataUrl) {
+  const match = /^data:image\/(png|jpe?g|webp)/i.exec(dataUrl || '');
+  if (!match) return null;
+  const ext = match[1].toLowerCase();
+  if (ext === 'jpg' || ext === 'jpeg') return 'JPEG';
+  return ext.toUpperCase();
+}
+
+function drawReportHeader(doc, {
+  schoolName, logoDataUrl, title, scopeLines,
+}) {
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const marginX = 40;
+  const logoFormat = logoDataUrl ? imageFormatFromDataUrl(logoDataUrl) : null;
+  const textX = logoFormat ? marginX + 52 : marginX;
+
+  let y = 50;
+  if (logoFormat) {
+    try {
+      doc.addImage(logoDataUrl, logoFormat, marginX, y - 28, 40, 40);
+    } catch {
+      // Malformed/unsupported image — skip it rather than break the export.
+    }
+  }
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(15, 23, 42);
+  doc.text(schoolName || 'School', textX, y);
+
+  y += 22;
+  doc.setFontSize(17);
+  doc.text(title, textX, y);
+
+  y += 18;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
+  doc.setTextColor(100, 116, 139);
+  scopeLines.filter(Boolean).forEach((line) => {
+    doc.text(line, textX, y);
+    y += 13;
+  });
+
+  y += 10;
+  doc.setDrawColor(226, 232, 240);
+  doc.line(marginX, y, pageWidth - marginX, y);
+
+  return y + 24;
+}
+
+function drawSummaryStats(doc, y, stats) {
+  const marginX = 40;
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const contentWidth = pageWidth - marginX * 2;
+  const colWidth = contentWidth / stats.length;
+
+  stats.forEach((stat, i) => {
+    const x = marginX + i * colWidth;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text(stat.label.toUpperCase(), x, y);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(15, 23, 42);
+    doc.text(stat.value, x, y + 16);
+  });
+
+  return y + 36;
+}
+
+function drawFooter(doc) {
+  const marginX = 40;
+  const pageCount = doc.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i += 1) {
+    doc.setPage(i);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(120);
+    doc.text(
+      `Generated ${formatDateTime(new Date())} — Page ${i} of ${pageCount}`,
+      marginX,
+      doc.internal.pageSize.getHeight() - 24,
+    );
+  }
+}
+
+export function generatePettyCashReportPdf({
+  vouchers, totalPesewas, schoolName, logoDataUrl, from, to, scopeLabel,
+}) {
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const marginX = 40;
+
+  let y = drawReportHeader(doc, {
+    schoolName,
+    logoDataUrl,
+    title: 'Petty Cash Report',
+    scopeLines: [[`${formatDate(from)} – ${formatDate(to)}`, scopeLabel].filter(Boolean).join('  ·  ')],
+  });
+
+  y = drawSummaryStats(doc, y, [
+    { label: 'Vouchers', value: String(vouchers.length) },
+    { label: 'Total disbursed', value: formatAmount(totalPesewas) },
+  ]);
+
+  const rows = vouchers.map((voucher, index) => [
+    index + 1,
+    voucher.voucherNumber,
+    formatDate(voucher.voucherDate),
+    voucher.paidTo,
+    voucher.purpose,
+    voucher.expenseItem?.name || 'Other',
+    formatAmount(voucher.amountPesewas),
+  ]);
+
+  autoTable(doc, {
+    startY: y,
+    margin: { left: marginX, right: marginX },
+    head: [['#', 'Voucher #', 'Date', 'Paid to', 'Purpose', 'Category', 'Amount']],
+    body: rows,
+    foot: [['', '', '', '', '', 'Total', formatAmount(totalPesewas)]],
+    theme: 'grid',
+    styles: {
+      font: 'helvetica', fontSize: 9, cellPadding: 6, overflow: 'linebreak',
+    },
+    headStyles: { fillColor: [30, 41, 59], textColor: 255 },
+    footStyles: {
+      fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 10,
+    },
+    columnStyles: { 0: { cellWidth: 24 }, 6: { halign: 'right' } },
+  });
+
+  drawFooter(doc);
+
+  doc.save(`petty-cash-report-${from}-to-${to}.pdf`);
+}
