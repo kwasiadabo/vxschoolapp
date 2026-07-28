@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export function Modal({ open, onClose, title, children, wide, tall }) {
+export function Modal({ open, onClose, title, children, wide, xwide, tall }) {
   useEffect(() => {
     if (!open) return undefined;
 
@@ -19,7 +19,7 @@ export function Modal({ open, onClose, title, children, wide, tall }) {
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className={`modal-panel${wide ? ' modal-panel-wide' : ''}${tall ? ' modal-panel-tall' : ''}`}
+        className={`modal-panel${xwide ? ' modal-panel-xwide' : wide ? ' modal-panel-wide' : ''}${tall ? ' modal-panel-tall' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}

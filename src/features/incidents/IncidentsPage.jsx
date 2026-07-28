@@ -69,8 +69,8 @@ export function IncidentsPage() {
     enabled: createOpen && createForm.subjectType === 'STUDENT',
   });
   const { data: staff = EMPTY_ARRAY } = useQuery({
-    queryKey: ['staff'],
-    queryFn: fetchStaff,
+    queryKey: ['staff', 'ACTIVE'],
+    queryFn: () => fetchStaff('ACTIVE'),
     enabled: createOpen && createForm.subjectType === 'STAFF',
   });
 
@@ -297,8 +297,8 @@ export function IncidentsPage() {
         </div>
       )}
 
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Record incident">
-        <form className="modal-form" onSubmit={handleCreateSubmit}>
+      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Record incident" xwide>
+        <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleCreateSubmit}>
           <div className="form-field">
             <label htmlFor="incident-subject-type">Involves</label>
             <select
@@ -314,7 +314,7 @@ export function IncidentsPage() {
             </select>
           </div>
           {createForm.subjectType === 'STUDENT' ? (
-            <div className="form-field wide-select">
+            <div className="form-field wide-select form-field-span-2">
               <label id="incident-student-label">Student</label>
               <SearchableSelect
                 options={students.map((s) => ({ value: s.id, label: `${s.fullName} (${s.studentNumber})` }))}
@@ -326,7 +326,7 @@ export function IncidentsPage() {
               />
             </div>
           ) : (
-            <div className="form-field wide-select">
+            <div className="form-field wide-select form-field-span-2">
               <label id="incident-staff-label">Staff member</label>
               <SearchableSelect
                 options={staff.map((s) => ({ value: s.id, label: s.fullName }))}
@@ -373,7 +373,7 @@ export function IncidentsPage() {
               {SEVERITIES.map((s) => <option key={s} value={s}>{SEVERITY_LABELS[s]}</option>)}
             </select>
           </div>
-          <div className="form-field">
+          <div className="form-field form-field-span-2">
             <label htmlFor="incident-description">Description</label>
             <textarea
               id="incident-description"

@@ -139,10 +139,10 @@ function SickBayTab({ students, canRecord }) {
         </div>
       )}
 
-      <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit visit' : 'Record sick bay visit'}>
-        <form className="modal-form" onSubmit={handleSubmit}>
+      <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit visit' : 'Record sick bay visit'} xwide>
+        <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleSubmit}>
           {!editingId && (
-            <div className="form-field wide-select">
+            <div className="form-field wide-select form-field-span-2">
               <label id="sb-student-label">Student</label>
               <SearchableSelect
                 options={students.map((s) => ({ value: s.id, label: `${s.fullName} (${s.studentNumber})` }))}
@@ -172,7 +172,7 @@ function SickBayTab({ students, canRecord }) {
               {OUTCOMES.map((o) => <option key={o} value={o}>{OUTCOME_LABELS[o]}</option>)}
             </select>
           </div>
-          <div className="form-field">
+          <div className="form-field form-field-span-2">
             <label htmlFor="sb-notes">Notes</label>
             <textarea id="sb-notes" rows={3} value={form.notes} onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))} disabled={saving} />
           </div>
@@ -295,10 +295,10 @@ function MedicationTab({ students, canRecord }) {
         </div>
       )}
 
-      <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit medication log' : 'Log medication given'}>
-        <form className="modal-form" onSubmit={handleSubmit}>
+      <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit medication log' : 'Log medication given'} xwide>
+        <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleSubmit}>
           {!editingId && (
-            <div className="form-field wide-select">
+            <div className="form-field wide-select form-field-span-2">
               <label id="med-student-label">Student</label>
               <SearchableSelect
                 options={students.map((s) => ({ value: s.id, label: `${s.fullName} (${s.studentNumber})` }))}
@@ -326,7 +326,7 @@ function MedicationTab({ students, canRecord }) {
             <label htmlFor="med-reason">Reason</label>
             <input id="med-reason" placeholder="e.g. Asthma, prescribed by Dr. X" value={form.reason} onChange={(e) => setForm((p) => ({ ...p, reason: e.target.value }))} disabled={saving} />
           </div>
-          <div className="form-field">
+          <div className="form-field form-field-span-2">
             <label htmlFor="med-notes">Notes</label>
             <textarea id="med-notes" rows={3} value={form.notes} onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))} disabled={saving} />
           </div>
@@ -449,10 +449,10 @@ function ImmunizationTab({ students, canRecord }) {
         </div>
       )}
 
-      <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit immunization' : 'Record immunization'}>
-        <form className="modal-form" onSubmit={handleSubmit}>
+      <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit immunization' : 'Record immunization'} xwide>
+        <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleSubmit}>
           {!editingId && (
-            <div className="form-field wide-select">
+            <div className="form-field wide-select form-field-span-2">
               <label id="imm-student-label">Student</label>
               <SearchableSelect
                 options={students.map((s) => ({ value: s.id, label: `${s.fullName} (${s.studentNumber})` }))}
@@ -489,7 +489,7 @@ function ImmunizationTab({ students, canRecord }) {
             <label htmlFor="imm-next-due">Next due (optional)</label>
             <input id="imm-next-due" type="date" value={form.nextDueDate} onChange={(e) => setForm((p) => ({ ...p, nextDueDate: e.target.value }))} disabled={saving} />
           </div>
-          <div className="form-field">
+          <div className="form-field form-field-span-2">
             <label htmlFor="imm-notes">Notes</label>
             <textarea id="imm-notes" rows={3} value={form.notes} onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))} disabled={saving} />
           </div>

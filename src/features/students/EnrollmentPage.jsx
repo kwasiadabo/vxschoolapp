@@ -200,9 +200,9 @@ export function EnrollmentPage() {
         open={modalMode !== null}
         onClose={closeModal}
         title="Edit student"
-        wide
+        xwide
       >
-        <form className="modal-form modal-form-grid" onSubmit={handleSubmit}>
+        <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleSubmit}>
           <StudentForm form={form} onChange={setForm} disabled={saving} existingPhotoUrl={editingPhotoUrl} />
           <div className="modal-actions">
             <button type="button" onClick={closeModal} disabled={saving}>Cancel</button>

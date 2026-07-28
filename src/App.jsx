@@ -1,7 +1,8 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { AppLayout } from './app/AppLayout';
 import { ParentLayout } from './app/ParentLayout';
 import { RoleBasedRoute } from './app/RoleBasedRoute';
+import { NotFoundRedirect } from './app/NotFoundRedirect';
 import { RequireActiveSchool } from './app/RequireActiveSchool';
 import { RequirePasswordChange } from './app/RequirePasswordChange';
 import { LandingPage } from './features/marketing/LandingPage';
@@ -21,6 +22,10 @@ import { SubjectsPage } from './features/subjects/SubjectsPage';
 import { ActivitiesSetupPage } from './features/activities/ActivitiesSetupPage';
 import { ActivityRatingPage } from './features/activities/ActivityRatingPage';
 import { StaffPage } from './features/staff/StaffPage';
+import { SeparationsPage } from './features/staff/SeparationsPage';
+import { StaffProfilePage } from './features/staff/StaffProfilePage';
+import { StaffListReportPage } from './features/staff/StaffListReportPage';
+import { StaffAttritionReportPage } from './features/staff/StaffAttritionReportPage';
 import { AdmissionPage } from './features/students/AdmissionPage';
 import { EnrollmentPage } from './features/students/EnrollmentPage';
 import { DirectoryPage } from './features/students/DirectoryPage';
@@ -29,6 +34,8 @@ import { StudentFullHistoryPage } from './features/students/StudentFullHistoryPa
 import { UpcomingBirthdaysPage } from './features/students/UpcomingBirthdaysPage';
 import { ClassAssignmentPage } from './features/students/ClassAssignmentPage';
 import { PromotionPage } from './features/students/PromotionPage';
+import { GraduationPage } from './features/students/GraduationPage';
+import { BulkImportPage } from './features/dataImport/BulkImportPage';
 import { TransferWithdrawalPage } from './features/students/TransferWithdrawalPage';
 import { TeacherAssignmentsPage } from './features/assignments/TeacherAssignmentsPage';
 import { StaffDutyPage } from './features/duties/StaffDutyPage';
@@ -321,6 +328,46 @@ export default function App() {
           }
         />
         <Route
+          path="/admin/staff/separations"
+          element={
+            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+              <SeparationsPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/staff/:staffId"
+          element={
+            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+              <StaffProfilePage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/staff/list-report"
+          element={
+            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+              <StaffListReportPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/staff/attrition-report"
+          element={
+            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+              <StaffAttritionReportPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/data-import"
+          element={
+            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+              <BulkImportPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
           path="/admin/students/admission"
           element={
             <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
@@ -381,6 +428,14 @@ export default function App() {
           element={
             <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
               <PromotionPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/students/graduation"
+          element={
+            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+              <GraduationPage />
             </RoleBasedRoute>
           }
         />
@@ -1176,7 +1231,7 @@ export default function App() {
         <Route path="/parent/notifications" element={<NotificationsPage />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<NotFoundRedirect />} />
     </Routes>
   );
 }

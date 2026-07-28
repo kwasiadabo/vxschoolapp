@@ -70,6 +70,11 @@ export async function confirmPromotion(payload) {
   return data;
 }
 
+export async function graduateStudents(payload) {
+  const { data } = await apiClient.post('/api/v1/students/graduate', payload);
+  return data;
+}
+
 export async function fetchPromotionBatches() {
   const { data } = await apiClient.get('/api/v1/promotion-batches');
   return data;

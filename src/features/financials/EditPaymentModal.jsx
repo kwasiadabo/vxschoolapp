@@ -80,9 +80,9 @@ export function EditPaymentModal({ payment, onClose, onUpdated }) {
 
   return (
     <>
-      <Modal open={!!payment} onClose={onClose} title={payment ? `Edit payment — ${payment.receiptNumber}` : 'Edit payment'} wide>
+      <Modal open={!!payment} onClose={onClose} title={payment ? `Edit payment — ${payment.receiptNumber}` : 'Edit payment'} xwide>
         {form && !lastResult && (
-          <form className="modal-form modal-form-grid" onSubmit={handleSubmit}>
+          <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleSubmit}>
             <div className="form-field">
               <label htmlFor="edit-payment-amount">Amount paid (GH₵)</label>
               <input

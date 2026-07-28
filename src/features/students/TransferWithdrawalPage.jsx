@@ -15,6 +15,11 @@ const STATUS_LABELS = {
 
 const emptyStatusForm = { status: 'TRANSFERRED', statusDate: '', statusNote: '' };
 
+function classLabel(assignment) {
+  if (!assignment?.Class) return '—';
+  return assignment.Class.Level ? `${assignment.Class.name} (${assignment.Class.Level.name})` : assignment.Class.name;
+}
+
 export function TransferWithdrawalPage() {
   const toast = useToast();
   const confirm = useConfirm();
@@ -96,7 +101,7 @@ export function TransferWithdrawalPage() {
         <div className="table-scroll">
           <table>
             <thead>
-              <tr><th>#</th><th>Student #</th><th>Name</th><th></th></tr>
+              <tr><th>#</th><th>Student #</th><th>Name</th><th>Class</th><th></th></tr>
             </thead>
             <tbody>
               {activeStudents.map((student, index) => (
@@ -104,6 +109,7 @@ export function TransferWithdrawalPage() {
                   <td className="cell-muted">{index + 1}</td>
                   <td className="cell-muted">{student.studentNumber}</td>
                   <td>{student.fullName}</td>
+                  <td className="cell-muted">{classLabel(student.currentClassAssignment)}</td>
                   <td>
                     <div className="row-actions">
                       <button type="button" onClick={() => openStatusModal(student)}>Change status</button>
@@ -112,7 +118,7 @@ export function TransferWithdrawalPage() {
                 </tr>
               ))}
               {activeStudents.length === 0 && (
-                <tr><td colSpan={4} className="cell-muted">No active students match this search.</td></tr>
+                <tr><td colSpan={5} className="cell-muted">No active students match this search.</td></tr>
               )}
             </tbody>
           </table>
@@ -123,7 +129,7 @@ export function TransferWithdrawalPage() {
       <div className="table-scroll">
         <table>
           <thead>
-            <tr><th>#</th><th>Student #</th><th>Name</th><th>Status</th><th>Date</th><th>Note</th><th></th></tr>
+            <tr><th>#</th><th>Student #</th><th>Name</th><th>Class</th><th>Status</th><th>Date</th><th>Note</th><th></th></tr>
           </thead>
           <tbody>
             {inactiveStudents.map((student, index) => (
@@ -131,6 +137,7 @@ export function TransferWithdrawalPage() {
                 <td className="cell-muted">{index + 1}</td>
                 <td className="cell-muted">{student.studentNumber}</td>
                 <td>{student.fullName}</td>
+                <td className="cell-muted">{classLabel(student.currentClassAssignment)}</td>
                 <td><span className={`badge badge-status-${student.status.toLowerCase()}`}>{STATUS_LABELS[student.status]}</span></td>
                 <td className="cell-muted">{student.statusDate ? formatDate(student.statusDate) : '—'}</td>
                 <td className="cell-muted">{student.statusNote || '—'}</td>
@@ -142,7 +149,7 @@ export function TransferWithdrawalPage() {
               </tr>
             ))}
             {inactiveStudents.length === 0 && (
-              <tr><td colSpan={7} className="cell-muted">No transferred, withdrawn, or graduated students.</td></tr>
+              <tr><td colSpan={8} className="cell-muted">No transferred, withdrawn, or graduated students.</td></tr>
             )}
           </tbody>
         </table>

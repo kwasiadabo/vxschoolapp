@@ -116,9 +116,14 @@ export function EditSchoolModal({ school, onClose }) {
   };
 
   return (
-    <Modal open={!!school} onClose={onClose} title={school ? `Edit ${school.name}` : 'Edit school'} wide>
+    <Modal
+      open={!!school}
+      onClose={onClose}
+      title={school ? `Edit ${school.name}` : 'Edit school'}
+      xwide
+    >
       {form && (
-        <form className="modal-form modal-form-grid" onSubmit={handleSubmit}>
+        <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleSubmit}>
           <div className="form-field">
             <label htmlFor="edit-school-name">School name *</label>
             <input
@@ -153,16 +158,6 @@ export function EditSchoolModal({ school, onClose }) {
             )}
           </div>
 
-          <div className="form-field form-field-span-2">
-            <label htmlFor="edit-school-address">Address / Location</label>
-            <input
-              id="edit-school-address"
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
-              disabled={updateMutation.isPending}
-            />
-          </div>
-
           <div className="form-field">
             <label htmlFor="edit-school-phone">Phone</label>
             <input
@@ -191,6 +186,16 @@ export function EditSchoolModal({ school, onClose }) {
           </div>
 
           <div className="form-field form-field-span-2">
+            <label htmlFor="edit-school-address">Address / Location</label>
+            <input
+              id="edit-school-address"
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              disabled={updateMutation.isPending}
+            />
+          </div>
+
+          <div className="form-field form-field-span-2">
             <label htmlFor="edit-school-logo">Logo</label>
             <div className="logo-upload">
               <span className="logo-preview">
@@ -216,6 +221,8 @@ export function EditSchoolModal({ school, onClose }) {
             </div>
           </div>
 
+          <h4>Messaging</h4>
+
           <div className="form-field">
             <label htmlFor="edit-school-sms-sender">SMS Sender ID</label>
             <input
@@ -236,7 +243,7 @@ export function EditSchoolModal({ school, onClose }) {
               disabled={updateMutation.isPending}
             />
           </div>
-          <div className="form-field form-field-span-2">
+          <div className="form-field">
             <label htmlFor="edit-school-email-app-password">Gmail App Password</label>
             <input
               id="edit-school-email-app-password"

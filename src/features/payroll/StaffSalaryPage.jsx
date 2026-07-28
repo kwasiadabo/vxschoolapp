@@ -20,7 +20,7 @@ export function StaffSalaryPage() {
   const [effectiveDate, setEffectiveDate] = useState(new Date().toISOString().slice(0, 10));
   const [components, setComponents] = useState([]);
 
-  const { data: staffList = [] } = useQuery({ queryKey: ['staff'], queryFn: fetchStaff });
+  const { data: staffList = [] } = useQuery({ queryKey: ['staff', 'ACTIVE'], queryFn: () => fetchStaff('ACTIVE') });
   const { data: structure } = useQuery({
     queryKey: ['salary-structure', staffId],
     queryFn: () => fetchSalaryStructure(staffId),

@@ -17,6 +17,7 @@ const SETUP_PATHS = [
   '/admin/user-access',
   '/admin/messaging-settings',
   '/admin/billing/history',
+  '/admin/data-import',
 ];
 
 const STUDENT_PATHS = [
@@ -25,6 +26,7 @@ const STUDENT_PATHS = [
   '/admin/students/directory',
   '/admin/students/class-assignment',
   '/admin/students/promotion',
+  '/admin/students/graduation',
   '/admin/students/transfer-withdrawal',
 ];
 
@@ -106,6 +108,12 @@ const INCIDENT_PATHS = [
 const HEALTH_PATHS = [
   '/admin/health',
   '/admin/health/analytics',
+];
+const STAFF_PATHS = [
+  '/admin/staff',
+  '/admin/staff/separations',
+  '/admin/staff/list-report',
+  '/admin/staff/attrition-report',
 ];
 const TRANSPORT_PATHS = [
   '/admin/transport/vehicles',
@@ -189,6 +197,27 @@ function StaffIcon() {
       <circle cx="12" cy="7.5" r="3.5" stroke="currentColor" strokeWidth="1.6" />
       <path
         d="M4.5 20c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ImportIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 3.5v11m0 0-3.5-3.5M12 14.5 15.5 11"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
@@ -326,6 +355,16 @@ function PromotionIcon() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M4 16.5 10 10l4 4 6-7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M14.5 6.5H20v5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function GraduationIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M2 9.5 12 5l10 4.5-10 4.5-10-4.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 11.5v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20 10v5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -670,6 +709,10 @@ function StudentNavGroup() {
             <PromotionIcon />
             Promotion
           </NavLink>
+          <NavLink to="/admin/students/graduation">
+            <GraduationIcon />
+            Graduation
+          </NavLink>
           <NavLink to="/admin/students/transfer-withdrawal">
             <TransferIcon />
             Transfer / Withdrawal
@@ -715,6 +758,10 @@ function SetupNavGroup() {
           <NavLink to="/admin/billing/history">
             <ReceiptIcon />
             Payment History
+          </NavLink>
+          <NavLink to="/admin/data-import">
+            <ImportIcon />
+            Bulk Data Import
           </NavLink>
         </div>
       )}
@@ -1220,6 +1267,48 @@ function HealthNavGroup() {
 }
 
 
+function StaffNavGroup() {
+  const location = useLocation();
+  const isChildActive = STAFF_PATHS.some((path) => location.pathname.startsWith(path));
+  const [manualOpen, setManualOpen] = useState(null);
+  const open = manualOpen === null ? isChildActive : manualOpen;
+
+  return (
+    <div className="app-nav-group">
+      <button
+        type="button"
+        className={`app-nav-group-toggle${isChildActive ? ' active' : ''}`}
+        onClick={() => setManualOpen(!open)}
+        aria-expanded={open}
+      >
+        <StaffIcon />
+        Staff
+        <ChevronIcon open={open} />
+      </button>
+      {open && (
+        <div className="app-nav-group-items">
+          <NavLink to="/admin/staff" end>
+            <StaffIcon />
+            Staff
+          </NavLink>
+          <NavLink to="/admin/staff/separations">
+            <StaffIcon />
+            Separations
+          </NavLink>
+          <NavLink to="/admin/staff/list-report">
+            <StaffIcon />
+            Staff List Report
+          </NavLink>
+          <NavLink to="/admin/staff/attrition-report">
+            <StaffIcon />
+            Attrition Report
+          </NavLink>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TransportNavGroup() {
   const location = useLocation();
   const isChildActive = TRANSPORT_PATHS.some((path) => location.pathname.startsWith(path));
@@ -1440,10 +1529,7 @@ export function AppLayout() {
               {isSchoolAdmin && (
                 <>
                   <StudentNavGroup />
-                  <NavLink to="/admin/staff">
-                    <StaffIcon />
-                    Staff
-                  </NavLink>
+                  <StaffNavGroup />
                   <NavLink to="/admin/duty-roster">
                     <RosterIcon />
                     Duty Roster

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  createStaffMember, deleteStaffMember, fetchStaff, updateStaffMember,
+  createStaffMember, fetchStaff, updateStaffMember,
   fetchUnlinkedUsers, createStaffLogin, resetStaffLoginPassword, linkStaffToUser,
 } from './api';
 import { formatDate } from '../../lib/formatDate';
@@ -76,6 +77,11 @@ const STAFF_TYPE_LABELS = {
   NON_TEACHING: 'Non-Teaching',
 };
 
+const STATUS_LABELS = {
+  ACTIVE: 'Active',
+  SEPARATED: 'Separated',
+};
+
 // staffType is implied, not a free choice, for these positions — mirrors
 // backend/src/models/staff.js's Staff.TEACHING_POSITIONS (also enforced
 // server-side in staff/service.js, this is just the matching UI behavior).
@@ -99,7 +105,9 @@ const emptyForm = {
   ghanaCardNumber: '',
 };
 
-const emptyFilters = { search: '', hiredFrom: '', hiredTo: '' };
+const emptyFilters = {
+  search: '', hiredFrom: '', hiredTo: '', status: 'all',
+};
 
 function StaffForm({ form, onChange, disabled }) {
   return (
@@ -389,11 +397,12 @@ export function StaffPage() {
       }
       if (filters.hiredFrom && member.dateHired < filters.hiredFrom) return false;
       if (filters.hiredTo && member.dateHired > filters.hiredTo) return false;
+      if (filters.status !== 'all' && member.status !== filters.status) return false;
       return true;
     });
   }, [staff, filters]);
 
-  const hasActiveFilters = filters.search || filters.hiredFrom || filters.hiredTo;
+  const hasActiveFilters = filters.search || filters.hiredFrom || filters.hiredTo || filters.status !== 'all';
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['staff'] });
   const closeModal = () => setModalMode(null);
@@ -422,17 +431,6 @@ export function StaffPage() {
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: deleteStaffMember,
-    onSuccess: () => {
-      invalidate();
-      toast.success('Staff member removed.');
-    },
-    onError: (err) => {
-      toast.error(getErrorMessage(err, 'Failed to remove staff member.'));
-    },
-  });
-
   const openCreateModal = () => {
     setForm(emptyForm);
     setModalMode('create');
@@ -458,17 +456,6 @@ export function StaffPage() {
       ghanaCardNumber: member.ghanaCardNumber || '',
     });
     setModalMode('edit');
-  };
-
-  const handleDelete = async (member) => {
-    const ok = await confirm({
-      title: 'Remove this staff member?',
-      message: `Remove staff member "${member.fullName}"?`,
-      confirmLabel: 'Remove',
-      tone: 'danger',
-    });
-    if (!ok) return;
-    deleteMutation.mutate(member.id);
   };
 
   const handleSubmit = (e) => {
@@ -512,6 +499,12 @@ export function StaffPage() {
             onChange={(e) => setFilters({ ...filters, hiredTo: e.target.value })}
           />
         </label>
+        <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+          <option value="all">All statuses</option>
+          {Object.entries(STATUS_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
         {hasActiveFilters && (
           <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
         )}
@@ -533,6 +526,7 @@ export function StaffPage() {
                 <th>Position</th>
                 <th>Type</th>
                 <th>Qualification</th>
+                <th>Status</th>
                 <th>Login</th>
                 <th></th>
               </tr>
@@ -549,6 +543,11 @@ export function StaffPage() {
                   <td>{member.position}</td>
                   <td>{STAFF_TYPE_LABELS[member.staffType] || member.staffType}</td>
                   <td>{member.qualification}</td>
+                  <td>
+                    <span className={`badge badge-status-${member.status.toLowerCase()}`}>
+                      {STATUS_LABELS[member.status] || member.status}
+                    </span>
+                  </td>
                   <td>
                     {member.User ? (
                       <div className="row-actions">
@@ -575,15 +574,15 @@ export function StaffPage() {
                   </td>
                   <td>
                     <div className="row-actions">
+                      <Link to={`/admin/staff/${member.id}`} className="row-actions-link">View</Link>
                       <button type="button" onClick={() => openEditModal(member)}>Edit</button>
-                      <button type="button" onClick={() => handleDelete(member)}>Delete</button>
                     </div>
                   </td>
                 </tr>
               ))}
               {filteredStaff.length === 0 && (
                 <tr>
-                  <td colSpan={11} className="cell-muted">No staff match these filters.</td>
+                  <td colSpan={12} className="cell-muted">No staff match these filters.</td>
                 </tr>
               )}
             </tbody>
@@ -595,9 +594,9 @@ export function StaffPage() {
         open={modalMode !== null}
         onClose={closeModal}
         title={modalMode === 'create' ? 'Add staff' : 'Edit staff'}
-        wide
+        xwide
       >
-        <form className="modal-form modal-form-grid" onSubmit={handleSubmit}>
+        <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleSubmit}>
           <StaffForm form={form} onChange={setForm} disabled={saving} />
           <div className="modal-actions">
             <button type="button" onClick={closeModal} disabled={saving}>Cancel</button>

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../store/AuthContext';
+import { useAuth, resolveHomePath } from '../../store/AuthContext';
 import { login } from './api';
 import { AlertIcon, EyeIcon, SchoolMarkIcon } from './icons';
 import { ThemeToggle } from '../../app/ThemeToggle';
@@ -58,15 +58,7 @@ export function LoginPage() {
     try {
       const result = await login(email, password);
       setAuth(result);
-      if (!result.user.schoolId) {
-        navigate('/platform/schools');
-      } else if (result.user.roles?.includes('PARENT')) {
-        navigate('/parent/dashboard');
-      } else if (result.user.schoolStatus === 'pending') {
-        navigate('/billing/choose-plan');
-      } else {
-        navigate('/admin/dashboard');
-      }
+      navigate(resolveHomePath(result.user));
     } catch (err) {
       toast.error(getErrorMessage(err, 'Login failed. Check your details and try again.'));
       emailRef.current?.focus();

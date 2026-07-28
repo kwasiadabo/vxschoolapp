@@ -1033,6 +1033,14 @@ th, td {
   background: var(--surface);
 }
 
+.import-section-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  background: var(--surface);
+}
+
 .badge {
   font-size: 0.7rem;
   background: var(--accent);
@@ -1686,6 +1694,43 @@ th, td {
   .modal-form-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Opt-in 3-column variant of .modal-form-grid, for forms with enough
+   fields that a 2-column layout would still need vertical scrolling inside
+   the panel. Combine both classes, e.g.
+   className="modal-form modal-form-grid modal-form-grid-3", and pair with
+   the Modal component's `xwide` prop (960px vs. `wide`'s 820px) so 3
+   columns has room to breathe. .form-field-span-2 still means "full row"
+   here, same as in the 2-column grid (grid-column: 1/-1 doesn't care how
+   many columns exist) — use .form-field-span-2of3 for a field that should
+   take exactly 2 of the 3 columns without going full-width. */
+.modal-form-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.modal-form-grid-3 .form-field-span-2of3 {
+  grid-column: span 2;
+}
+
+@media (max-width: 780px) {
+  .modal-form-grid-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .modal-form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-form-grid-3 .form-field-span-2of3 {
+    grid-column: 1 / -1;
+  }
+}
+
+.modal-panel-xwide {
+  max-width: 960px;
 }
 
 .page-header-row {
@@ -3153,7 +3198,7 @@ td.cell-index, th.cell-index {
 
 .onboarding-card {
   width: 100%;
-  max-width: 640px;
+  max-width: 960px;
 }
 
 .onboarding-header {
@@ -3177,6 +3222,44 @@ td.cell-index, th.cell-index {
 
 .onboarding-card .provision-card {
   max-width: none;
+}
+
+/* 3 columns rather than .provision-grid's shared default of 2 — scoped to
+   .onboarding-card so the platform-admin "create school" form in
+   SchoolsPage.jsx (same .provision-grid class) is unaffected. Redefines
+   .span-2 to mean 2 of 3 columns (rather than the default's 1/-1 "full
+   row", which here would mean all 3); .span-3 is the explicit full-row
+   utility. */
+.onboarding-card .provision-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.onboarding-card .provision-grid .form-field.span-2 {
+  grid-column: span 2;
+}
+
+.onboarding-card .provision-grid .form-field.span-3 {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 780px) {
+  .onboarding-card .provision-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .onboarding-card .provision-grid .form-field.span-2,
+  .onboarding-card .provision-grid .form-field.span-3 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Our .provision-grid selector below is more specific than the shared
+   .provision-grid rule at the same breakpoint, so without this override it
+   would win and the form would stay 2-column instead of collapsing to 1. */
+@media (max-width: 560px) {
+  .onboarding-card .provision-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .onboarding-footer-link {
@@ -4512,6 +4595,11 @@ td.cell-index, th.cell-index {
   color: var(--chip-violet-fg);
 }
 
+.badge-status-separated {
+  background: var(--destructive-bg);
+  color: var(--destructive-text);
+}
+
 .badge-status-open {
   background: var(--chip-amber-bg);
   color: var(--chip-amber-fg);
@@ -4556,6 +4644,32 @@ td.cell-index, th.cell-index {
 .badge-status-closed {
   background: var(--muted);
   color: var(--text-tertiary);
+}
+
+.badge-expiry-warning {
+  background: var(--chip-amber-bg);
+  color: var(--chip-amber-fg);
+  margin-left: 0.4rem;
+}
+
+.badge-rating-beginning {
+  background: var(--muted);
+  color: var(--text-tertiary);
+}
+
+.badge-rating-developing {
+  background: var(--chip-amber-bg);
+  color: var(--chip-amber-fg);
+}
+
+.badge-rating-proficient {
+  background: var(--chip-blue-bg);
+  color: var(--chip-blue-fg);
+}
+
+.badge-rating-excelling {
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .receipt-preview-frame {

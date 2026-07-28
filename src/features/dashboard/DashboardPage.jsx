@@ -204,8 +204,8 @@ export function DashboardPage() {
     enabled: isSchoolAdmin,
   });
   const { data: staff = [], isLoading: staffLoading } = useQuery({
-    queryKey: ['staff'],
-    queryFn: fetchStaff,
+    queryKey: ['staff', 'ACTIVE'],
+    queryFn: () => fetchStaff('ACTIVE'),
     enabled: isSchoolAdmin,
   });
 

@@ -60,3 +60,14 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
 }
+
+// Where a signed-in user belongs by default — same branching LoginPage uses
+// right after a successful login, reused here for redirecting away from
+// unmatched routes instead of duplicating it.
+export function resolveHomePath(user) {
+  if (!user) return '/login';
+  if (!user.schoolId) return '/platform/schools';
+  if (user.roles?.includes('PARENT')) return '/parent/dashboard';
+  if (user.schoolStatus === 'pending') return '/billing/choose-plan';
+  return '/admin/dashboard';
+}

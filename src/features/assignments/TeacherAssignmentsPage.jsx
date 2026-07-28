@@ -37,8 +37,8 @@ export function TeacherAssignmentsPage() {
   });
 
   const { data: staff = [] } = useQuery({
-    queryKey: ['staff'],
-    queryFn: fetchStaff,
+    queryKey: ['staff', 'ACTIVE'],
+    queryFn: () => fetchStaff('ACTIVE'),
   });
 
   const { data: classTeachers = [], isLoading: classTeachersLoading } = useQuery({

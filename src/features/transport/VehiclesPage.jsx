@@ -34,7 +34,7 @@ export function VehiclesPage() {
   const [editForm, setEditForm] = useState(emptyForm);
 
   const { data: vehicles = EMPTY_ARRAY, isLoading } = useQuery({ queryKey: ['vehicles'], queryFn: fetchVehicles });
-  const { data: staff = EMPTY_ARRAY } = useQuery({ queryKey: ['staff'], queryFn: fetchStaff });
+  const { data: staff = EMPTY_ARRAY } = useQuery({ queryKey: ['staff', 'ACTIVE'], queryFn: () => fetchStaff('ACTIVE') });
 
   const driverOptions = staff.map((s) => ({ value: s.id, label: `${s.fullName}${s.position ? ` (${s.position})` : ''}` }));
 

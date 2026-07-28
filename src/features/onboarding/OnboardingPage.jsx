@@ -295,7 +295,7 @@ export function OnboardingPage() {
                   )}
                 </div>
 
-                <div className="form-field span-2">
+                <div className="form-field span-3">
                   <label htmlFor="logo">Logo</label>
                   <div className="logo-upload">
                     <span className="logo-preview">
@@ -354,7 +354,7 @@ export function OnboardingPage() {
                     disabled={submitting}
                   />
                 </div>
-                <div className="form-field span-2">
+                <div className="form-field">
                   <label htmlFor="emailAppPassword">Gmail App Password</label>
                   <input
                     id="emailAppPassword"
@@ -378,7 +378,7 @@ export function OnboardingPage() {
                 Online costs GH₵ {TRAINING_COSTS_GHS.ONLINE.toLocaleString()}.
               </p>
               <div className="provision-grid">
-                <div className="form-field">
+                <div className="form-field span-2">
                   <span id="trainingMode-label">Training mode *</span>
                   <div className="radio-group" role="radiogroup" aria-labelledby="trainingMode-label">
                     <label>
@@ -445,7 +445,7 @@ export function OnboardingPage() {
             <fieldset>
               <legend>Your administrator account</legend>
               <div className="provision-grid">
-                <div className="form-field span-2">
+                <div className="form-field">
                   <label htmlFor="adminEmail">Email *</label>
                   <input
                     id="adminEmail"

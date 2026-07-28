@@ -39,8 +39,8 @@ export function DutyRosterPage() {
   });
 
   const { data: staff = [] } = useQuery({
-    queryKey: ['staff'],
-    queryFn: fetchStaff,
+    queryKey: ['staff', 'ACTIVE'],
+    queryFn: () => fetchStaff('ACTIVE'),
   });
 
   const dutyOptions = useMemo(() => duties.map((duty) => ({ value: duty.id, label: duty.name })), [duties]);

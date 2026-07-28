@@ -36,7 +36,7 @@ const emptyTopUpForm = {
 function SetUpFundForm({ onCreated }) {
   const toast = useToast();
   const [form, setForm] = useState(emptySetupForm);
-  const { data: staffList = EMPTY_ARRAY } = useQuery({ queryKey: ['staff'], queryFn: fetchStaff });
+  const { data: staffList = EMPTY_ARRAY } = useQuery({ queryKey: ['staff', 'ACTIVE'], queryFn: () => fetchStaff('ACTIVE') });
 
   const mutation = useMutation({
     mutationFn: () => setUpPettyCashFund({
