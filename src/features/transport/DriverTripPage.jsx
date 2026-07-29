@@ -284,7 +284,10 @@ function DriverPickupList({ vehicleId }) {
                     <div className="dropoff-roster-card-info">
                       <p className="dropoff-roster-card-name">{student.fullName}</p>
                       <p className="dropoff-roster-card-meta">
-                        {student.pickupPoint ? `${student.pickupPoint.name} · ${student.pickupPoint.scheduledTime}` : 'No pickup point set'}
+                        {[
+                          student.className,
+                          student.pickupPoint ? `${student.pickupPoint.name} · ${student.pickupPoint.scheduledTime}` : 'No pickup point set',
+                        ].filter(Boolean).join(' · ')}
                       </p>
                     </div>
                   </div>
@@ -344,6 +347,7 @@ function DriverDropoffList({ vehicleId }) {
   const students = record?.students || EMPTY_ARRAY;
   const records = record?.records || EMPTY_OBJECT;
   const droppedOffCount = Object.keys(records).length;
+  const remainingCount = students.length - droppedOffCount;
 
   const {
     open, setOpen, search, setSearch, pageStudents, filteredCount, currentPage, totalPages, setPage,
@@ -380,7 +384,10 @@ function DriverDropoffList({ vehicleId }) {
       >
         <span className="driver-roster-toggle-title">
           <h2>Drop-off list</h2>
-          <span className="cell-muted">{droppedOffCount}/{students.length} dropped off</span>
+          <span className="driver-roster-stats">
+            <span className="driver-roster-stat done">{droppedOffCount} dropped off</span>
+            <span className="driver-roster-stat pending">{remainingCount} remaining</span>
+          </span>
         </span>
         <ChevronIcon open={open} />
       </button>
@@ -407,7 +414,9 @@ function DriverDropoffList({ vehicleId }) {
                     <span className="dropoff-roster-card-index">{(currentPage - 1) * ROSTER_PAGE_SIZE + index + 1}</span>
                     <div className="dropoff-roster-card-info">
                       <p className="dropoff-roster-card-name">{student.fullName}</p>
-                      <p className="dropoff-roster-card-meta">{student.studentNumber}</p>
+                      <p className="dropoff-roster-card-meta">
+                        {[student.className, student.studentNumber].filter(Boolean).join(' · ')}
+                      </p>
                     </div>
                   </div>
                   <div className="dropoff-roster-card-action">
@@ -420,6 +429,7 @@ function DriverDropoffList({ vehicleId }) {
                         onClick={() => recordMutation.mutate(student.id)}
                         disabled={isRecording(student.id)}
                       >
+                        {!isRecording(student.id) && <CheckIcon />}
                         {isRecording(student.id) ? 'Recording…' : 'Record drop-off'}
                       </button>
                     )}
