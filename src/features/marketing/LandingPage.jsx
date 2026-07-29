@@ -18,39 +18,42 @@ const FEATURES = [
     description:
       'Academic years, terms, and levels — Pre-school through JHS — modeled the way Ghanaian schools actually run.',
     icon: CalendarIcon,
-    tone: 'amber',
+    tone: 'cyan',
   },
   {
     title: 'Role-based access',
     description:
       'Platform admins, school admins, and staff each see exactly what they need — nothing more.',
     icon: ShieldIcon,
-    tone: 'green',
+    tone: 'navy',
   },
   {
     title: 'Built for Ghana’s schools',
     description:
       'Level categories, terms, and workflows designed around the pre-tertiary system, not adapted from elsewhere.',
     icon: GlobeIcon,
-    tone: 'violet',
+    tone: 'sky',
   },
 ];
 
+// A light-to-deep blue progression across the three steps — doubles as a
+// visual metaphor for moving further into the journey, and keeps the
+// sequence strictly on-brand instead of the old blue/amber/green mix.
 const STEPS = [
   {
     title: 'Set up your school',
     description: 'Tell us about your school and create your administrator account — takes a few minutes.',
-    color: '#2563eb',
+    color: '#47bfff',
   },
   {
     title: 'Choose a plan & pay',
     description: 'Select a subscription plan and complete payment to activate your school.',
-    color: '#b45309',
+    color: '#2563eb',
   },
   {
     title: 'Manage day to day',
     description: 'Administrators sign in to manage records, staff access, and academic operations.',
-    color: '#047857',
+    color: '#1e3a8a',
   },
 ];
 

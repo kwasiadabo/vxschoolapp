@@ -15,8 +15,8 @@ export async function updateAcademicYear(academicYearId, payload) {
   return data;
 }
 
-export async function setCurrentAcademicYear(academicYearId) {
-  const { data } = await apiClient.patch(`/api/v1/academic-years/${academicYearId}/set-current`);
+export async function setCurrentAcademicYear(academicYearId, reason) {
+  const { data } = await apiClient.patch(`/api/v1/academic-years/${academicYearId}/set-current`, { reason });
   return data;
 }
 
@@ -30,8 +30,15 @@ export async function updateTerm(termId, payload) {
   return data;
 }
 
-export async function setCurrentTerm(termId) {
-  const { data } = await apiClient.patch(`/api/v1/terms/${termId}/set-current`);
+export async function setCurrentTerm(termId, reason) {
+  const { data } = await apiClient.patch(`/api/v1/terms/${termId}/set-current`, { reason });
+  return data;
+}
+
+export async function fetchCurrentPeriodHistory(entityType) {
+  const { data } = await apiClient.get('/api/v1/current-period-history', {
+    params: entityType ? { entityType } : undefined,
+  });
   return data;
 }
 

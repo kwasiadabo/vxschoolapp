@@ -183,3 +183,48 @@ export async function fetchTransportBillingReport(params = {}) {
   const { data } = await apiClient.get('/api/v1/transport-billing-report', { params });
   return data;
 }
+
+export async function fetchMyDriverVehicles() {
+  const { data } = await apiClient.get('/api/v1/drivers/my-vehicles');
+  return data;
+}
+
+export async function startVehicleTrip(vehicleId, tripType) {
+  const { data } = await apiClient.post(`/api/v1/vehicles/${vehicleId}/trips/start`, { tripType });
+  return data;
+}
+
+export async function endVehicleTrip(vehicleId) {
+  const { data } = await apiClient.post(`/api/v1/vehicles/${vehicleId}/trips/end`);
+  return data;
+}
+
+export async function pushVehicleLocation(vehicleId, payload) {
+  const { data } = await apiClient.patch(`/api/v1/vehicles/${vehicleId}/trips/current/location`, payload);
+  return data;
+}
+
+export async function fetchActiveVehicleTrips() {
+  const { data } = await apiClient.get('/api/v1/vehicles/trips/active');
+  return data;
+}
+
+export async function fetchMyPickupRecord(vehicleId) {
+  const { data } = await apiClient.get(`/api/v1/drivers/vehicles/${vehicleId}/pickup-record`);
+  return data;
+}
+
+export async function saveMyPickupRecord(vehicleId, payload) {
+  const { data } = await apiClient.put(`/api/v1/drivers/vehicles/${vehicleId}/pickup-record`, payload);
+  return data;
+}
+
+export async function fetchMyDropoffRecord(vehicleId) {
+  const { data } = await apiClient.get(`/api/v1/drivers/vehicles/${vehicleId}/dropoff-record`);
+  return data;
+}
+
+export async function recordMyStudentDropoff(vehicleId, payload) {
+  const { data } = await apiClient.post(`/api/v1/drivers/vehicles/${vehicleId}/dropoff-record`, payload);
+  return data;
+}

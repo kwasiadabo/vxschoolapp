@@ -12,6 +12,7 @@ import { LevyCollectionReportDocument } from './LevyCollectionReportDocument';
 import { generateLevyCollectionReportPdf } from './levyReportPdf';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { PAYMENT_METHOD_LABELS } from '../financials/paymentMethods';
+import { FREQUENCY_LABELS } from './frequencyLabels';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
@@ -141,6 +142,12 @@ export function LevyCollectionPage() {
         <h2>{levy?.name || 'Levy'}</h2>
         {levy && (
           <div className="row-actions">
+            {levy.frequency !== 'ONE_TIME' && (
+              <>
+                <button type="button" onClick={() => navigate(`/admin/levies/${id}/take-fees`)}>Take fees</button>
+                <button type="button" onClick={() => navigate(`/admin/levies/${id}/period-report`)}>Period report</button>
+              </>
+            )}
             {levy.status === 'ACTIVE' ? (
               <button type="button" onClick={() => closeMutation.mutate()} disabled={closeMutation.isPending}>Close levy</button>
             ) : (
@@ -150,6 +157,11 @@ export function LevyCollectionPage() {
         )}
       </div>
       {levy?.description && <p className="dashboard-subhead">{levy.description}</p>}
+      {levy && levy.frequency !== 'ONE_TIME' && (
+        <p className="cell-muted">
+          {FREQUENCY_LABELS[levy.frequency]} · starts {levy.startDate ? formatDate(levy.startDate) : '—'}
+        </p>
+      )}
 
       {isLoading ? (
         <p>Loading…</p>

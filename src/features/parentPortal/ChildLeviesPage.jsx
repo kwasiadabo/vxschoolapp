@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchChildren, fetchChildLevies } from './api';
+import { FREQUENCY_LABELS } from '../levies/frequencyLabels';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 
@@ -63,6 +64,9 @@ export function ChildLeviesPage() {
                   <td>
                     <strong>{levy.name}</strong>
                     {levy.description && <div className="cell-muted">{levy.description}</div>}
+                    {levy.frequency && levy.frequency !== 'ONE_TIME' && (
+                      <div className="cell-muted">{FREQUENCY_LABELS[levy.frequency]} fee — balance accrues each period</div>
+                    )}
                   </td>
                   <td>{levy.academicYearName || '—'}</td>
                   <td className={isOverdue(levy) ? 'cell-negative' : 'cell-muted'}>

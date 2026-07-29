@@ -39,8 +39,18 @@ export async function fetchLevyCollection(id) {
   return data;
 }
 
+export async function fetchLevyPeriodReport(id, params = {}) {
+  const { data } = await apiClient.get(`/api/v1/levies/${id}/period-report`, { params });
+  return data;
+}
+
 export async function recordLevyPayment(levyId, studentId, payload) {
   const { data } = await apiClient.post(`/api/v1/levies/${levyId}/students/${studentId}/payments`, payload);
+  return data;
+}
+
+export async function bulkRecordLevyPayments(levyId, payload) {
+  const { data } = await apiClient.post(`/api/v1/levies/${levyId}/bulk-payments`, payload);
   return data;
 }
 

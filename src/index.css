@@ -34,6 +34,12 @@
   --chip-violet-fg: #6d28d9;
   --brand-purple: #7e14ff;
   --brand-cyan: #47bfff;
+  --accent-navy: #1e3a8a;
+  --accent-glow: rgba(37, 99, 235, 0.16);
+  --feature-cyan-bg: rgba(71, 191, 255, 0.14);
+  --feature-cyan-fg: #0e7fb8;
+  --feature-navy-bg: rgba(30, 58, 138, 0.1);
+  --feature-navy-fg: #1e3a8a;
   color-scheme: light;
   font: 15px/1.5 var(--font-body);
 }
@@ -70,6 +76,12 @@
   --chip-violet-fg: #c4b5fd;
   --brand-purple: #9b5cff;
   --brand-cyan: #47bfff;
+  --accent-navy: #0d1a33;
+  --accent-glow: rgba(91, 157, 255, 0.22);
+  --feature-cyan-bg: rgba(71, 191, 255, 0.18);
+  --feature-cyan-fg: #6fd4ff;
+  --feature-navy-bg: rgba(125, 178, 255, 0.14);
+  --feature-navy-fg: #a9c8ff;
   color-scheme: dark;
 }
 
@@ -2554,6 +2566,15 @@ td.cell-index, th.cell-index {
   transition: background-color 200ms ease;
 }
 
+/* One thin brand-blue edge at the very top of the page — a small, quiet
+   reminder of brand color that doesn't compete with the header content. */
+.landing-header::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-cyan), var(--accent) 50%, var(--accent-navy));
+}
+
 .landing-header-inner {
   max-width: 1120px;
   margin: 0 auto;
@@ -2641,11 +2662,14 @@ td.cell-index, th.cell-index {
 
 /* Hero */
 
+/* Layered in three related blues (bright cyan, accent, deep navy) rather
+   than one flat wash, so the hero reads as brand-blue depth instead of a
+   single tinted rectangle — kept low-opacity so body text stays crisp. */
 .landing-hero {
   background-image:
-    radial-gradient(circle at 8% -10%, rgba(37, 99, 235, 0.14) 0%, transparent 55%),
-    radial-gradient(circle at 100% 15%, rgba(217, 119, 6, 0.12) 0%, transparent 50%),
-    radial-gradient(circle at 60% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
+    radial-gradient(circle at 10% -15%, rgba(71, 191, 255, 0.18) 0%, transparent 50%),
+    radial-gradient(circle at 105% 10%, rgba(37, 99, 235, 0.16) 0%, transparent 55%),
+    radial-gradient(circle at 50% 115%, rgba(30, 58, 138, 0.1) 0%, transparent 50%);
   background-color: var(--bg);
   padding: 3rem 1.5rem 4rem;
 }
@@ -2747,7 +2771,7 @@ td.cell-index, th.cell-index {
   overflow: hidden;
   border: 1px solid var(--border);
   background: var(--muted);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--card-shadow), 0 24px 48px -24px var(--accent-glow);
 }
 
 .landing-hero-image {
@@ -2843,6 +2867,13 @@ td.cell-index, th.cell-index {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 1.5rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.landing-feature-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px -18px var(--accent-glow);
+  transform: translateY(-2px);
 }
 
 .landing-feature-icon {
@@ -2857,24 +2888,28 @@ td.cell-index, th.cell-index {
   margin-bottom: 1rem;
 }
 
+/* Landing-only blue family for feature icons — deliberately not the shared
+   --chip-* tokens (those carry semantic meaning elsewhere in the app, e.g.
+   status badges). Four related blues so cards stay distinguishable while
+   the section reads as one on-brand palette instead of a rainbow. */
 .landing-feature-icon-blue {
   background: var(--chip-blue-bg);
   color: var(--chip-blue-fg);
 }
 
-.landing-feature-icon-amber {
-  background: var(--chip-amber-bg);
-  color: var(--chip-amber-fg);
+.landing-feature-icon-cyan {
+  background: var(--feature-cyan-bg);
+  color: var(--feature-cyan-fg);
 }
 
-.landing-feature-icon-green {
-  background: var(--chip-green-bg);
-  color: var(--chip-green-fg);
+.landing-feature-icon-navy {
+  background: var(--feature-navy-bg);
+  color: var(--feature-navy-fg);
 }
 
-.landing-feature-icon-violet {
-  background: var(--chip-violet-bg);
-  color: var(--chip-violet-fg);
+.landing-feature-icon-sky {
+  background: var(--chip-blue-bg);
+  color: var(--accent-secondary);
 }
 
 .landing-feature-card h3 {
@@ -2947,6 +2982,13 @@ td.cell-index, th.cell-index {
   padding: 1.75rem;
   display: flex;
   flex-direction: column;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.landing-price-card:not(.landing-price-card-highlight):hover {
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px -18px var(--accent-glow);
+  transform: translateY(-2px);
 }
 
 .landing-price-card-highlight {
@@ -3067,8 +3109,11 @@ td.cell-index, th.cell-index {
 
 /* CTA banner */
 
+/* Accent -> navy only (no light-cyan stop) — keeps the white CTA text at a
+   safe contrast ratio across the whole gradient while still reading as
+   deepening brand-blue. */
 .landing-cta {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #6d28d9 100%);
+  background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
   padding: 4rem 1.5rem;
   text-align: center;
 }
@@ -3085,7 +3130,9 @@ td.cell-index, th.cell-index {
 }
 
 .landing-cta p {
-  color: rgba(255, 255, 255, 0.85);
+  /* 0.95 not 0.85 — at the lighter (accent-blue) end of the gradient,
+     anything more translucent than this drops white text below 4.5:1. */
+  color: rgba(255, 255, 255, 0.95);
   margin: 0 0 1.75rem;
   font-size: 0.98rem;
 }
@@ -6100,4 +6147,507 @@ td.cell-index, th.cell-index {
 
 .issue-form button[type='submit'] {
   align-self: flex-start;
+}
+
+/* ---- Live bus tracking ---- */
+
+.live-bus-map {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.live-bus-marker {
+  font-size: 24px;
+  line-height: 32px;
+  text-align: center;
+}
+
+.driver-page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.driver-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.driver-header-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.driver-header-title h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.driver-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-glow);
+  color: var(--accent);
+  flex: none;
+}
+
+.driver-header-clock {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.driver-empty-state {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--muted);
+  border-radius: 14px;
+}
+
+.driver-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+  padding: 1.1rem;
+}
+
+.driver-vehicle-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.driver-vehicle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--accent-glow);
+  color: var(--accent);
+  flex: none;
+}
+
+.driver-vehicle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.driver-vehicle-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+
+.driver-vehicle-reg {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.driver-vehicle-switch {
+  margin-left: auto;
+  min-height: 44px;
+}
+
+.driver-info-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.15rem 0.2rem;
+  color: var(--text-tertiary);
+}
+
+.driver-info-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.driver-info-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-tertiary);
+}
+
+.driver-info-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.driver-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--muted);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.driver-status-banner.is-active {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.driver-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.55;
+  flex: none;
+}
+
+.driver-status-banner.is-active .driver-status-dot {
+  opacity: 1;
+  animation: driver-pulse 1.6s ease-in-out infinite;
+}
+
+.driver-trip-type-select {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.driver-trip-type-select legend {
+  grid-column: 1 / -1;
+  padding: 0 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.driver-trip-type-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  text-align: left;
+  padding: 0.85rem;
+  min-height: 44px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.driver-trip-type-option strong {
+  display: block;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.driver-trip-type-option small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--text-tertiary);
+}
+
+.driver-trip-type-option.selected {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+.driver-trip-type-option.selected strong {
+  color: var(--accent);
+}
+
+.driver-trip-type-option:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.driver-trip-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0.9rem 1.25rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  transition: transform 100ms ease, opacity 150ms ease;
+}
+
+.driver-trip-cta:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.driver-trip-cta.start {
+  background: var(--accent);
+  color: #fff;
+}
+
+.driver-trip-cta.end {
+  background: var(--destructive);
+  color: #fff;
+}
+
+.driver-trip-cta:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.driver-sharing-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.driver-sharing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex: none;
+  animation: driver-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes driver-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .driver-status-banner.is-active .driver-status-dot,
+  .driver-sharing-dot {
+    animation: none;
+  }
+}
+
+.driver-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.driver-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--accent);
+  flex: none;
+  overflow: hidden;
+}
+
+.driver-brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.driver-brand-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.driver-roster-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.driver-roster-toggle-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.driver-roster-toggle-title h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.driver-roster-chevron {
+  flex: none;
+  color: var(--text-tertiary);
+  transition: transform 150ms ease;
+}
+
+.driver-roster-chevron.open {
+  transform: rotate(180deg);
+}
+
+.driver-roster-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  margin: 0.85rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.driver-roster-search:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.driver-roster-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.driver-roster-pagination button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.driver-roster-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.driver-roster-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Quick per-row status actions, not the page's primary CTA — sized ~40%
+   below the 44px baseline used elsewhere on this page (dropoff-record-button
+   default). Solid fill (not a pastel chip) plus lift-on-press feedback so a
+   small target still reads as clearly tappable. */
+.driver-roster-actions .dropoff-record-button {
+  min-height: 26px;
+  padding: 0 0.65rem;
+  font-size: 0.78rem;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: transform 100ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+.driver-roster-actions .dropoff-record-button.picked {
+  background: var(--success-text);
+  color: #fff;
+}
+
+.driver-roster-actions .dropoff-record-button.missed {
+  background: var(--destructive);
+  color: #fff;
+}
+
+.driver-roster-actions .dropoff-record-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+  box-shadow: 0 3px 10px -3px rgba(15, 23, 42, 0.4);
+}
+
+.driver-roster-actions .dropoff-record-button:active:not(:disabled) {
+  transform: scale(0.94);
+  filter: brightness(0.96);
+}
+
+.driver-roster-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.driver-roster-stat {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.driver-roster-stat.picked {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.driver-roster-stat.missed {
+  background: var(--destructive-bg);
+  color: var(--destructive-text);
+}
+
+@media (max-width: 480px) {
+  .driver-roster-actions {
+    flex: 1;
+  }
+
+  .driver-roster-actions .dropoff-record-button {
+    flex: 1;
+    width: auto;
+  }
 }

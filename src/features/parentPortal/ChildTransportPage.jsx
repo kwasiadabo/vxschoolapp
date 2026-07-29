@@ -1,10 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import { fetchChildren, fetchChildTransport } from './api';
+import { fetchChildren, fetchChildTransport, fetchChildLiveTransport } from './api';
+import { LiveBusMap } from '../transport/LiveBusMap';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 
+const LIVE_TRANSPORT_REFRESH_MS = 15000;
+
 const PICKUP_LABELS = { PICKED_UP: 'Picked up', MISSED: 'Missed' };
+const LIVE_TRIP_BANNERS = {
+  PICKUP: '🚌 Bus is on the way to pick up — tracking live.',
+  DROPOFF: '🚌 Bus is on the way to drop off — tracking live.',
+};
 
 export function ChildTransportPage() {
   const { studentId } = useParams();
@@ -16,6 +23,13 @@ export function ChildTransportPage() {
     queryKey: ['parent-child-transport', studentId],
     queryFn: () => fetchChildTransport(studentId),
     enabled: !!studentId,
+  });
+
+  const { data: liveTransport } = useQuery({
+    queryKey: ['parent-child-live-transport', studentId],
+    queryFn: () => fetchChildLiveTransport(studentId),
+    enabled: !!studentId && !!transport?.enrolled,
+    refetchInterval: LIVE_TRANSPORT_REFRESH_MS,
   });
 
   return (
@@ -35,6 +49,19 @@ export function ChildTransportPage() {
         <p className="cell-muted">{child?.fullName?.split(' ')[0] || 'Your child'} isn't currently on the school transport roster.</p>
       ) : (
         <div>
+          {liveTransport?.tripActive && (
+            <>
+              <p className="cell-positive">
+                {LIVE_TRIP_BANNERS[liveTransport.tripType] || '🚌 Bus is on the way — tracking live.'}
+              </p>
+              <LiveBusMap
+                latitude={liveTransport.location?.latitude}
+                longitude={liveTransport.location?.longitude}
+                label={liveTransport.vehicle?.name}
+              />
+            </>
+          )}
+
           <dl className="ward-profile-details">
             <div>
               <dt>Vehicle</dt>

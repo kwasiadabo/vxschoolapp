@@ -118,6 +118,7 @@ const STAFF_PATHS = [
 const TRANSPORT_PATHS = [
   '/admin/transport/vehicles',
   '/admin/transport/routes',
+  '/admin/transport/live',
   '/admin/transport/subscriptions',
   '/admin/transport/roster',
   '/admin/transport/pickup-records',
@@ -1336,6 +1337,10 @@ function TransportNavGroup() {
           <NavLink to="/admin/transport/routes">
             <TransportIcon />
             Routes
+          </NavLink>
+          <NavLink to="/admin/transport/live">
+            <TransportIcon />
+            Live Fleet
           </NavLink>
           <NavLink to="/admin/transport/subscriptions">
             <TransportIcon />

@@ -199,3 +199,87 @@ export function generateLevyPaymentsReportPdf({
 
   doc.save(`levy-payments-report-${from}-to-${to}.pdf`);
 }
+
+export function generateLevyPeriodReportPdf({
+  levy, report, schoolName, logoDataUrl,
+}) {
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const marginX = 40;
+
+  const periodLabel = report
+    ? [`${formatDate(report.periodStart)} – ${formatDate(report.periodEnd)}`, report.term?.name].filter(Boolean).join('  ·  ')
+    : '';
+
+  let y = drawReportHeader(doc, {
+    schoolName,
+    logoDataUrl,
+    title: `${levy?.name || 'Levy'} — Period Report`,
+    scopeLines: [periodLabel],
+  });
+
+  const summary = report?.summary;
+  y = drawSummaryStats(doc, y, [
+    { label: 'Expected', value: formatAmount(summary?.totalExpectedPesewas) },
+    { label: 'Collected', value: formatAmount(summary?.totalCollectedPesewas) },
+    { label: 'Outstanding', value: formatAmount(summary?.totalOutstandingPesewas) },
+    { label: 'Collection rate', value: `${summary?.collectionRatePercent ?? 0}%` },
+  ]);
+
+  const defaulters = report?.defaulters || [];
+  const payments = report?.payments || [];
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(15, 23, 42);
+  doc.text('Defaulters', marginX, y);
+  y += 8;
+
+  autoTable(doc, {
+    startY: y,
+    margin: { left: marginX, right: marginX },
+    head: [['#', 'Student', 'Class', 'Owed', 'Paid', 'Balance', 'Status']],
+    body: defaulters.map((row, index) => [
+      index + 1,
+      `${row.student.fullName} (${row.student.studentNumber})`,
+      row.classInfo ? [row.classInfo.levelName, row.classInfo.className].filter(Boolean).join(' — ') : '—',
+      formatAmount(row.owedPesewas),
+      formatAmount(row.paidPesewas),
+      formatAmount(Math.max(0, row.balancePesewas)),
+      STATUS_LABELS[row.status] || row.status,
+    ]),
+    theme: 'grid',
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: 6 },
+    headStyles: { fillColor: [30, 41, 59], textColor: 255 },
+    columnStyles: {
+      0: { cellWidth: 24 }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' },
+    },
+  });
+
+  let nextY = doc.lastAutoTable.finalY + 24;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('Payments this period', marginX, nextY);
+  nextY += 8;
+
+  autoTable(doc, {
+    startY: nextY,
+    margin: { left: marginX, right: marginX },
+    head: [['#', 'Date', 'Student', 'Amount', 'Method', 'Receipt']],
+    body: payments.map((payment, index) => [
+      index + 1,
+      formatDate(payment.paidDate),
+      `${payment.Student?.fullName || '—'}${payment.Student?.studentNumber ? ` (${payment.Student.studentNumber})` : ''}`,
+      formatAmount(payment.amountPesewas),
+      PAYMENT_METHOD_LABELS[payment.method] || payment.method,
+      payment.receiptNumber,
+    ]),
+    theme: 'grid',
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: 6 },
+    headStyles: { fillColor: [30, 41, 59], textColor: 255 },
+    columnStyles: { 0: { cellWidth: 24 }, 3: { halign: 'right' } },
+  });
+
+  drawFooter(doc);
+
+  doc.save(`levy-period-report-${slugify(levy?.name || 'report')}-${report?.asOfDate || ''}.pdf`);
+}

@@ -13,13 +13,14 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 
-const ASSIGNABLE_ROLES = ['SCHOOL_ADMIN', 'ADMINISTRATOR', 'HEAD_TEACHER', 'TEACHER', 'ACCOUNTANT'];
+const ASSIGNABLE_ROLES = ['SCHOOL_ADMIN', 'ADMINISTRATOR', 'HEAD_TEACHER', 'TEACHER', 'ACCOUNTANT', 'DRIVER'];
 const ROLE_LABELS = {
   SCHOOL_ADMIN: 'System Admin',
   ADMINISTRATOR: 'Administrator',
   HEAD_TEACHER: 'Headmaster',
   TEACHER: 'Teacher',
   ACCOUNTANT: 'Accountant',
+  DRIVER: 'Driver',
 };
 const ROLE_OPTIONS = ASSIGNABLE_ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] }));
 

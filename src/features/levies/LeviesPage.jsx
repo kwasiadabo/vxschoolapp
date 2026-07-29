@@ -5,6 +5,10 @@ import {
   fetchLevies, createLevy, updateLevy, closeLevy, reopenLevy, deleteLevy, fetchLevy,
 } from './api';
 import { fetchAcademicYears, fetchLevels, fetchClasses } from '../academic/api';
+import { fetchStudents } from '../students/api';
+import { MultiSelect } from '../../components/MultiSelect';
+import { SelectedList } from '../../components/SelectedList';
+import { FREQUENCY_LABELS } from './frequencyLabels';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
@@ -13,10 +17,18 @@ import { getErrorMessage } from '../../lib/errorMessage';
 
 const EMPTY_ARRAY = [];
 
-const TARGET_TYPE_LABELS = { SCHOOL: 'Entire school', CLASS: 'Specific classes' };
+const TARGET_TYPE_LABELS = { SCHOOL: 'Entire school', CLASS: 'Specific classes', STUDENT: 'Specific students' };
 
 const emptyForm = {
-  name: '', description: '', academicYearId: '', targetType: 'SCHOOL', amountPesewas: '', startDate: '', dueDate: '',
+  name: '',
+  description: '',
+  academicYearId: '',
+  targetType: 'SCHOOL',
+  amountPesewas: '',
+  startDate: '',
+  dueDate: '',
+  frequency: 'ONE_TIME',
+  studentIds: [],
 };
 
 export function LeviesPage() {
@@ -30,10 +42,12 @@ export function LeviesPage() {
   const [classAmountsDraft, setClassAmountsDraft] = useState({});
   const [scopePanelOpen, setScopePanelOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [studentClassFilter, setStudentClassFilter] = useState('all');
 
   const { data: academicYears = EMPTY_ARRAY } = useQuery({ queryKey: ['academic-years'], queryFn: fetchAcademicYears });
   const { data: levels = EMPTY_ARRAY } = useQuery({ queryKey: ['levels'], queryFn: fetchLevels });
   const { data: classes = EMPTY_ARRAY } = useQuery({ queryKey: ['classes'], queryFn: () => fetchClasses() });
+  const { data: students = EMPTY_ARRAY } = useQuery({ queryKey: ['students', 'ACTIVE'], queryFn: () => fetchStudents('ACTIVE') });
 
   useEffect(() => {
     if (!form.academicYearId && academicYears.length > 0) {
@@ -67,13 +81,20 @@ export function LeviesPage() {
       amountPesewas: (editingLevyDetail.amountPesewas / 100).toString(),
       startDate: editingLevyDetail.startDate || '',
       dueDate: editingLevyDetail.dueDate || '',
+      frequency: editingLevyDetail.frequency || 'ONE_TIME',
+      studentIds: editingLevyDetail.levyStudents.map((ls) => ls.studentId),
     });
     const draft = {};
     editingLevyDetail.classAmounts.forEach((ca) => {
       draft[ca.classId] = { checked: true, amount: ca.amountPesewas != null ? (ca.amountPesewas / 100).toString() : '' };
     });
     setClassAmountsDraft(draft);
-    setScopePanelOpen(editingLevyDetail.targetType === 'CLASS' || editingLevyDetail.classAmounts.length > 0);
+    setScopePanelOpen(
+      editingLevyDetail.targetType === 'CLASS'
+      || editingLevyDetail.targetType === 'STUDENT'
+      || editingLevyDetail.classAmounts.length > 0
+      || editingLevyDetail.levyStudents.length > 0,
+    );
   }, [editingLevyDetail]);
 
   const resetForm = () => {
@@ -81,6 +102,7 @@ export function LeviesPage() {
     setForm({ ...emptyForm, academicYearId: form.academicYearId });
     setClassAmountsDraft({});
     setScopePanelOpen(false);
+    setStudentClassFilter('all');
   };
 
   const invalidateLevies = () => queryClient.invalidateQueries({ queryKey: ['levies'] });
@@ -146,6 +168,14 @@ export function LeviesPage() {
       toast.error('Select at least one class for a class-scoped levy.');
       return;
     }
+    if (form.targetType === 'STUDENT' && form.studentIds.length === 0) {
+      toast.error('Select at least one student for a student-scoped levy.');
+      return;
+    }
+    if (form.frequency !== 'ONE_TIME' && !form.startDate) {
+      toast.error("A start date is required for a recurring levy — it's when periods start counting.");
+      return;
+    }
 
     const payload = {
       name: form.name.trim(),
@@ -155,7 +185,9 @@ export function LeviesPage() {
       amountPesewas,
       startDate: form.startDate || undefined,
       dueDate: form.dueDate || undefined,
+      frequency: form.frequency,
       classAmounts,
+      students: form.targetType === 'STUDENT' ? form.studentIds.map((studentId) => ({ studentId })) : [],
     };
 
     if (editingLevyId) updateMutation.mutate({ id: editingLevyId, payload });
@@ -183,6 +215,27 @@ export function LeviesPage() {
   const setClassAmount = (classId, amount) => {
     setClassAmountsDraft((prev) => ({ ...prev, [classId]: { checked: prev[classId]?.checked || false, amount } }));
   };
+
+  const studentOptions = students.map((s) => {
+    const className = s.currentClassAssignment?.Class?.name;
+    const levelName = s.currentClassAssignment?.Class?.Level?.name;
+    const classLabel = className ? ` — ${[className, levelName].filter(Boolean).join(', ')}` : '';
+    return {
+      value: s.id,
+      label: `${s.fullName} (${s.studentNumber})${classLabel}`,
+      classId: s.currentClassAssignment?.Class?.id || null,
+    };
+  });
+  // Narrowed to the chosen class for easier picking, but an already-selected
+  // student stays visible even after switching the class filter — the
+  // filter is just a browsing aid, not a way to silently drop a selection.
+  const studentOptionsForLevy = studentClassFilter === 'all'
+    ? studentOptions
+    : studentOptions.filter((o) => o.classId === studentClassFilter || form.studentIds.includes(o.value));
+  const studentOptionsById = new Map(studentOptions.map((o) => [o.value, o]));
+  const selectedStudentOptions = form.studentIds.map((id) => studentOptionsById.get(id)).filter(Boolean);
+  const removeSelectedStudent = (id) => setForm({ ...form, studentIds: form.studentIds.filter((v) => v !== id) });
+  const clearSelectedStudents = () => setForm({ ...form, studentIds: [] });
 
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
@@ -236,11 +289,15 @@ export function LeviesPage() {
           <select
             id="levy-target-type"
             value={form.targetType}
-            onChange={(e) => { setForm({ ...form, targetType: e.target.value }); setScopePanelOpen(e.target.value === 'CLASS'); }}
+            onChange={(e) => {
+              setForm({ ...form, targetType: e.target.value });
+              setScopePanelOpen(e.target.value === 'CLASS' || e.target.value === 'STUDENT');
+            }}
             disabled={isSaving}
           >
             <option value="SCHOOL">{TARGET_TYPE_LABELS.SCHOOL}</option>
             <option value="CLASS">{TARGET_TYPE_LABELS.CLASS}</option>
+            <option value="STUDENT">{TARGET_TYPE_LABELS.STUDENT}</option>
           </select>
         </div>
         <div className="form-field">
@@ -257,13 +314,29 @@ export function LeviesPage() {
           />
         </div>
         <div className="form-field">
-          <label htmlFor="levy-start-date">Collection starts (optional)</label>
+          <label htmlFor="levy-frequency">How often it's charged</label>
+          <select
+            id="levy-frequency"
+            value={form.frequency}
+            onChange={(e) => setForm({ ...form, frequency: e.target.value })}
+            disabled={isSaving}
+          >
+            {Object.entries(FREQUENCY_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </div>
+        <div className="form-field">
+          <label htmlFor="levy-start-date">
+            {form.frequency === 'ONE_TIME' ? 'Collection starts (optional)' : 'Collection starts — periods start counting from here'}
+          </label>
           <input
             id="levy-start-date"
             type="date"
             value={form.startDate}
             onChange={(e) => setForm({ ...form, startDate: e.target.value })}
             disabled={isSaving}
+            required={form.frequency !== 'ONE_TIME'}
           />
         </div>
         <div className="form-field">
@@ -279,9 +352,47 @@ export function LeviesPage() {
 
         <div className="form-field form-field-span-2">
           <button type="button" className="fee-amount-toggle" onClick={() => setScopePanelOpen((v) => !v)}>
-            {scopePanelOpen ? '▾' : '▸'} {form.targetType === 'CLASS' ? 'Choose classes' : 'Class overrides (optional)'}
+            {scopePanelOpen ? '▾' : '▸'}{' '}
+            {form.targetType === 'CLASS' ? 'Choose classes' : form.targetType === 'STUDENT' ? 'Choose students' : 'Class overrides (optional)'}
           </button>
-          {scopePanelOpen && (
+          {scopePanelOpen && form.targetType === 'STUDENT' && (
+            <div className="fee-amount-class-panel">
+              <div className="form-field">
+                <label htmlFor="levy-student-class-filter">Filter students by class</label>
+                <select
+                  id="levy-student-class-filter"
+                  value={studentClassFilter}
+                  onChange={(e) => setStudentClassFilter(e.target.value)}
+                  disabled={isSaving}
+                >
+                  <option value="all">All classes</option>
+                  {classes.map((klass) => (
+                    <option key={klass.id} value={klass.id}>{klass.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-field">
+                <label id="levy-students-label">Students</label>
+                <MultiSelect
+                  options={studentOptionsForLevy}
+                  values={form.studentIds}
+                  onChange={(studentIds) => setForm({ ...form, studentIds })}
+                  placeholder="Select students"
+                  disabled={isSaving}
+                  ariaLabelledBy="levy-students-label"
+                  searchable
+                />
+              </div>
+              <SelectedList
+                title="Selected students"
+                items={selectedStudentOptions}
+                onRemove={removeSelectedStudent}
+                onClearAll={clearSelectedStudents}
+                emptyText="No students selected yet — use the field above to select some."
+              />
+            </div>
+          )}
+          {scopePanelOpen && form.targetType !== 'STUDENT' && (
             <div className="fee-amount-class-panel">
               {levels.map((level) => {
                 const levelClasses = classes.filter((c) => c.levelId === level.id);
@@ -349,6 +460,7 @@ export function LeviesPage() {
                 <th>#</th>
                 <th>Name</th>
                 <th>Scope</th>
+                <th>Frequency</th>
                 <th>Window</th>
                 <th>Status</th>
                 <th className="cell-amount">Expected</th>
@@ -368,6 +480,7 @@ export function LeviesPage() {
                     {levy.description && <div className="cell-muted">{levy.description}</div>}
                   </td>
                   <td>{TARGET_TYPE_LABELS[levy.targetType]}</td>
+                  <td className="cell-muted">{FREQUENCY_LABELS[levy.frequency] || FREQUENCY_LABELS.ONE_TIME}</td>
                   <td className="cell-muted">
                     {levy.startDate ? formatDate(levy.startDate) : '—'} – {levy.dueDate ? formatDate(levy.dueDate) : '—'}
                   </td>
@@ -395,7 +508,7 @@ export function LeviesPage() {
               ))}
               {filteredLevies.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="cell-muted">No levies yet — create one above.</td>
+                  <td colSpan={10} className="cell-muted">No levies yet — create one above.</td>
                 </tr>
               )}
             </tbody>

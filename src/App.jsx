@@ -64,6 +64,8 @@ import { LeviesPage } from './features/levies/LeviesPage';
 import { CollectLeviesPage } from './features/levies/CollectLeviesPage';
 import { LevyPaymentsReportPage } from './features/levies/LevyPaymentsReportPage';
 import { LevyCollectionPage } from './features/levies/LevyCollectionPage';
+import { TakeLevyFeesPage } from './features/levies/TakeLevyFeesPage';
+import { LevyPeriodReportPage } from './features/levies/LevyPeriodReportPage';
 import { ExpenseItemsPage } from './features/expenses/ExpenseItemsPage';
 import { ChartOfAccountsPage } from './features/accounting/ChartOfAccountsPage';
 import { CashAccountsPage } from './features/accounting/CashAccountsPage';
@@ -106,6 +108,8 @@ import { DropoffReportPage } from './features/transport/DropoffReportPage';
 import { DropoffHistoryPage } from './features/transport/DropoffHistoryPage';
 import { DropoffAnalyticsPage } from './features/transport/DropoffAnalyticsPage';
 import { DriverActivityHistoryPage } from './features/transport/DriverActivityHistoryPage';
+import { DriverTripPage } from './features/transport/DriverTripPage';
+import { LiveFleetPage } from './features/transport/LiveFleetPage';
 import { TransportBillingPage } from './features/transport/TransportBillingPage';
 import { TransportPaymentsPage } from './features/transport/TransportPaymentsPage';
 import { TransportDebtorsPage } from './features/transport/TransportDebtorsPage';
@@ -592,6 +596,14 @@ export default function App() {
           }
         />
         <Route
+          path="/admin/transport/live"
+          element={
+            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+              <LiveFleetPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
           path="/admin/staff-duty"
           element={
             <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
@@ -724,6 +736,22 @@ export default function App() {
           element={
             <RoleBasedRoute roles={BILLING_ROLES}>
               <LevyCollectionPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/levies/:id/take-fees"
+          element={
+            <RoleBasedRoute roles={BILLING_ROLES}>
+              <TakeLevyFeesPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/levies/:id/period-report"
+          element={
+            <RoleBasedRoute roles={BILLING_ROLES}>
+              <LevyPeriodReportPage />
             </RoleBasedRoute>
           }
         />
@@ -1230,6 +1258,19 @@ export default function App() {
         <Route path="/parent/issues/:id" element={<ParentIssueThreadPage />} />
         <Route path="/parent/notifications" element={<NotificationsPage />} />
       </Route>
+
+      <Route
+        path="/driver/my-bus"
+        element={
+          <RoleBasedRoute roles={['DRIVER']}>
+            <RequirePasswordChange>
+              <RequireActiveSchool>
+                <DriverTripPage />
+              </RequireActiveSchool>
+            </RequirePasswordChange>
+          </RoleBasedRoute>
+        }
+      />
 
       <Route path="*" element={<NotFoundRedirect />} />
     </Routes>

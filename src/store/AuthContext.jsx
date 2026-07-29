@@ -68,6 +68,7 @@ export function resolveHomePath(user) {
   if (!user) return '/login';
   if (!user.schoolId) return '/platform/schools';
   if (user.roles?.includes('PARENT')) return '/parent/dashboard';
+  if (user.roles?.includes('DRIVER')) return '/driver/my-bus';
   if (user.schoolStatus === 'pending') return '/billing/choose-plan';
   return '/admin/dashboard';
 }

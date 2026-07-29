@@ -55,6 +55,11 @@ export async function fetchChildTransportHistory(studentId, params) {
   return data;
 }
 
+export async function fetchChildLiveTransport(studentId) {
+  const { data } = await apiClient.get(`/api/v1/parent/children/${studentId}/live-transport`);
+  return data;
+}
+
 export async function fetchParentAnnouncements() {
   const { data } = await apiClient.get('/api/v1/parent/announcements');
   return data;

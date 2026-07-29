@@ -9,6 +9,8 @@ import {
   updateAcademicYear,
   updateTerm,
 } from './api';
+import { SetCurrentPeriodModal } from './SetCurrentPeriodModal';
+import { CurrentPeriodHistoryModal } from './CurrentPeriodHistoryModal';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
@@ -25,6 +27,8 @@ export function AcademicYearsPage() {
   const [editingTermId, setEditingTermId] = useState(null);
   const [editTermForm, setEditTermForm] = useState(emptyTermForm);
   const [search, setSearch] = useState('');
+  const [setCurrentTarget, setSetCurrentTarget] = useState(null);
+  const [showHistory, setShowHistory] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: years = [], isLoading } = useQuery({
@@ -64,17 +68,6 @@ export function AcademicYearsPage() {
     },
   });
 
-  const setCurrentMutation = useMutation({
-    mutationFn: setCurrentAcademicYear,
-    onSuccess: () => {
-      invalidate();
-      toast.success('Current academic year updated.');
-    },
-    onError: (err) => {
-      toast.error(getErrorMessage(err, 'Failed to set current academic year.'));
-    },
-  });
-
   const createTermMutation = useMutation({
     mutationFn: ({ academicYearId, payload }) => createTerm(academicYearId, payload),
     onSuccess: () => {
@@ -95,17 +88,6 @@ export function AcademicYearsPage() {
     },
     onError: (err) => {
       toast.error(getErrorMessage(err, 'Failed to update term.'));
-    },
-  });
-
-  const setCurrentTermMutation = useMutation({
-    mutationFn: setCurrentTerm,
-    onSuccess: () => {
-      invalidate();
-      toast.success('Current term updated.');
-    },
-    onError: (err) => {
-      toast.error(getErrorMessage(err, 'Failed to set current term.'));
     },
   });
 
@@ -136,7 +118,10 @@ export function AcademicYearsPage() {
 
   return (
     <div>
-      <h2>Academic Years</h2>
+      <div className="page-header-row">
+        <h2>Academic Years</h2>
+        <button type="button" onClick={() => setShowHistory(true)}>History</button>
+      </div>
 
       <form
         className="inline-form"
@@ -263,7 +248,12 @@ export function AcademicYearsPage() {
                 </h3>
                 <div className="row-actions">
                   {!year.isCurrent && (
-                    <button type="button" onClick={() => setCurrentMutation.mutate(year.id)}>
+                    <button
+                      type="button"
+                      onClick={() => setSetCurrentTarget({
+                        id: year.id, label: year.name, kind: 'academic year', mutationFn: setCurrentAcademicYear,
+                      })}
+                    >
                       Set as current
                     </button>
                   )}
@@ -351,8 +341,9 @@ export function AcademicYearsPage() {
                             {!term.isCurrent && (
                               <button
                                 type="button"
-                                disabled={setCurrentTermMutation.isPending}
-                                onClick={() => setCurrentTermMutation.mutate(term.id)}
+                                onClick={() => setSetCurrentTarget({
+                                  id: term.id, label: term.name, kind: 'term', mutationFn: setCurrentTerm,
+                                })}
                               >
                                 Set as current
                               </button>
@@ -423,6 +414,16 @@ export function AcademicYearsPage() {
         ))}
         </>
       )}
+
+      <SetCurrentPeriodModal
+        target={setCurrentTarget}
+        onClose={() => setSetCurrentTarget(null)}
+        onDone={() => {
+          invalidate();
+          setSetCurrentTarget(null);
+        }}
+      />
+      <CurrentPeriodHistoryModal open={showHistory} onClose={() => setShowHistory(false)} />
     </div>
   );
 }
