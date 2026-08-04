@@ -7,6 +7,7 @@ import {
 import { fetchMyExamAnalytics } from './api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { useTheme } from '../../store/ThemeContext';
+import { UserChartIcon } from '../../app/AppLayout';
 
 // Same validated categorical/chrome palette as every other analytics page —
 // one system across the app, not a new one per page.
@@ -112,12 +113,18 @@ export function MyExamAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>My Exam Analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <UserChartIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>My Exam Analytics</h2>
+          <p className="dashboard-subhead">
+            Performance across the classes and subjects you teach — averages, pass rates, and trends. See your average
+            score by class and by subject, plus grade distribution, score distribution, and the trend across the year.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Performance across the classes and subjects you teach — averages, pass rates, and trends.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

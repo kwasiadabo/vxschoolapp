@@ -4,6 +4,8 @@ import { fetchAccounts, createAccount, updateAccount } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
+import { AccountingIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -79,15 +81,26 @@ export function ChartOfAccountsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Chart of Accounts</h2>
-        <button type="button" onClick={handleExportCsv} disabled={accounts.length === 0}>Export CSV</button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <AccountingIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Chart of Accounts</h2>
+          <p className="dashboard-subhead">
+            Every ledger account behind the school&apos;s books — the seeded defaults cover fees, levies, expenses,
+            payroll, and fixed assets. Add a custom account only if none of these already fit. Each account&apos;s
+            normal balance (debit or credit) is fixed once created and decides how it behaves in every journal entry
+            and financial statement.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={handleExportCsv} disabled={accounts.length === 0}>Export CSV</button>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Every ledger account behind the school&apos;s books — the seeded defaults cover fees, levies, expenses,
-        payroll, and fixed assets. Add a custom account only if none of these already fit.
-      </p>
 
+      <PageCard>
+        <PageCard.Body>
       <form className="inline-form" onSubmit={handleAdd}>
         <div className="form-field">
           <label htmlFor="account-code">Code</label>
@@ -136,11 +149,16 @@ export function ChartOfAccountsPage() {
           Add account
         </button>
       </form>
+        </PageCard.Body>
+      </PageCard>
 
       {isLoading ? <p>Loading…</p> : (
         ACCOUNT_TYPES.map((type) => (
-          <div key={type} className="ledger-section">
-            <h4>{TYPE_LABELS[type]}</h4>
+          <PageCard key={type}>
+            <PageCard.Header>
+              <h4>{TYPE_LABELS[type]}</h4>
+            </PageCard.Header>
+            <PageCard.Body flush>
             <div className="table-scroll">
               <table>
                 <thead>
@@ -176,7 +194,8 @@ export function ChartOfAccountsPage() {
                 </tbody>
               </table>
             </div>
-          </div>
+            </PageCard.Body>
+          </PageCard>
         ))
       )}
     </div>

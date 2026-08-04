@@ -4,12 +4,14 @@ import { createClass, deleteClass, fetchClasses, fetchLevels, updateClass } from
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { ClassesIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
 
 const emptyForm = { name: '', levelId: '' };
 const emptyEditForm = {
-  name: '', levelId: '', nextClassId: '', isGraduatingClass: false,
+  name: '', levelId: '', nextClassId: '', isGraduatingClass: false, feeBillingCycle: 'TERMLY',
 };
 const emptyFilters = { search: '', levelId: 'all' };
+const BILLING_CYCLE_LABELS = { TERMLY: 'Termly', MONTHLY: 'Monthly' };
 
 export function ClassesPage() {
   const toast = useToast();
@@ -75,6 +77,7 @@ export function ClassesPage() {
         levelId: editForm.levelId,
         nextClassId: editForm.isGraduatingClass ? null : (editForm.nextClassId || null),
         isGraduatingClass: editForm.isGraduatingClass,
+        feeBillingCycle: editForm.feeBillingCycle,
       },
     });
   };
@@ -97,6 +100,7 @@ export function ClassesPage() {
       levelId: klass.levelId,
       nextClassId: klass.nextClassId || '',
       isGraduatingClass: klass.isGraduatingClass,
+      feeBillingCycle: klass.feeBillingCycle || 'TERMLY',
     });
   };
 
@@ -113,7 +117,18 @@ export function ClassesPage() {
 
   return (
     <div>
-      <h2>Classes</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ClassesIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Classes</h2>
+          <p className="dashboard-subhead">
+            Every class in the school, grouped by level — add a new class, and set which class it promotes into
+            at the end of the year so year-end promotion runs automatically.
+          </p>
+        </div>
+      </div>
 
       <form
         className="inline-form"
@@ -182,7 +197,7 @@ export function ClassesPage() {
         <div className="table-scroll">
         <table>
           <thead>
-            <tr><th>#</th><th>Name</th><th>Level</th><th>Promotes to</th><th></th></tr>
+            <tr><th>#</th><th>Name</th><th>Level</th><th>Promotes to</th><th>Fee billing</th><th></th></tr>
           </thead>
           <tbody>
             {filteredClasses.map((klass, index) => (
@@ -230,6 +245,17 @@ export function ClassesPage() {
                       </select>
                     </td>
                     <td>
+                      <select
+                        value={editForm.feeBillingCycle}
+                        onChange={(e) => setEditForm({ ...editForm, feeBillingCycle: e.target.value })}
+                        disabled={updateMutation.isPending}
+                      >
+                        {Object.entries(BILLING_CYCLE_LABELS).map(([value, label]) => (
+                          <option key={value} value={value}>{label}</option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
                       <div className="row-actions">
                         <button
                           type="button"
@@ -249,10 +275,27 @@ export function ClassesPage() {
                     <td className="cell-muted">
                       {klass.isGraduatingClass ? 'Graduates' : klass.nextClass?.name || 'Not configured'}
                     </td>
+                    <td className="cell-muted">{BILLING_CYCLE_LABELS[klass.feeBillingCycle] || 'Termly'}</td>
                     <td>
                       <div className="row-actions">
-                        <button type="button" onClick={() => startEditing(klass)}>Edit</button>
-                        <button type="button" onClick={() => handleDelete(klass)}>Delete</button>
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-edit"
+                          onClick={() => startEditing(klass)}
+                          aria-label={`Edit ${klass.name}`}
+                          title="Edit"
+                        >
+                          <PencilIcon />
+                        </button>
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-delete"
+                          onClick={() => handleDelete(klass)}
+                          aria-label={`Delete ${klass.name}`}
+                          title="Delete"
+                        >
+                          <TrashIcon />
+                        </button>
                       </div>
                     </td>
                   </>
@@ -261,7 +304,7 @@ export function ClassesPage() {
             ))}
             {filteredClasses.length === 0 && (
               <tr>
-                <td colSpan={5} className="cell-muted">No classes match these filters.</td>
+                <td colSpan={6} className="cell-muted">No classes match these filters.</td>
               </tr>
             )}
           </tbody>

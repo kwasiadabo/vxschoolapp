@@ -3,24 +3,29 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { downloadImportTemplate, previewImport, confirmImport, cancelImport } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { ImportIcon } from '../../app/AppLayout';
 
 const TYPES = [
   {
     type: 'STUDENTS',
     title: 'Students',
-    description: 'Bulk-add your current student roster — names, class, and parent/emergency contacts.',
+    description: 'Bulk-add your current student roster — names, class, and parent/emergency contacts. Each row '
+      + 'becomes a new student record and, if a class is given, an enrollment for the current academic year.',
     invalidates: ['students', 'student-class-assignments'],
   },
   {
     type: 'FEE_BALANCES',
     title: 'Fee Balances',
-    description: "Record each student's current outstanding balance as an opening bill for this term — posts to the ledger like any other confirmed bill.",
+    description: "Record each student's current outstanding balance as an opening bill for this term — posts to "
+      + 'the ledger like any other confirmed bill. Use this once, right after onboarding, instead of back-billing '
+      + 'every past term individually.',
     invalidates: ['bills', 'student-ledger', 'debtors'],
   },
   {
     type: 'TRANSPORT_SUBSCRIBERS',
     title: 'Transport Subscribers',
-    description: 'Subscribe existing students to an existing vehicle/pickup point. Set up vehicles and routes under Transport first.',
+    description: 'Subscribe existing students to an existing vehicle/pickup point. Set up vehicles and routes under '
+      + 'Transport first — each row creates an active subscription billed the same way as one added manually.',
     invalidates: ['student-transport', 'vehicles'],
   },
 ];
@@ -192,14 +197,20 @@ function ImportSection({ type, title, description, invalidates }) {
 export function BulkImportPage() {
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Bulk Data Import</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ImportIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Bulk Data Import</h2>
+          <p className="dashboard-subhead">
+            For onboarding a new school: bring in your existing student roster, fee balances, and transport
+            subscribers from a spreadsheet. Download a template, fill it in Excel (or export a Google Sheet to
+            .xlsx/.csv), upload it, review the report, then confirm. Rows with errors are shown but skipped — only
+            valid rows get imported when you confirm.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        For onboarding a new school: bring in your existing student roster, fee balances, and transport
-        subscribers from a spreadsheet. Download a template, fill it in Excel (or export a Google Sheet to
-        .xlsx/.csv), upload it, review the report, then confirm.
-      </p>
 
       {TYPES.map((section) => (
         <ImportSection key={section.type} {...section} />

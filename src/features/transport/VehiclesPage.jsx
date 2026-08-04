@@ -9,6 +9,10 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import {
+  TransportIcon, SendIcon, PencilIcon, TrashIcon,
+} from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const emptyForm = {
@@ -148,14 +152,22 @@ export function VehiclesPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Vehicles</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <TransportIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Vehicles</h2>
+          <p className="dashboard-subhead">
+            The school's transport fleet — buses and vans, their seat capacity, and the driver assigned to each. Student
+            assignments and seat availability are managed on the Transport Subscriptions page. Add a vehicle here
+            first, then set up its routes and pickup points under Transport → Routes.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        The school's transport fleet — buses and vans, their seat capacity, and the driver assigned to each. Student
-        assignments and seat availability are managed on the Transport Subscriptions page.
-      </p>
 
+      <PageCard>
+        <PageCard.Header>
       <form className="inline-form" onSubmit={handleAdd}>
         <div className="form-field">
           <label htmlFor="vehicle-name">Add a vehicle</label>
@@ -230,9 +242,11 @@ export function VehiclesPage() {
           Add vehicle
         </button>
       </form>
+        </PageCard.Header>
 
+        <PageCard.Body flush>
       {isLoading ? (
-        <p>Loading…</p>
+        <p style={{ padding: '24px' }}>Loading…</p>
       ) : (
         <div className="table-scroll">
           <table>
@@ -334,14 +348,32 @@ export function VehiclesPage() {
                           <div className="row-actions">
                             <button
                               type="button"
+                              className="row-icon-btn row-icon-btn-export"
                               onClick={() => handleSendAlert(vehicle)}
                               disabled={alertMutation.isPending || vehicle.enrolledCount === 0}
-                              title={vehicle.enrolledCount === 0 ? 'No students enrolled on this vehicle yet' : undefined}
+                              aria-label={`Send pickup alert for ${vehicle.name}`}
+                              title={vehicle.enrolledCount === 0 ? 'No students enrolled on this vehicle yet' : 'Send alert'}
                             >
-                              Send alert
+                              <SendIcon />
                             </button>
-                            <button type="button" onClick={() => handleStartEdit(vehicle)}>Edit</button>
-                            <button type="button" onClick={() => handleDelete(vehicle)}>Remove</button>
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-edit"
+                              onClick={() => handleStartEdit(vehicle)}
+                              aria-label={`Edit ${vehicle.name}`}
+                              title="Edit"
+                            >
+                              <PencilIcon />
+                            </button>
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-delete"
+                              onClick={() => handleDelete(vehicle)}
+                              aria-label={`Remove ${vehicle.name}`}
+                              title="Remove"
+                            >
+                              <TrashIcon />
+                            </button>
                           </div>
                         </td>
                       </>
@@ -358,6 +390,8 @@ export function VehiclesPage() {
           </table>
         </div>
       )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

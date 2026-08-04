@@ -14,6 +14,8 @@ function slugify(value) {
   return String(value || '').trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '');
 }
 
+const KIND_LABELS = { BANK: 'Bank', MOBILE_MONEY: 'Mobile money' };
+
 function imageFormatFromDataUrl(dataUrl) {
   const match = /^data:image\/(png|jpe?g|webp)/i.exec(dataUrl || '');
   if (!match) return null;
@@ -45,7 +47,7 @@ export async function loadImageAsDataUrl(url) {
 // gets its own row, even when it's zero) — designed to be printed and
 // handed out or filed.
 export function generateClassBillsPdf({
-  bills, schoolName, logoDataUrl, levelName, className, academicYearName, termName,
+  bills, schoolName, logoDataUrl, levelName, className, academicYearName, termName, paymentAccounts,
 }) {
   if (!bills || bills.length === 0) return;
 
@@ -106,7 +108,10 @@ export function generateClassBillsPdf({
       doc.text(`Academic Year: ${billAcademicYearName}`, marginX, y);
     }
 
-    const billTermName = bill.Term?.name || termName;
+    // bill.Term is null for a MONTHLY bill — periodLabel ("March 2026") is
+    // always populated for both cycles, a better fallback than the
+    // batch-level termName (blank in monthly mode).
+    const billTermName = bill.Term?.name || bill.periodLabel || termName;
     if (billTermName) {
       y += 16;
       doc.text(`Term: ${billTermName}`, marginX, y);
@@ -147,6 +152,25 @@ export function generateClassBillsPdf({
         }
       },
     });
+
+    if (bill.status === 'CONFIRMED' && paymentAccounts?.length > 0) {
+      let payY = doc.lastAutoTable.finalY + 24;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text('Pay to', marginX, payY);
+      payY += 14;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      paymentAccounts.forEach((account) => {
+        const kindLabel = [KIND_LABELS[account.kind], account.bankName].filter(Boolean).join(' — ');
+        const holderSuffix = account.accountName ? ` (${account.accountName})` : '';
+        doc.setFont('helvetica', 'bold');
+        doc.text(account.name, marginX, payY);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`${kindLabel} · ${account.accountNumber}${holderSuffix}`, marginX + doc.getTextWidth(`${account.name}  `), payY);
+        payY += 13;
+      });
+    }
   });
 
   const pageCount = doc.getNumberOfPages();

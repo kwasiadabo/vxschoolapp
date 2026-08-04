@@ -11,6 +11,7 @@ import { useTheme } from '../../store/ThemeContext';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { GaugeIcon } from '../../app/AppLayout';
 
 // Same validated palette + theme wiring as Expense/Payment/Bill analytics —
 // reused verbatim rather than re-picked, per the dataviz skill.
@@ -119,12 +120,18 @@ export function InventoryAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Inventory Analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <GaugeIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Inventory Analytics</h2>
+          <p className="dashboard-subhead">
+            What&apos;s running low right now, plus request volume and stock movement over a selected date range. Use
+            this to decide what to reorder before it runs out completely.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        What&apos;s running low right now, plus request volume and stock movement over a selected date range.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

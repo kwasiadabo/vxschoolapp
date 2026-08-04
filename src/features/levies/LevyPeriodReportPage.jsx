@@ -10,8 +10,10 @@ import { PAYMENT_METHOD_LABELS } from '../financials/paymentMethods';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
+import { ClipboardCheckIcon } from '../../app/AppLayout';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { PAID: 'Paid', PARTIAL: 'Partial', UNPAID: 'Unpaid' };
@@ -88,37 +90,49 @@ export function LevyPeriodReportPage() {
       <div className="page-header-row">
         <button type="button" className="link-button" onClick={() => navigate(`/admin/levies/${id}`)}>← Back to levy</button>
       </div>
-      <div className="page-header-row">
-        <h2>Period report — {levy?.name || 'Levy'}</h2>
-        <button type="button" onClick={() => navigate(`/admin/levies/${id}/take-fees`)}>Take fees</button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ClipboardCheckIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Period report — {levy?.name || 'Levy'}</h2>
+          <p className="dashboard-subhead">
+            Payments collected and defaulters for a single period of this recurring levy. Switch periods below to
+            see who paid and who was still owing at the end of each one.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={() => navigate(`/admin/levies/${id}/take-fees`)}>Take fees</button>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Payments collected and defaulters for a single period of this recurring levy.
-      </p>
 
-      <div className="fee-amount-scope-row">
-        {isTermly ? (
-          <div className="form-field">
-            <label htmlFor="period-report-term">Term</label>
-            <select id="period-report-term" value={termId} onChange={(e) => setTermId(e.target.value)}>
-              {terms.length === 0 && <option value="">No terms yet</option>}
-              {terms.map((term) => (
-                <option key={term.id} value={term.id}>{term.name}{term.isCurrent ? ' (current)' : ''}</option>
-              ))}
-            </select>
+      <PageCard>
+        <PageCard.Body>
+          <div className="fee-amount-scope-row">
+            {isTermly ? (
+              <div className="form-field">
+                <label htmlFor="period-report-term">Term</label>
+                <select id="period-report-term" value={termId} onChange={(e) => setTermId(e.target.value)}>
+                  {terms.length === 0 && <option value="">No terms yet</option>}
+                  {terms.map((term) => (
+                    <option key={term.id} value={term.id}>{term.name}{term.isCurrent ? ' (current)' : ''}</option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div className="form-field">
+                <label htmlFor="period-report-date">As of</label>
+                <input
+                  id="period-report-date"
+                  type="date"
+                  value={asOfDate}
+                  onChange={(e) => setAsOfDate(e.target.value)}
+                />
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="form-field">
-            <label htmlFor="period-report-date">As of</label>
-            <input
-              id="period-report-date"
-              type="date"
-              value={asOfDate}
-              onChange={(e) => setAsOfDate(e.target.value)}
-            />
-          </div>
-        )}
-      </div>
+        </PageCard.Body>
+      </PageCard>
 
       {isLoading ? (
         <p>Loading…</p>
@@ -148,97 +162,109 @@ export function LevyPeriodReportPage() {
             </div>
           </div>
 
-          <div className="report-preview-toolbar">
-            <p className="cell-muted">{defaulters.length} defaulter{defaulters.length === 1 ? '' : 's'}</p>
-            <div className="row-actions">
-              <button type="button" onClick={printReport}>Print</button>
-              <button type="button" onClick={handleDownload} disabled={exporting}>
-                {exporting ? 'Preparing PDF…' : 'Download PDF'}
-              </button>
-            </div>
-          </div>
+          <PageCard>
+            <PageCard.Header>
+              <div className="report-preview-toolbar">
+                <p className="cell-muted">{defaulters.length} defaulter{defaulters.length === 1 ? '' : 's'}</p>
+                <div className="row-actions">
+                  <button type="button" onClick={printReport}>Print</button>
+                  <button type="button" onClick={handleDownload} disabled={exporting}>
+                    {exporting ? 'Preparing PDF…' : 'Download PDF'}
+                  </button>
+                </div>
+              </div>
 
-          <div className="page-header-row">
-            <h3>Defaulters</h3>
-          </div>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Student</th>
-                  <th>Class</th>
-                  <th className="cell-amount">Owed</th>
-                  <th className="cell-amount">Paid</th>
-                  <th className="cell-amount">Balance</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {defaulters.map((row, index) => (
-                  <tr key={row.student.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>
-                      {row.student.fullName}{' '}
-                      <span className="cell-muted">({row.student.studentNumber})</span>
-                    </td>
-                    <td>{row.classInfo ? [row.classInfo.levelName, row.classInfo.className].filter(Boolean).join(' — ') : '—'}</td>
-                    <td className="cell-amount">{formatGHS(row.owedPesewas)}</td>
-                    <td className="cell-amount">{formatGHS(row.paidPesewas)}</td>
-                    <td className="cell-amount">{formatGHS(Math.max(0, row.balancePesewas))}</td>
-                    <td>
-                      <span className={`badge ${row.status === 'PARTIAL' ? 'badge-status-open' : 'badge-status-withdrawn'}`}>
-                        {STATUS_LABELS[row.status]}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-                {defaulters.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="cell-muted">No defaulters for this period.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+              <div className="page-header-row">
+                <h3>Defaulters</h3>
+              </div>
+            </PageCard.Header>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Student</th>
+                      <th>Class</th>
+                      <th className="cell-amount">Owed</th>
+                      <th className="cell-amount">Paid</th>
+                      <th className="cell-amount">Balance</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {defaulters.map((row, index) => (
+                      <tr key={row.student.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>
+                          {row.student.fullName}{' '}
+                          <span className="cell-muted">({row.student.studentNumber})</span>
+                        </td>
+                        <td>{row.classInfo ? [row.classInfo.levelName, row.classInfo.className].filter(Boolean).join(' — ') : '—'}</td>
+                        <td className="cell-amount">{formatGHS(row.owedPesewas)}</td>
+                        <td className="cell-amount">{formatGHS(row.paidPesewas)}</td>
+                        <td className="cell-amount">{formatGHS(Math.max(0, row.balancePesewas))}</td>
+                        <td>
+                          <span className={`badge ${row.status === 'PARTIAL' ? 'badge-status-open' : 'badge-status-withdrawn'}`}>
+                            {STATUS_LABELS[row.status]}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                    {defaulters.length === 0 && (
+                      <tr>
+                        <td colSpan={7} className="cell-muted">No defaulters for this period.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
 
-          <div className="page-header-row">
-            <h3>Payments this period</h3>
-          </div>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Date</th>
-                  <th>Student</th>
-                  <th className="cell-amount">Amount</th>
-                  <th>Method</th>
-                  <th>Receipt</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map((payment, index) => (
-                  <tr key={payment.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{formatDate(payment.paidDate)}</td>
-                    <td>
-                      {payment.Student?.fullName}{' '}
-                      <span className="cell-muted">({payment.Student?.studentNumber})</span>
-                    </td>
-                    <td className="cell-amount">{formatGHS(payment.amountPesewas)}</td>
-                    <td>{PAYMENT_METHOD_LABELS[payment.method] || payment.method}</td>
-                    <td>{payment.receiptNumber}</td>
-                  </tr>
-                ))}
-                {payments.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="cell-muted">No payments recorded for this period.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <PageCard>
+            <PageCard.Header>
+              <div className="page-header-row">
+                <h3>Payments this period</h3>
+              </div>
+            </PageCard.Header>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Date</th>
+                      <th>Student</th>
+                      <th className="cell-amount">Amount</th>
+                      <th>Method</th>
+                      <th>Receipt</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payments.map((payment, index) => (
+                      <tr key={payment.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>{formatDate(payment.paidDate)}</td>
+                        <td>
+                          {payment.Student?.fullName}{' '}
+                          <span className="cell-muted">({payment.Student?.studentNumber})</span>
+                        </td>
+                        <td className="cell-amount">{formatGHS(payment.amountPesewas)}</td>
+                        <td>{PAYMENT_METHOD_LABELS[payment.method] || payment.method}</td>
+                        <td>{payment.receiptNumber}</td>
+                      </tr>
+                    ))}
+                    {payments.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="cell-muted">No payments recorded for this period.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
 
           <div className="report-print-area">
             <LevyPeriodReportDocument

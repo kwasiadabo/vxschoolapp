@@ -5,6 +5,8 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { SetupIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -86,205 +88,215 @@ export function PlatformStatutorySettingsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Statutory Settings</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <SetupIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Statutory Settings</h2>
+          <p className="dashboard-subhead">
+            SSNIT contribution rates and PAYE income tax bands — platform-wide, national numbers shared by every
+            school&apos;s payroll. Saving a change here creates a new version effective from a chosen date;
+            already-paid payroll runs keep whatever rate was active when they ran. Every school sees this same read-only
+            page under Payroll → Statutory Settings.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        SSNIT contribution rates and PAYE income tax bands — platform-wide, national numbers shared by every
-        school&apos;s payroll. Saving a change here creates a new version effective from a chosen date;
-        already-paid payroll runs keep whatever rate was active when they ran.
-      </p>
 
       {isLoading ? <p>Loading…</p> : isError ? (
         <p className="form-error">{getErrorMessage(error, 'Failed to load statutory settings.')}</p>
       ) : (
         <>
-          <div className="ledger-section ledger-section-flush">
-            <div className="report-preview-toolbar">
+          <PageCard>
+            <PageCard.Header>
               <h4>SSNIT Contributions</h4>
               <button type="button" onClick={() => setShowSsnitForm((v) => !v)}>
                 {showSsnitForm ? 'Cancel' : 'Add new rate'}
               </button>
-            </div>
+            </PageCard.Header>
 
-            {showSsnitForm && (
-              <form className="inline-form" onSubmit={handleSsnitSubmit}>
-                <div className="form-field">
-                  <label htmlFor="ssnit-employee">Employee rate (%)</label>
-                  <input
-                    id="ssnit-employee"
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.01"
-                    value={ssnitForm.employeeRatePercent}
-                    onChange={(e) => setSsnitForm({ ...ssnitForm, employeeRatePercent: e.target.value })}
-                    required
-                  />
-                </div>
-                <div className="form-field">
-                  <label htmlFor="ssnit-employer">Employer rate (%)</label>
-                  <input
-                    id="ssnit-employer"
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.01"
-                    value={ssnitForm.employerRatePercent}
-                    onChange={(e) => setSsnitForm({ ...ssnitForm, employerRatePercent: e.target.value })}
-                    required
-                  />
-                </div>
-                <div className="form-field">
-                  <label htmlFor="ssnit-effective">Effective from</label>
-                  <input
-                    id="ssnit-effective"
-                    type="date"
-                    value={ssnitForm.effectiveFrom}
-                    onChange={(e) => setSsnitForm({ ...ssnitForm, effectiveFrom: e.target.value })}
-                    required
-                  />
-                </div>
-                <button type="submit" disabled={ssnitMutation.isPending}>
-                  {ssnitMutation.isPending ? 'Saving…' : 'Save rate'}
-                </button>
-              </form>
-            )}
+            <PageCard.Body>
+              {showSsnitForm && (
+                <form className="inline-form" onSubmit={handleSsnitSubmit}>
+                  <div className="form-field">
+                    <label htmlFor="ssnit-employee">Employee rate (%)</label>
+                    <input
+                      id="ssnit-employee"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.01"
+                      value={ssnitForm.employeeRatePercent}
+                      onChange={(e) => setSsnitForm({ ...ssnitForm, employeeRatePercent: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="ssnit-employer">Employer rate (%)</label>
+                    <input
+                      id="ssnit-employer"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.01"
+                      value={ssnitForm.employerRatePercent}
+                      onChange={(e) => setSsnitForm({ ...ssnitForm, employerRatePercent: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="ssnit-effective">Effective from</label>
+                    <input
+                      id="ssnit-effective"
+                      type="date"
+                      value={ssnitForm.effectiveFrom}
+                      onChange={(e) => setSsnitForm({ ...ssnitForm, effectiveFrom: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <button type="submit" disabled={ssnitMutation.isPending}>
+                    {ssnitMutation.isPending ? 'Saving…' : 'Save rate'}
+                  </button>
+                </form>
+              )}
 
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th className="cell-amount">Employee</th>
-                    <th className="cell-amount">Employer</th>
-                    <th className="cell-amount">Total</th>
-                    <th>Effective from</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ssnitRates.map((rate, index) => (
-                    <tr key={rate.id}>
-                      <td className="cell-muted">{index + 1}</td>
-                      <td className="cell-amount">{rate.employeeRatePercent}%</td>
-                      <td className="cell-amount">{rate.employerRatePercent}%</td>
-                      <td className="cell-amount">{rate.employeeRatePercent + rate.employerRatePercent}%</td>
-                      <td>{formatDate(rate.effectiveFrom)}</td>
-                      <td>
-                        <span className={`badge ${rate.isActive ? 'badge-status-active' : 'badge-status-withdrawn'}`}>
-                          {rate.isActive ? 'Active' : 'Superseded'}
-                        </span>
-                      </td>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th className="cell-amount">Employee</th>
+                      <th className="cell-amount">Employer</th>
+                      <th className="cell-amount">Total</th>
+                      <th>Effective from</th>
+                      <th>Status</th>
                     </tr>
-                  ))}
-                  {ssnitRates.length === 0 && (
-                    <tr><td colSpan={6} className="cell-muted">No SSNIT rate set yet.</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                  </thead>
+                  <tbody>
+                    {ssnitRates.map((rate, index) => (
+                      <tr key={rate.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td className="cell-amount">{rate.employeeRatePercent}%</td>
+                        <td className="cell-amount">{rate.employerRatePercent}%</td>
+                        <td className="cell-amount">{rate.employeeRatePercent + rate.employerRatePercent}%</td>
+                        <td>{formatDate(rate.effectiveFrom)}</td>
+                        <td>
+                          <span className={`badge ${rate.isActive ? 'badge-status-active' : 'badge-status-withdrawn'}`}>
+                            {rate.isActive ? 'Active' : 'Superseded'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                    {ssnitRates.length === 0 && (
+                      <tr><td colSpan={6} className="cell-muted">No SSNIT rate set yet.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
 
-          <div className="ledger-section">
-            <div className="report-preview-toolbar">
+          <PageCard>
+            <PageCard.Header>
               <h4>PAYE Tax Bands</h4>
               <button type="button" onClick={() => setShowBandsForm((v) => !v)}>
                 {showBandsForm ? 'Cancel' : 'Add new band set'}
               </button>
-            </div>
+            </PageCard.Header>
 
-            {showBandsForm && (
-              <form className="modal-form" onSubmit={handleBandsSubmit}>
-                <div className="form-field">
-                  <label htmlFor="bands-effective">Effective from</label>
-                  <input
-                    id="bands-effective"
-                    type="date"
-                    value={bandEffectiveFrom}
-                    onChange={(e) => setBandEffectiveFrom(e.target.value)}
-                    required
-                  />
-                </div>
+            <PageCard.Body>
+              {showBandsForm && (
+                <form className="modal-form" onSubmit={handleBandsSubmit}>
+                  <div className="form-field">
+                    <label htmlFor="bands-effective">Effective from</label>
+                    <input
+                      id="bands-effective"
+                      type="date"
+                      value={bandEffectiveFrom}
+                      onChange={(e) => setBandEffectiveFrom(e.target.value)}
+                      required
+                    />
+                  </div>
 
-                <div className="table-scroll">
+                  <div className="table-scroll">
+                    <table>
+                      <thead>
+                        <tr><th>Band</th><th>Up to (GH₵/month)</th><th className="cell-amount">Rate (%)</th><th></th></tr>
+                      </thead>
+                      <tbody>
+                        {bandRows.map((row, index) => (
+                          // eslint-disable-next-line react/no-array-index-key
+                          <tr key={index}>
+                            <td>{index + 1}</td>
+                            <td>
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                placeholder={index === bandRows.length - 1 ? 'No upper limit' : 'GH₵'}
+                                value={row.upToPesewas}
+                                onChange={(e) => updateBandRow(index, { upToPesewas: e.target.value })}
+                              />
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                value={row.ratePercent}
+                                onChange={(e) => updateBandRow(index, { ratePercent: e.target.value })}
+                                required
+                              />
+                            </td>
+                            <td>
+                              <button type="button" onClick={() => removeBandRow(index)} disabled={bandRows.length === 1}>
+                                Remove
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="modal-actions">
+                    <button type="button" onClick={addBandRow}>Add band</button>
+                    <button type="submit" disabled={bandsMutation.isPending}>
+                      {bandsMutation.isPending ? 'Saving…' : 'Save band set'}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {bandSets.map((set) => (
+                <div key={set.effectiveFrom} className="table-scroll">
+                  <div className="report-preview-toolbar">
+                    <strong>Effective {formatDate(set.effectiveFrom)}</strong>
+                    <span className={`badge ${set.isActive ? 'badge-status-active' : 'badge-status-withdrawn'}`}>
+                      {set.isActive ? 'Active' : 'Superseded'}
+                    </span>
+                  </div>
                   <table>
                     <thead>
-                      <tr><th>Band</th><th>Up to (GH₵/month)</th><th className="cell-amount">Rate (%)</th><th></th></tr>
+                      <tr><th>#</th><th>Band</th><th>Up to</th><th className="cell-amount">Rate</th></tr>
                     </thead>
                     <tbody>
-                      {bandRows.map((row, index) => (
-                        // eslint-disable-next-line react/no-array-index-key
-                        <tr key={index}>
-                          <td>{index + 1}</td>
-                          <td>
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              placeholder={index === bandRows.length - 1 ? 'No upper limit' : 'GH₵'}
-                              value={row.upToPesewas}
-                              onChange={(e) => updateBandRow(index, { upToPesewas: e.target.value })}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="number"
-                              min="0"
-                              max="100"
-                              step="0.01"
-                              value={row.ratePercent}
-                              onChange={(e) => updateBandRow(index, { ratePercent: e.target.value })}
-                              required
-                            />
-                          </td>
-                          <td>
-                            <button type="button" onClick={() => removeBandRow(index)} disabled={bandRows.length === 1}>
-                              Remove
-                            </button>
-                          </td>
+                      {set.bands.map((band, index) => (
+                        <tr key={band.id}>
+                          <td className="cell-muted">{index + 1}</td>
+                          <td>{band.bandOrder}</td>
+                          <td>{band.upToPesewas ? formatGHS(Number(band.upToPesewas)) : 'No upper limit'}</td>
+                          <td className="cell-amount">{band.ratePercent}%</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-
-                <div className="modal-actions">
-                  <button type="button" onClick={addBandRow}>Add band</button>
-                  <button type="submit" disabled={bandsMutation.isPending}>
-                    {bandsMutation.isPending ? 'Saving…' : 'Save band set'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {bandSets.map((set) => (
-              <div key={set.effectiveFrom} className="table-scroll">
-                <div className="report-preview-toolbar">
-                  <strong>Effective {formatDate(set.effectiveFrom)}</strong>
-                  <span className={`badge ${set.isActive ? 'badge-status-active' : 'badge-status-withdrawn'}`}>
-                    {set.isActive ? 'Active' : 'Superseded'}
-                  </span>
-                </div>
-                <table>
-                  <thead>
-                    <tr><th>#</th><th>Band</th><th>Up to</th><th className="cell-amount">Rate</th></tr>
-                  </thead>
-                  <tbody>
-                    {set.bands.map((band, index) => (
-                      <tr key={band.id}>
-                        <td className="cell-muted">{index + 1}</td>
-                        <td>{band.bandOrder}</td>
-                        <td>{band.upToPesewas ? formatGHS(Number(band.upToPesewas)) : 'No upper limit'}</td>
-                        <td className="cell-amount">{band.ratePercent}%</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ))}
-            {bandSets.length === 0 && <p className="cell-muted">No PAYE tax bands seeded yet.</p>}
-          </div>
+              ))}
+              {bandSets.length === 0 && <p className="cell-muted">No PAYE tax bands seeded yet.</p>}
+            </PageCard.Body>
+          </PageCard>
         </>
       )}
     </div>

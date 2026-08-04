@@ -9,6 +9,8 @@ import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
+import { BankIcon, EyeIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -109,15 +111,25 @@ export function CashAccountsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Cash &amp; Bank Accounts</h2>
-        <button type="button" onClick={handleExportCsv} disabled={cashAccounts.length === 0}>Export CSV</button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <BankIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Cash &amp; Bank Accounts</h2>
+          <p className="dashboard-subhead">
+            Every account the school actually holds money in — petty cash, bank accounts, mobile money wallets. Balances
+            update automatically from every fee, levy, admission, expense, and payroll transaction. Add a new account
+            here before recording anything against it, and export the full list to CSV any time.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={handleExportCsv} disabled={cashAccounts.length === 0}>Export CSV</button>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Every account the school actually holds money in — petty cash, bank accounts, mobile money wallets. Balances
-        update automatically from every fee, levy, admission, expense, and payroll transaction.
-      </p>
 
+      <PageCard>
+        <PageCard.Header>
       <form className="inline-form" onSubmit={handleAddAccount}>
         <div className="form-field">
           <label htmlFor="cash-account-name">Name</label>
@@ -174,8 +186,10 @@ export function CashAccountsPage() {
           Add account
         </button>
       </form>
+        </PageCard.Header>
 
-      {isLoading ? <p>Loading…</p> : (
+        <PageCard.Body flush>
+      {isLoading ? <p style={{ padding: '24px' }}>Loading…</p> : (
         <div className="table-scroll">
           <table>
             <thead>
@@ -192,9 +206,16 @@ export function CashAccountsPage() {
                   </td>
                   <td className="cell-amount"><strong>{formatGHS(account.balancePesewas)}</strong></td>
                   <td>
-                    <Link to={`/admin/accounting/cash-accounts/${account.id}/statement`} className="row-actions-link">
-                      Statement
-                    </Link>
+                    <div className="row-actions">
+                      <Link
+                        to={`/admin/accounting/cash-accounts/${account.id}/statement`}
+                        className="row-icon-btn row-icon-btn-view"
+                        aria-label={`View statement for ${account.name}`}
+                        title="Statement"
+                      >
+                        <EyeIcon />
+                      </Link>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -205,8 +226,11 @@ export function CashAccountsPage() {
           </table>
         </div>
       )}
+        </PageCard.Body>
+      </PageCard>
 
-      <div className="ledger-section">
+      <PageCard>
+        <PageCard.Header>
         <h4>Transfer between accounts</h4>
         <form className="inline-form" onSubmit={handleTransfer}>
           <div className="form-field">
@@ -273,7 +297,9 @@ export function CashAccountsPage() {
             Record transfer
           </button>
         </form>
+        </PageCard.Header>
 
+        <PageCard.Body flush>
         <div className="table-scroll">
           <table>
             <thead>
@@ -296,7 +322,8 @@ export function CashAccountsPage() {
             </tbody>
           </table>
         </div>
-      </div>
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

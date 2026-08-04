@@ -10,6 +10,8 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { formatGHS } from '../../lib/formatCurrency';
+import { PersonAlertIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const emptyFilters = { levelId: 'all', classId: 'all', search: '' };
 
@@ -124,12 +126,18 @@ export function DebtorsReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Debtors Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <PersonAlertIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Debtors Report</h2>
+          <p className="dashboard-subhead">
+            Every student with an outstanding balance, with a one-click way to remind their parents. Select one or more
+            students and send an SMS and email reminder with their balance, using a customizable message.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Every student with an outstanding balance, with a one-click way to remind their parents.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
@@ -174,73 +182,79 @@ export function DebtorsReportPage() {
         <p>Loading…</p>
       ) : (
         <>
-          <div className="report-preview-toolbar">
-            <p className="cell-muted">{scopeLabel} — {filteredDebtors.length} debtor{filteredDebtors.length === 1 ? '' : 's'}</p>
-            <div className="row-actions">
-              <button type="button" onClick={printReport}>Print</button>
-              <button type="button" onClick={handleDownload} disabled={exporting}>
-                {exporting ? 'Preparing PDF…' : 'Download PDF'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setReminderModalOpen(true)}
-                disabled={selectedIds.length === 0}
-              >
-                Send debt reminders ({selectedIds.length})
-              </button>
-            </div>
-          </div>
+          <PageCard>
+            <PageCard.Header>
+              <div className="report-preview-toolbar">
+                <p className="cell-muted">{scopeLabel} — {filteredDebtors.length} debtor{filteredDebtors.length === 1 ? '' : 's'}</p>
+                <div className="row-actions">
+                  <button type="button" onClick={printReport}>Print</button>
+                  <button type="button" onClick={handleDownload} disabled={exporting}>
+                    {exporting ? 'Preparing PDF…' : 'Download PDF'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReminderModalOpen(true)}
+                    disabled={selectedIds.length === 0}
+                  >
+                    Send debt reminders ({selectedIds.length})
+                  </button>
+                </div>
+              </div>
+            </PageCard.Header>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th><input type="checkbox" checked={allSelected} onChange={toggleSelectAll} disabled={filteredDebtors.length === 0} /></th>
-                  <th>Student</th>
-                  <th>Class</th>
-                  <th>Emergency contact (SMS)</th>
-                  <th>Parent email</th>
-                  <th className="cell-amount">Billed</th>
-                  <th className="cell-amount">Paid</th>
-                  <th className="cell-amount">Balance</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredDebtors.map((d, index) => (
-                  <tr key={d.student.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.includes(d.student.id)}
-                        onChange={() => toggleOne(d.student.id)}
-                      />
-                    </td>
-                    <td>
-                      {d.student.fullName}{' '}
-                      <span className="cell-muted">({d.student.studentNumber})</span>
-                    </td>
-                    <td>{d.classInfo ? [d.classInfo.levelName, d.classInfo.className].filter(Boolean).join(' — ') : '—'}</td>
-                    <td className="cell-muted">
-                      {d.student.emergencyContactName} · {d.student.emergencyContactPhone}
-                    </td>
-                    <td className="cell-muted">
-                      {[...new Set(d.parents.map((p) => p.email).filter(Boolean))].join(', ') || '—'}
-                    </td>
-                    <td className="cell-amount cell-muted">{formatGHS(d.billedPesewas)}</td>
-                    <td className="cell-amount cell-muted">{formatGHS(d.paidPesewas)}</td>
-                    <td className="cell-amount">{formatGHS(d.balancePesewas)}</td>
-                  </tr>
-                ))}
-                {filteredDebtors.length === 0 && (
-                  <tr>
-                    <td colSpan={9} className="cell-muted">No outstanding balances for this scope.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th><input type="checkbox" checked={allSelected} onChange={toggleSelectAll} disabled={filteredDebtors.length === 0} /></th>
+                      <th>Student</th>
+                      <th>Class</th>
+                      <th>Emergency contact (SMS)</th>
+                      <th>Parent email</th>
+                      <th className="cell-amount">Billed</th>
+                      <th className="cell-amount">Paid</th>
+                      <th className="cell-amount">Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredDebtors.map((d, index) => (
+                      <tr key={d.student.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.includes(d.student.id)}
+                            onChange={() => toggleOne(d.student.id)}
+                          />
+                        </td>
+                        <td>
+                          {d.student.fullName}{' '}
+                          <span className="cell-muted">({d.student.studentNumber})</span>
+                        </td>
+                        <td>{d.classInfo ? [d.classInfo.levelName, d.classInfo.className].filter(Boolean).join(' — ') : '—'}</td>
+                        <td className="cell-muted">
+                          {d.student.emergencyContactName} · {d.student.emergencyContactPhone}
+                        </td>
+                        <td className="cell-muted">
+                          {[...new Set(d.parents.map((p) => p.email).filter(Boolean))].join(', ') || '—'}
+                        </td>
+                        <td className="cell-amount cell-muted">{formatGHS(d.billedPesewas)}</td>
+                        <td className="cell-amount cell-muted">{formatGHS(d.paidPesewas)}</td>
+                        <td className="cell-amount">{formatGHS(d.balancePesewas)}</td>
+                      </tr>
+                    ))}
+                    {filteredDebtors.length === 0 && (
+                      <tr>
+                        <td colSpan={9} className="cell-muted">No outstanding balances for this scope.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
 
           <div className="report-print-area">
             <DebtorsReportDocument

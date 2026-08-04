@@ -3,12 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchParentNewsletters } from './api';
 import { formatDate } from '../../lib/formatDate';
 import { renderMiniMarkdown } from '../../lib/miniMarkdown';
+import { NewsletterIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
 function NewsletterCard({ newsletter }) {
   return (
-    <article className="announcement-card announcement-card-blue">
+    <article className="announcement-card">
       <div className="announcement-card-main">
         <div className="announcement-card-head">
           <h4>{newsletter.title}</h4>
@@ -37,10 +38,18 @@ export function ParentNewslettersPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Newsletters</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <NewsletterIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Newsletters</h2>
+          <p className="dashboard-subhead">
+            Newsletters published by the school. New ones appear here as soon as the school publishes them, newest
+            first.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">Newsletters published by the school.</p>
 
       {isLoading ? (
         <p>Loading…</p>

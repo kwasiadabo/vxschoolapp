@@ -8,6 +8,7 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { SendIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const emptyForm = {
@@ -98,13 +99,19 @@ export function StatutoryRemittancesPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Statutory Remittances</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <SendIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Statutory Remittances</h2>
+          <p className="dashboard-subhead">
+            Record a PAYE or SSNIT payment made to GRA/SSNIT for an approved payroll run — this clears the corresponding
+            Payable liability in the general ledger. Only one remittance per type is allowed per run, so record the
+            full amount for that run in one go.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Record a PAYE or SSNIT payment made to GRA/SSNIT for an approved payroll run — this clears the corresponding
-        Payable liability in the general ledger. Only one remittance per type is allowed per run.
-      </p>
 
       <form className="inline-form" onSubmit={handleSubmit}>
         <div className="form-field">

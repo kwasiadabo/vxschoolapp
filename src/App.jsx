@@ -6,6 +6,7 @@ import { NotFoundRedirect } from './app/NotFoundRedirect';
 import { RequireActiveSchool } from './app/RequireActiveSchool';
 import { RequirePasswordChange } from './app/RequirePasswordChange';
 import { LandingPage } from './features/marketing/LandingPage';
+import { TenantSitePage } from './features/tenantSite/TenantSitePage';
 import { OnboardingPage } from './features/onboarding/OnboardingPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
@@ -21,6 +22,7 @@ import { ClassesPage } from './features/academic/ClassesPage';
 import { SubjectsPage } from './features/subjects/SubjectsPage';
 import { ActivitiesSetupPage } from './features/activities/ActivitiesSetupPage';
 import { ActivityRatingPage } from './features/activities/ActivityRatingPage';
+import { ActivityDailyLogPage } from './features/activities/ActivityDailyLogPage';
 import { StaffPage } from './features/staff/StaffPage';
 import { SeparationsPage } from './features/staff/SeparationsPage';
 import { StaffProfilePage } from './features/staff/StaffProfilePage';
@@ -33,6 +35,7 @@ import { StudentProfilePage } from './features/students/StudentProfilePage';
 import { StudentFullHistoryPage } from './features/students/StudentFullHistoryPage';
 import { UpcomingBirthdaysPage } from './features/students/UpcomingBirthdaysPage';
 import { ClassAssignmentPage } from './features/students/ClassAssignmentPage';
+import { ClassListReportPage } from './features/students/ClassListReportPage';
 import { PromotionPage } from './features/students/PromotionPage';
 import { GraduationPage } from './features/students/GraduationPage';
 import { BulkImportPage } from './features/dataImport/BulkImportPage';
@@ -46,6 +49,7 @@ import { UserAccessPage } from './features/users/UserAccessPage';
 import { SchoolSettingsPage } from './features/schoolSettings/SchoolSettingsPage';
 import { GradingSettingsPage } from './features/schoolSettings/GradingSettingsPage';
 import { SiblingDiscountSettingsPage } from './features/schoolSettings/SiblingDiscountSettingsPage';
+import { PaymentAccountsPage } from './features/schoolSettings/PaymentAccountsPage';
 import { ChoosePlanPage } from './features/billing/ChoosePlanPage';
 import { PayTrainingPage } from './features/billing/PayTrainingPage';
 import { BillingCallbackPage } from './features/billing/BillingCallbackPage';
@@ -134,6 +138,7 @@ import { HealthAnalyticsPage } from './features/health/HealthAnalyticsPage';
 import { ReportCardPage } from './features/reportCards/ReportCardPage';
 import { RemarksFormPage } from './features/reportCards/RemarksFormPage';
 import { ParentHomePage } from './features/parentPortal/ParentHomePage';
+import { ParentAnnouncementsPage } from './features/parentPortal/ParentAnnouncementsPage';
 import { ParentNewslettersPage } from './features/parentPortal/ParentNewslettersPage';
 import { MyChildrenPage } from './features/parentPortal/MyChildrenPage';
 import { WardProfilePage } from './features/parentPortal/WardProfilePage';
@@ -142,6 +147,7 @@ import { ChildBillsPage } from './features/parentPortal/ChildBillsPage';
 import { ChildLeviesPage } from './features/parentPortal/ChildLeviesPage';
 import { ChildBillingPage } from './features/parentPortal/ChildBillingPage';
 import { ChildAttendancePage } from './features/parentPortal/ChildAttendancePage';
+import { ChildActivitiesPage } from './features/parentPortal/ChildActivitiesPage';
 import { ChildIncidentsPage } from './features/parentPortal/ChildIncidentsPage';
 import { ChildHealthPage } from './features/parentPortal/ChildHealthPage';
 import { ChildTransportPage } from './features/parentPortal/ChildTransportPage';
@@ -155,52 +161,20 @@ import { IssuesPage } from './features/issues/IssuesPage';
 import { IssueDetailPage } from './features/issues/IssueDetailPage';
 
 // Every role a logged-in user of a school (as opposed to the platform) can
-// have — used to gate routes that any staff member should be able to reach,
-// as distinct from the SCHOOL_ADMIN-only management screens.
+// have — used only for the handful of pages outside the module-permission
+// system (Dashboard/My Payslips/Notifications: open to any school role
+// regardless of what modules they've been granted). Every other route below
+// gates on moduleKey/minLevel instead — see RoleBasedRoute.jsx — so a role's
+// actual access (built-in or a school-defined custom role) is read from the
+// live User Access matrix rather than a hardcoded array here.
 const SCHOOL_ROLES = ['SCHOOL_ADMIN', 'ADMINISTRATOR', 'HEAD_TEACHER', 'TEACHER', 'ACCOUNTANT'];
-
-// Roles that can prepare/confirm bills and manage student ledgers.
-const BILLING_ROLES = ['SCHOOL_ADMIN', 'ACCOUNTANT', 'HEAD_TEACHER'];
-
-// Roles that can actually move money on payroll's behalf (pay a run, record
-// a statutory remittance) — mirrors payroll/routes.js's payRoles. Narrower
-// than BILLING_ROLES: HEAD_TEACHER can view payroll but not remit to GRA/SSNIT.
-const PAYROLL_PAY_ROLES = ['SCHOOL_ADMIN', 'ACCOUNTANT'];
-
-// General school-communication authority — deliberately narrower than
-// BILLING_ROLES (no ACCOUNTANT): broadcasting arbitrary messages to all
-// parents/teachers isn't a billing action, even though the debt-reminder
-// action on the Debtors Report is (and stays under BILLING_ROLES).
-const MESSAGING_ROLES = ['SCHOOL_ADMIN', 'HEAD_TEACHER'];
-
-// First area a plain TEACHER account can reach — scoring is restricted
-// server-side to their own assigned classes/subjects (see assessment/service.js).
-const ASSESSMENT_ROLES = ['SCHOOL_ADMIN', 'HEAD_TEACHER', 'TEACHER'];
-
-// Whole-school, cross-class reporting (exam + attendance analytics) —
-// oversight-only, narrower than ASSESSMENT_ROLES/attendanceRoles since a
-// plain TEACHER is otherwise scoped to their own class/subject.
-const ANALYTICS_ROLES = ['SCHOOL_ADMIN', 'HEAD_TEACHER'];
-
-// Health records: SCHOOL_ADMIN/ADMINISTRATOR can record entries, HEAD_TEACHER
-// gets read-only oversight (enforced server-side; HealthPage also hides the
-// write actions for a plain HEAD_TEACHER) — see health/routes.js.
-const HEALTH_ROLES = ['SCHOOL_ADMIN', 'ADMINISTRATOR', 'HEAD_TEACHER'];
-
-// Whoever can request OR approve an expense — the finer "is this your own
-// request" distinction is enforced inside the page/backend, not by route.
-const EXPENSE_ROLES = ['SCHOOL_ADMIN', 'ACCOUNTANT', 'ADMINISTRATOR', 'HEAD_TEACHER'];
-
-// Whoever can request OR approve a consumable — same shape as EXPENSE_ROLES.
-const INVENTORY_ROLES = ['SCHOOL_ADMIN', 'ACCOUNTANT', 'ADMINISTRATOR', 'HEAD_TEACHER'];
-
-// Whoever can view/edit a class's weekly timetable grid.
-const TIMETABLE_ROLES = ['SCHOOL_ADMIN', 'HEAD_TEACHER'];
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/s/:schoolCode" element={<TenantSitePage />} />
+      <Route path="/s/:schoolCode/login" element={<LoginPage />} />
       <Route path="/onboarding" element={<OnboardingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -286,7 +260,7 @@ export default function App() {
         <Route
           path="/admin/academic-years"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="academicSetup" minLevel="MANAGE">
               <AcademicYearsPage />
             </RoleBasedRoute>
           }
@@ -294,7 +268,7 @@ export default function App() {
         <Route
           path="/admin/classes"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="academicSetup" minLevel="MANAGE">
               <ClassesPage />
             </RoleBasedRoute>
           }
@@ -302,7 +276,7 @@ export default function App() {
         <Route
           path="/admin/subjects"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="subjects" minLevel="MANAGE">
               <SubjectsPage />
             </RoleBasedRoute>
           }
@@ -310,7 +284,7 @@ export default function App() {
         <Route
           path="/admin/setup/activities"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="activities" minLevel="CONTRIBUTE">
               <ActivitiesSetupPage />
             </RoleBasedRoute>
           }
@@ -318,15 +292,23 @@ export default function App() {
         <Route
           path="/admin/assessment/activity-ratings"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="activities" minLevel="CONTRIBUTE">
               <ActivityRatingPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/assessment/activity-daily-log"
+          element={
+            <RoleBasedRoute moduleKey="activities" minLevel="CONTRIBUTE">
+              <ActivityDailyLogPage />
             </RoleBasedRoute>
           }
         />
         <Route
           path="/admin/staff"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="staff" minLevel="MANAGE">
               <StaffPage />
             </RoleBasedRoute>
           }
@@ -334,7 +316,7 @@ export default function App() {
         <Route
           path="/admin/staff/separations"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="staff" minLevel="MANAGE">
               <SeparationsPage />
             </RoleBasedRoute>
           }
@@ -342,7 +324,7 @@ export default function App() {
         <Route
           path="/admin/staff/:staffId"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="staff" minLevel="MANAGE">
               <StaffProfilePage />
             </RoleBasedRoute>
           }
@@ -350,7 +332,7 @@ export default function App() {
         <Route
           path="/admin/staff/list-report"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="staff" minLevel="MANAGE">
               <StaffListReportPage />
             </RoleBasedRoute>
           }
@@ -358,7 +340,7 @@ export default function App() {
         <Route
           path="/admin/staff/attrition-report"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="staff" minLevel="MANAGE">
               <StaffAttritionReportPage />
             </RoleBasedRoute>
           }
@@ -366,7 +348,7 @@ export default function App() {
         <Route
           path="/admin/data-import"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="dataImport" minLevel="MANAGE">
               <BulkImportPage />
             </RoleBasedRoute>
           }
@@ -374,7 +356,7 @@ export default function App() {
         <Route
           path="/admin/students/admission"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="students" minLevel="MANAGE">
               <AdmissionPage />
             </RoleBasedRoute>
           }
@@ -382,7 +364,7 @@ export default function App() {
         <Route
           path="/admin/students/enrollment"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="students" minLevel="MANAGE">
               <EnrollmentPage />
             </RoleBasedRoute>
           }
@@ -390,7 +372,7 @@ export default function App() {
         <Route
           path="/admin/students/directory"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="students">
               <DirectoryPage />
             </RoleBasedRoute>
           }
@@ -398,7 +380,7 @@ export default function App() {
         <Route
           path="/admin/students/directory/:studentId"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="students">
               <StudentProfilePage />
             </RoleBasedRoute>
           }
@@ -406,7 +388,7 @@ export default function App() {
         <Route
           path="/admin/students/directory/:studentId/history"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="students">
               <StudentFullHistoryPage />
             </RoleBasedRoute>
           }
@@ -414,7 +396,7 @@ export default function App() {
         <Route
           path="/admin/students/birthdays"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="students">
               <UpcomingBirthdaysPage />
             </RoleBasedRoute>
           }
@@ -422,15 +404,23 @@ export default function App() {
         <Route
           path="/admin/students/class-assignment"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="students" minLevel="MANAGE">
               <ClassAssignmentPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/students/class-lists"
+          element={
+            <RoleBasedRoute moduleKey="students">
+              <ClassListReportPage />
             </RoleBasedRoute>
           }
         />
         <Route
           path="/admin/students/promotion"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="students" minLevel="MANAGE">
               <PromotionPage />
             </RoleBasedRoute>
           }
@@ -438,7 +428,7 @@ export default function App() {
         <Route
           path="/admin/students/graduation"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="students" minLevel="MANAGE">
               <GraduationPage />
             </RoleBasedRoute>
           }
@@ -446,7 +436,7 @@ export default function App() {
         <Route
           path="/admin/students/transfer-withdrawal"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="students" minLevel="MANAGE">
               <TransferWithdrawalPage />
             </RoleBasedRoute>
           }
@@ -454,7 +444,7 @@ export default function App() {
         <Route
           path="/admin/teacher-assignments"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="teacherAssignments" minLevel="MANAGE">
               <TeacherAssignmentsPage />
             </RoleBasedRoute>
           }
@@ -462,7 +452,7 @@ export default function App() {
         <Route
           path="/admin/timetable-periods"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="timetable" minLevel="MANAGE">
               <TimetablePeriodsPage />
             </RoleBasedRoute>
           }
@@ -470,7 +460,7 @@ export default function App() {
         <Route
           path="/admin/timetable"
           element={
-            <RoleBasedRoute roles={TIMETABLE_ROLES}>
+            <RoleBasedRoute moduleKey="timetable" minLevel="CONTRIBUTE">
               <TimetablePage />
             </RoleBasedRoute>
           }
@@ -478,7 +468,7 @@ export default function App() {
         <Route
           path="/admin/transport/vehicles"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <VehiclesPage />
             </RoleBasedRoute>
           }
@@ -486,7 +476,7 @@ export default function App() {
         <Route
           path="/admin/transport/routes"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <RoutesPage />
             </RoleBasedRoute>
           }
@@ -494,7 +484,7 @@ export default function App() {
         <Route
           path="/admin/transport/subscriptions"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <TransportSubscriptionsPage />
             </RoleBasedRoute>
           }
@@ -502,7 +492,7 @@ export default function App() {
         <Route
           path="/admin/transport/roster"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <TransportRosterPage />
             </RoleBasedRoute>
           }
@@ -510,7 +500,7 @@ export default function App() {
         <Route
           path="/admin/transport/pickup-records"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <PickupRecordsPage />
             </RoleBasedRoute>
           }
@@ -518,7 +508,7 @@ export default function App() {
         <Route
           path="/admin/transport/pickup-report"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <PickupReportPage />
             </RoleBasedRoute>
           }
@@ -526,7 +516,7 @@ export default function App() {
         <Route
           path="/admin/transport/dropoff-recording"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN', 'HEAD_TEACHER', 'TEACHER']}>
+            <RoleBasedRoute moduleKey="transportManagement">
               <DropoffRecordingPage />
             </RoleBasedRoute>
           }
@@ -534,7 +524,7 @@ export default function App() {
         <Route
           path="/admin/transport/dropoff-report"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <DropoffReportPage />
             </RoleBasedRoute>
           }
@@ -542,7 +532,7 @@ export default function App() {
         <Route
           path="/admin/transport/dropoff-history"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <DropoffHistoryPage />
             </RoleBasedRoute>
           }
@@ -550,7 +540,7 @@ export default function App() {
         <Route
           path="/admin/transport/dropoff-analytics"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <DropoffAnalyticsPage />
             </RoleBasedRoute>
           }
@@ -558,7 +548,7 @@ export default function App() {
         <Route
           path="/admin/transport/driver-activity"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <DriverActivityHistoryPage />
             </RoleBasedRoute>
           }
@@ -566,7 +556,7 @@ export default function App() {
         <Route
           path="/admin/transport/billing"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <TransportBillingPage />
             </RoleBasedRoute>
           }
@@ -574,7 +564,7 @@ export default function App() {
         <Route
           path="/admin/transport/payments"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <TransportPaymentsPage />
             </RoleBasedRoute>
           }
@@ -582,7 +572,7 @@ export default function App() {
         <Route
           path="/admin/transport/debtors"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <TransportDebtorsPage />
             </RoleBasedRoute>
           }
@@ -590,7 +580,7 @@ export default function App() {
         <Route
           path="/admin/transport/statement"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <TransportStatementPage />
             </RoleBasedRoute>
           }
@@ -598,7 +588,7 @@ export default function App() {
         <Route
           path="/admin/transport/live"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <LiveFleetPage />
             </RoleBasedRoute>
           }
@@ -606,7 +596,7 @@ export default function App() {
         <Route
           path="/admin/staff-duty"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="duties" minLevel="MANAGE">
               <StaffDutyPage />
             </RoleBasedRoute>
           }
@@ -614,7 +604,7 @@ export default function App() {
         <Route
           path="/admin/fees"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="feesSetup" minLevel="MANAGE">
               <FeesPage />
             </RoleBasedRoute>
           }
@@ -630,7 +620,7 @@ export default function App() {
         <Route
           path="/admin/financials/billing"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="billing" minLevel="CONTRIBUTE">
               <BillingPage />
             </RoleBasedRoute>
           }
@@ -638,7 +628,7 @@ export default function App() {
         <Route
           path="/admin/financials/bills"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="billing" minLevel="CONTRIBUTE">
               <ViewBillsPage />
             </RoleBasedRoute>
           }
@@ -646,7 +636,7 @@ export default function App() {
         <Route
           path="/admin/financials/bill-analytics"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="billing" minLevel="CONTRIBUTE">
               <BillAnalyticsPage />
             </RoleBasedRoute>
           }
@@ -654,7 +644,7 @@ export default function App() {
         <Route
           path="/admin/financials/fee-payments"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="billing" minLevel="CONTRIBUTE">
               <FeePaymentsPage />
             </RoleBasedRoute>
           }
@@ -662,7 +652,7 @@ export default function App() {
         <Route
           path="/admin/financials/payment-analytics"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="billing" minLevel="CONTRIBUTE">
               <PaymentAnalyticsPage />
             </RoleBasedRoute>
           }
@@ -670,7 +660,7 @@ export default function App() {
         <Route
           path="/admin/financials/reports/bills"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="billing" minLevel="CONTRIBUTE">
               <BillsReportPage />
             </RoleBasedRoute>
           }
@@ -678,7 +668,7 @@ export default function App() {
         <Route
           path="/admin/financials/reports/payments"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="billing" minLevel="CONTRIBUTE">
               <PaymentsReportPage />
             </RoleBasedRoute>
           }
@@ -686,7 +676,7 @@ export default function App() {
         <Route
           path="/admin/financials/reports/student-statement"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="billing" minLevel="CONTRIBUTE">
               <StudentStatementReportPage />
             </RoleBasedRoute>
           }
@@ -694,7 +684,7 @@ export default function App() {
         <Route
           path="/admin/financials/reports/debtors"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="billing" minLevel="CONTRIBUTE">
               <DebtorsReportPage />
             </RoleBasedRoute>
           }
@@ -702,7 +692,7 @@ export default function App() {
         <Route
           path="/admin/financials/reports/admission-payments"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="students">
               <AdmissionPaymentsReportPage />
             </RoleBasedRoute>
           }
@@ -710,7 +700,7 @@ export default function App() {
         <Route
           path="/admin/levies"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="levies" minLevel="CONTRIBUTE">
               <LeviesPage />
             </RoleBasedRoute>
           }
@@ -718,7 +708,7 @@ export default function App() {
         <Route
           path="/admin/levies/collect"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="levies" minLevel="CONTRIBUTE">
               <CollectLeviesPage />
             </RoleBasedRoute>
           }
@@ -726,7 +716,7 @@ export default function App() {
         <Route
           path="/admin/levies/reports/payments"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="levies" minLevel="CONTRIBUTE">
               <LevyPaymentsReportPage />
             </RoleBasedRoute>
           }
@@ -734,7 +724,7 @@ export default function App() {
         <Route
           path="/admin/levies/:id"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="levies" minLevel="CONTRIBUTE">
               <LevyCollectionPage />
             </RoleBasedRoute>
           }
@@ -742,7 +732,7 @@ export default function App() {
         <Route
           path="/admin/levies/:id/take-fees"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="levies" minLevel="CONTRIBUTE">
               <TakeLevyFeesPage />
             </RoleBasedRoute>
           }
@@ -750,7 +740,7 @@ export default function App() {
         <Route
           path="/admin/levies/:id/period-report"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="levies" minLevel="CONTRIBUTE">
               <LevyPeriodReportPage />
             </RoleBasedRoute>
           }
@@ -758,7 +748,7 @@ export default function App() {
         <Route
           path="/admin/expenses"
           element={
-            <RoleBasedRoute roles={EXPENSE_ROLES}>
+            <RoleBasedRoute moduleKey="expenses">
               <ExpenseRequestsPage />
             </RoleBasedRoute>
           }
@@ -766,7 +756,7 @@ export default function App() {
         <Route
           path="/admin/expenses/analytics"
           element={
-            <RoleBasedRoute roles={EXPENSE_ROLES}>
+            <RoleBasedRoute moduleKey="expenses">
               <ExpenseAnalyticsPage />
             </RoleBasedRoute>
           }
@@ -774,7 +764,7 @@ export default function App() {
         <Route
           path="/admin/expenses/report"
           element={
-            <RoleBasedRoute roles={EXPENSE_ROLES}>
+            <RoleBasedRoute moduleKey="expenses">
               <ExpenseReportPage />
             </RoleBasedRoute>
           }
@@ -782,7 +772,7 @@ export default function App() {
         <Route
           path="/admin/inventory"
           element={
-            <RoleBasedRoute roles={INVENTORY_ROLES}>
+            <RoleBasedRoute moduleKey="inventory">
               <InventoryRequestsPage />
             </RoleBasedRoute>
           }
@@ -798,7 +788,7 @@ export default function App() {
         <Route
           path="/admin/inventory/analytics"
           element={
-            <RoleBasedRoute roles={INVENTORY_ROLES}>
+            <RoleBasedRoute moduleKey="inventory">
               <InventoryAnalyticsPage />
             </RoleBasedRoute>
           }
@@ -806,7 +796,7 @@ export default function App() {
         <Route
           path="/admin/inventory/report"
           element={
-            <RoleBasedRoute roles={INVENTORY_ROLES}>
+            <RoleBasedRoute moduleKey="inventory">
               <InventoryReportPage />
             </RoleBasedRoute>
           }
@@ -814,7 +804,7 @@ export default function App() {
         <Route
           path="/admin/accounting/chart-of-accounts"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="accounting">
               <ChartOfAccountsPage />
             </RoleBasedRoute>
           }
@@ -822,7 +812,7 @@ export default function App() {
         <Route
           path="/admin/accounting/cash-accounts"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="accounting">
               <CashAccountsPage />
             </RoleBasedRoute>
           }
@@ -830,7 +820,7 @@ export default function App() {
         <Route
           path="/admin/accounting/cash-accounts/:id/statement"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="accounting">
               <CashAccountStatementPage />
             </RoleBasedRoute>
           }
@@ -838,7 +828,7 @@ export default function App() {
         <Route
           path="/admin/accounting/bank-transactions"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="accounting">
               <BankTransactionsPage />
             </RoleBasedRoute>
           }
@@ -846,7 +836,7 @@ export default function App() {
         <Route
           path="/admin/accounting/bank-reconciliation"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="accounting">
               <BankReconciliationPage />
             </RoleBasedRoute>
           }
@@ -854,7 +844,7 @@ export default function App() {
         <Route
           path="/admin/accounting/bank-reconciliation/:id/report"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="accounting">
               <BankReconciliationReportPage />
             </RoleBasedRoute>
           }
@@ -862,7 +852,7 @@ export default function App() {
         <Route
           path="/admin/accounting/journal-entries"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="accounting">
               <JournalEntriesPage />
             </RoleBasedRoute>
           }
@@ -870,7 +860,7 @@ export default function App() {
         <Route
           path="/admin/accounting/statements"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="accounting">
               <StatementsPage />
             </RoleBasedRoute>
           }
@@ -878,7 +868,7 @@ export default function App() {
         <Route
           path="/admin/accounting/ap-aging"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="accounting">
               <APAgingPage />
             </RoleBasedRoute>
           }
@@ -886,7 +876,7 @@ export default function App() {
         <Route
           path="/admin/accounting/reversals-report"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="accounting">
               <ReversalsReportPage />
             </RoleBasedRoute>
           }
@@ -894,7 +884,7 @@ export default function App() {
         <Route
           path="/admin/accounting/petty-cash"
           element={
-            <RoleBasedRoute roles={EXPENSE_ROLES}>
+            <RoleBasedRoute moduleKey="pettyCash">
               <PettyCashPage />
             </RoleBasedRoute>
           }
@@ -902,7 +892,7 @@ export default function App() {
         <Route
           path="/admin/accounting/petty-cash/report"
           element={
-            <RoleBasedRoute roles={EXPENSE_ROLES}>
+            <RoleBasedRoute moduleKey="pettyCash">
               <PettyCashReportPage />
             </RoleBasedRoute>
           }
@@ -918,7 +908,7 @@ export default function App() {
         <Route
           path="/admin/payroll/runs"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="payroll">
               <PayrollRunsPage />
             </RoleBasedRoute>
           }
@@ -926,7 +916,7 @@ export default function App() {
         <Route
           path="/admin/payroll/statutory-remittances"
           element={
-            <RoleBasedRoute roles={PAYROLL_PAY_ROLES}>
+            <RoleBasedRoute moduleKey="payroll" minLevel="MANAGE">
               <StatutoryRemittancesPage />
             </RoleBasedRoute>
           }
@@ -934,7 +924,7 @@ export default function App() {
         <Route
           path="/admin/payroll/statutory-settings"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="payroll">
               <StatutorySettingsPage />
             </RoleBasedRoute>
           }
@@ -942,7 +932,7 @@ export default function App() {
         <Route
           path="/admin/payroll/analytics"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="payroll">
               <PayrollAnalyticsPage />
             </RoleBasedRoute>
           }
@@ -966,7 +956,7 @@ export default function App() {
         <Route
           path="/admin/fixed-assets"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="fixedAssets">
               <FixedAssetsPage />
             </RoleBasedRoute>
           }
@@ -974,7 +964,7 @@ export default function App() {
         <Route
           path="/admin/budgets"
           element={
-            <RoleBasedRoute roles={BILLING_ROLES}>
+            <RoleBasedRoute moduleKey="budgeting">
               <BudgetsPage />
             </RoleBasedRoute>
           }
@@ -982,7 +972,7 @@ export default function App() {
         <Route
           path="/admin/announcements"
           element={
-            <RoleBasedRoute roles={MESSAGING_ROLES}>
+            <RoleBasedRoute moduleKey="communications" minLevel="MANAGE">
               <AnnouncementsPage />
             </RoleBasedRoute>
           }
@@ -990,7 +980,7 @@ export default function App() {
         <Route
           path="/admin/newsletters"
           element={
-            <RoleBasedRoute roles={MESSAGING_ROLES}>
+            <RoleBasedRoute moduleKey="communications" minLevel="MANAGE">
               <NewslettersPage />
             </RoleBasedRoute>
           }
@@ -998,7 +988,7 @@ export default function App() {
         <Route
           path="/admin/issues"
           element={
-            <RoleBasedRoute roles={MESSAGING_ROLES}>
+            <RoleBasedRoute moduleKey="communications" minLevel="MANAGE">
               <IssuesPage />
             </RoleBasedRoute>
           }
@@ -1006,7 +996,7 @@ export default function App() {
         <Route
           path="/admin/issues/:id"
           element={
-            <RoleBasedRoute roles={MESSAGING_ROLES}>
+            <RoleBasedRoute moduleKey="communications" minLevel="MANAGE">
               <IssueDetailPage />
             </RoleBasedRoute>
           }
@@ -1014,7 +1004,7 @@ export default function App() {
         <Route
           path="/admin/messaging/compose"
           element={
-            <RoleBasedRoute roles={MESSAGING_ROLES}>
+            <RoleBasedRoute moduleKey="communications" minLevel="MANAGE">
               <ComposePage />
             </RoleBasedRoute>
           }
@@ -1022,7 +1012,7 @@ export default function App() {
         <Route
           path="/admin/messaging/history"
           element={
-            <RoleBasedRoute roles={MESSAGING_ROLES}>
+            <RoleBasedRoute moduleKey="communications" minLevel="MANAGE">
               <MessageHistoryPage />
             </RoleBasedRoute>
           }
@@ -1030,7 +1020,7 @@ export default function App() {
         <Route
           path="/admin/assessment/classwork"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="assessment" minLevel="CONTRIBUTE">
               <ClassworkScoresPage />
             </RoleBasedRoute>
           }
@@ -1038,7 +1028,7 @@ export default function App() {
         <Route
           path="/admin/assessment/projects"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="assessment" minLevel="CONTRIBUTE">
               <ProjectScoresPage />
             </RoleBasedRoute>
           }
@@ -1046,7 +1036,7 @@ export default function App() {
         <Route
           path="/admin/assessment/exam-scores"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="assessment" minLevel="CONTRIBUTE">
               <ExamScorePage />
             </RoleBasedRoute>
           }
@@ -1054,7 +1044,7 @@ export default function App() {
         <Route
           path="/admin/assessment/reports/mark-sheet"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="assessment" minLevel="CONTRIBUTE">
               <MarkSheetReportPage />
             </RoleBasedRoute>
           }
@@ -1062,7 +1052,7 @@ export default function App() {
         <Route
           path="/admin/assessment/analytics"
           element={
-            <RoleBasedRoute roles={ANALYTICS_ROLES}>
+            <RoleBasedRoute moduleKey="assessment" minLevel="MANAGE">
               <ExamAnalyticsPage />
             </RoleBasedRoute>
           }
@@ -1078,7 +1068,7 @@ export default function App() {
         <Route
           path="/admin/assessment/subject-trend"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="assessment" minLevel="CONTRIBUTE">
               <SubjectTrendPage />
             </RoleBasedRoute>
           }
@@ -1086,7 +1076,7 @@ export default function App() {
         <Route
           path="/admin/attendance/register"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="attendance" minLevel="CONTRIBUTE">
               <AttendanceRegisterPage />
             </RoleBasedRoute>
           }
@@ -1094,7 +1084,7 @@ export default function App() {
         <Route
           path="/admin/attendance/report"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="attendance" minLevel="CONTRIBUTE">
               <AttendanceReportPage />
             </RoleBasedRoute>
           }
@@ -1102,7 +1092,7 @@ export default function App() {
         <Route
           path="/admin/attendance/analytics"
           element={
-            <RoleBasedRoute roles={ANALYTICS_ROLES}>
+            <RoleBasedRoute moduleKey="attendance" minLevel="MANAGE">
               <AttendanceAnalyticsPage />
             </RoleBasedRoute>
           }
@@ -1110,7 +1100,7 @@ export default function App() {
         <Route
           path="/admin/attendance/daily-overview"
           element={
-            <RoleBasedRoute roles={ANALYTICS_ROLES}>
+            <RoleBasedRoute moduleKey="attendance" minLevel="MANAGE">
               <DailyAttendanceOverviewPage />
             </RoleBasedRoute>
           }
@@ -1126,7 +1116,7 @@ export default function App() {
         <Route
           path="/admin/incidents"
           element={
-            <RoleBasedRoute roles={ANALYTICS_ROLES}>
+            <RoleBasedRoute moduleKey="incidents" minLevel="CONTRIBUTE">
               <IncidentsPage />
             </RoleBasedRoute>
           }
@@ -1134,7 +1124,7 @@ export default function App() {
         <Route
           path="/admin/incidents/analytics"
           element={
-            <RoleBasedRoute roles={ANALYTICS_ROLES}>
+            <RoleBasedRoute moduleKey="incidents" minLevel="CONTRIBUTE">
               <IncidentAnalyticsPage />
             </RoleBasedRoute>
           }
@@ -1142,7 +1132,7 @@ export default function App() {
         <Route
           path="/admin/health"
           element={
-            <RoleBasedRoute roles={HEALTH_ROLES}>
+            <RoleBasedRoute moduleKey="health">
               <HealthPage />
             </RoleBasedRoute>
           }
@@ -1150,7 +1140,7 @@ export default function App() {
         <Route
           path="/admin/health/analytics"
           element={
-            <RoleBasedRoute roles={HEALTH_ROLES}>
+            <RoleBasedRoute moduleKey="health">
               <HealthAnalyticsPage />
             </RoleBasedRoute>
           }
@@ -1158,7 +1148,7 @@ export default function App() {
         <Route
           path="/admin/report-cards/generate"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="reportCards" minLevel="CONTRIBUTE">
               <ReportCardPage />
             </RoleBasedRoute>
           }
@@ -1166,7 +1156,7 @@ export default function App() {
         <Route
           path="/admin/report-cards/remarks"
           element={
-            <RoleBasedRoute roles={ASSESSMENT_ROLES}>
+            <RoleBasedRoute moduleKey="reportCards" minLevel="CONTRIBUTE">
               <RemarksFormPage />
             </RoleBasedRoute>
           }
@@ -1174,7 +1164,7 @@ export default function App() {
         <Route
           path="/admin/duty-roster"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="duties" minLevel="MANAGE">
               <DutyRosterPage />
             </RoleBasedRoute>
           }
@@ -1198,7 +1188,7 @@ export default function App() {
         <Route
           path="/admin/messaging-settings"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="schoolSettings" minLevel="MANAGE">
               <SchoolSettingsPage />
             </RoleBasedRoute>
           }
@@ -1214,7 +1204,7 @@ export default function App() {
         <Route
           path="/admin/settings/grading"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="academicSetup" minLevel="MANAGE">
               <GradingSettingsPage />
             </RoleBasedRoute>
           }
@@ -1222,8 +1212,16 @@ export default function App() {
         <Route
           path="/admin/settings/sibling-discount"
           element={
-            <RoleBasedRoute roles={['SCHOOL_ADMIN']}>
+            <RoleBasedRoute moduleKey="schoolSettings" minLevel="MANAGE">
               <SiblingDiscountSettingsPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/settings/payment-details"
+          element={
+            <RoleBasedRoute moduleKey="schoolSettings" minLevel="MANAGE">
+              <PaymentAccountsPage />
             </RoleBasedRoute>
           }
         />
@@ -1241,6 +1239,7 @@ export default function App() {
         }
       >
         <Route path="/parent/dashboard" element={<ParentHomePage />} />
+        <Route path="/parent/announcements" element={<ParentAnnouncementsPage />} />
         <Route path="/parent/newsletters" element={<ParentNewslettersPage />} />
         <Route path="/parent/children" element={<MyChildrenPage />} />
         <Route path="/parent/children/:studentId" element={<WardProfilePage />} />
@@ -1249,6 +1248,7 @@ export default function App() {
         <Route path="/parent/children/:studentId/levies" element={<ChildLeviesPage />} />
         <Route path="/parent/children/:studentId/financial-statement" element={<ChildBillingPage />} />
         <Route path="/parent/children/:studentId/attendance" element={<ChildAttendancePage />} />
+        <Route path="/parent/children/:studentId/activities" element={<ChildActivitiesPage />} />
         <Route path="/parent/children/:studentId/incidents" element={<ChildIncidentsPage />} />
         <Route path="/parent/children/:studentId/health" element={<ChildHealthPage />} />
         <Route path="/parent/children/:studentId/transport" element={<ChildTransportPage />} />
@@ -1262,7 +1262,7 @@ export default function App() {
       <Route
         path="/driver/my-bus"
         element={
-          <RoleBasedRoute roles={['DRIVER']}>
+          <RoleBasedRoute moduleKey="driverOperations" minLevel="MANAGE">
             <RequirePasswordChange>
               <RequireActiveSchool>
                 <DriverTripPage />

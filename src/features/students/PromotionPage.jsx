@@ -10,6 +10,8 @@ import { formatDateTime } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { PromotionIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const emptyForm = { fromClassId: '', fromAcademicYearId: '', toClassId: '', toAcademicYearId: '' };
@@ -102,110 +104,115 @@ function BulkPromotionSection() {
   };
 
   return (
-    <div>
-      <h3>Promote entire school</h3>
-      <p className="dashboard-subhead">
-        Moves every selected student from their current class into that class's mapped "promotes to" class in the
-        next academic year (set per-class under Academic Setup &gt; Classes), or graduates them if their class is
-        marked as the final one.
-      </p>
+    <PageCard>
+      <PageCard.Header>
+        <h3>Promote entire school</h3>
+        <p className="dashboard-subhead">
+          Moves every selected student from their current class into that class's mapped "promotes to" class in the
+          next academic year (set per-class under Academic Setup &gt; Classes), or graduates them if their class is
+          marked as the final one. Untick anyone who should repeat the year instead — only checked students move
+          up when you run this.
+        </p>
+      </PageCard.Header>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : !preview?.open ? (
-        <p className="cell-negative">{preview?.reason || 'Promotion is not available right now.'}</p>
-      ) : (
-        <>
-          <p className="cell-muted">
-            Current: <strong>{preview.currentTerm.name}</strong>, {preview.fromAcademicYear.name} — promoting into{' '}
-            <strong>{preview.toAcademicYear.name}</strong>. {totalActiveStudents} active student{totalActiveStudents === 1 ? '' : 's'}{' '}
-            across {preview.classes.length} class{preview.classes.length === 1 ? '' : 'es'}.
-          </p>
-
-          <div className="modal-actions" style={{ justifyContent: 'flex-start', marginBottom: '1.25rem' }}>
-            <button type="button" onClick={handlePromoteAllNow} disabled={confirmMutation.isPending}>
-              {confirmMutation.isPending ? 'Promoting…' : 'Promote all classes now'}
-            </button>
-            <button type="button" onClick={() => setShowReview((v) => !v)}>
-              {showReview ? 'Hide' : 'Review'} class-by-class
-            </button>
-          </div>
-
-          {showReview && (
+      <PageCard.Body>
+        {isLoading ? (
+          <p>Loading…</p>
+        ) : !preview?.open ? (
+          <p className="cell-negative">{preview?.reason || 'Promotion is not available right now.'}</p>
+        ) : (
           <>
-          <p className="cell-muted">{selectedStudentIds.size} selected.</p>
+            <p className="cell-muted">
+              Current: <strong>{preview.currentTerm.name}</strong>, {preview.fromAcademicYear.name} — promoting into{' '}
+              <strong>{preview.toAcademicYear.name}</strong>. {totalActiveStudents} active student{totalActiveStudents === 1 ? '' : 's'}{' '}
+              across {preview.classes.length} class{preview.classes.length === 1 ? '' : 'es'}.
+            </p>
 
-          {preview.classes.map((klass) => {
-            const studentIds = klass.students.map((s) => s.id);
-            const allSelected = studentIds.length > 0 && studentIds.every((id) => selectedStudentIds.has(id));
-            const targetLabel = klass.isGraduatingClass
-              ? 'Graduates'
-              : klass.nextClass ? `→ ${klass.nextClass.name}` : '⚠ Not configured';
+            <div className="modal-actions" style={{ justifyContent: 'flex-start', marginBottom: '1.25rem' }}>
+              <button type="button" onClick={handlePromoteAllNow} disabled={confirmMutation.isPending}>
+                {confirmMutation.isPending ? 'Promoting…' : 'Promote all classes now'}
+              </button>
+              <button type="button" onClick={() => setShowReview((v) => !v)}>
+                {showReview ? 'Hide' : 'Review'} class-by-class
+              </button>
+            </div>
 
-            return (
-              <details key={klass.classId} className="promotion-class-group" open={klass.students.length > 0}>
-                <summary>
-                  <strong>{klass.className}</strong> <span className="cell-muted">({klass.levelName})</span>
-                  {' — '}
-                  <span className={klass.configured ? 'cell-muted' : 'cell-negative'}>{targetLabel}</span>
-                  {' — '}
-                  {klass.students.length} student{klass.students.length === 1 ? '' : 's'}
-                </summary>
-                {klass.students.length > 0 && (
-                  <div className="table-scroll">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>
-                            <input
-                              type="checkbox"
-                              checked={allSelected}
-                              onChange={(e) => toggleClass(studentIds, e.target.checked)}
-                              aria-label={`Select all students in ${klass.className}`}
-                            />
-                          </th>
-                          <th>Student</th>
-                          <th>Student #</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {klass.students.map((student) => (
-                          <tr key={student.id}>
-                            <td>
+            {showReview && (
+            <>
+            <p className="cell-muted">{selectedStudentIds.size} selected.</p>
+
+            {preview.classes.map((klass) => {
+              const studentIds = klass.students.map((s) => s.id);
+              const allSelected = studentIds.length > 0 && studentIds.every((id) => selectedStudentIds.has(id));
+              const targetLabel = klass.isGraduatingClass
+                ? 'Graduates'
+                : klass.nextClass ? `→ ${klass.nextClass.name}` : '⚠ Not configured';
+
+              return (
+                <details key={klass.classId} className="promotion-class-group" open={klass.students.length > 0}>
+                  <summary>
+                    <strong>{klass.className}</strong> <span className="cell-muted">({klass.levelName})</span>
+                    {' — '}
+                    <span className={klass.configured ? 'cell-muted' : 'cell-negative'}>{targetLabel}</span>
+                    {' — '}
+                    {klass.students.length} student{klass.students.length === 1 ? '' : 's'}
+                  </summary>
+                  {klass.students.length > 0 && (
+                    <div className="table-scroll">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>
                               <input
                                 type="checkbox"
-                                checked={selectedStudentIds.has(student.id)}
-                                onChange={() => toggleStudent(student.id)}
+                                checked={allSelected}
+                                onChange={(e) => toggleClass(studentIds, e.target.checked)}
+                                aria-label={`Select all students in ${klass.className}`}
                               />
-                            </td>
-                            <td>{student.fullName}</td>
-                            <td className="cell-muted">{student.studentNumber}</td>
+                            </th>
+                            <th>Student</th>
+                            <th>Student #</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </details>
-            );
-          })}
+                        </thead>
+                        <tbody>
+                          {klass.students.map((student) => (
+                            <tr key={student.id}>
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  checked={selectedStudentIds.has(student.id)}
+                                  onChange={() => toggleStudent(student.id)}
+                                />
+                              </td>
+                              <td>{student.fullName}</td>
+                              <td className="cell-muted">{student.studentNumber}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </details>
+              );
+            })}
 
-          <div className="modal-actions">
-            <button
-              type="button"
-              disabled={confirmMutation.isPending || selectedStudentIds.size === 0}
-              onClick={() => confirmMutation.mutate({ studentIds: [...selectedStudentIds] })}
-            >
-              {confirmMutation.isPending
-                ? 'Promoting…'
-                : `Promote ${selectedStudentIds.size} student${selectedStudentIds.size === 1 ? '' : 's'}`}
-            </button>
-          </div>
+            <div className="modal-actions">
+              <button
+                type="button"
+                disabled={confirmMutation.isPending || selectedStudentIds.size === 0}
+                onClick={() => confirmMutation.mutate({ studentIds: [...selectedStudentIds] })}
+              >
+                {confirmMutation.isPending
+                  ? 'Promoting…'
+                  : `Promote ${selectedStudentIds.size} student${selectedStudentIds.size === 1 ? '' : 's'}`}
+              </button>
+            </div>
+            </>
+            )}
           </>
-          )}
-        </>
-      )}
-    </div>
+        )}
+      </PageCard.Body>
+    </PageCard>
   );
 }
 
@@ -263,7 +270,8 @@ function ManualPromotionSection() {
       <p className="dashboard-subhead">
         Move every actively-assigned student from one class/year into another class/year — for one-off corrections
         (e.g. a mid-year transfer). Subject to the same rules as the bulk action: only in the third term, and only
-        into an academic year after the source year.
+        into an academic year after the source year. Use this for a single class needing a fix, not as a
+        replacement for the bulk promotion above.
       </p>
 
       <form
@@ -380,43 +388,47 @@ function PromotionHistorySection() {
   });
 
   return (
-    <div>
-      <h3>Promotion history</h3>
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th><th>From year</th><th>To year</th><th>Run by</th>
-                <th className="cell-amount">Promoted</th><th className="cell-amount">Graduated</th><th className="cell-amount">Skipped</th><th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {batches.map((batch) => (
-                <tr key={batch.id}>
-                  <td>{formatDateTime(batch.createdAt)}</td>
-                  <td className="cell-muted">{batch.fromAcademicYear?.name}</td>
-                  <td className="cell-muted">{batch.toAcademicYear?.name}</td>
-                  <td className="cell-muted">{batch.runBy?.fullName || batch.runBy?.email || '—'}</td>
-                  <td className="cell-amount">{batch.promotedCount}</td>
-                  <td className="cell-amount">{batch.graduatedCount}</td>
-                  <td className="cell-amount">{batch.skippedCount}</td>
-                  <td>
-                    <button type="button" onClick={() => setOpenBatchId(batch.id)}>View</button>
-                  </td>
-                </tr>
-              ))}
-              {batches.length === 0 && (
+    <PageCard>
+      <PageCard.Header>
+        <h3>Promotion history</h3>
+      </PageCard.Header>
+      <PageCard.Body flush>
+        {isLoading ? (
+          <p style={{ padding: '24px' }}>Loading…</p>
+        ) : (
+          <div className="table-scroll">
+            <table>
+              <thead>
                 <tr>
-                  <td colSpan={8} className="cell-muted">No promotion runs recorded yet.</td>
+                  <th>Date</th><th>From year</th><th>To year</th><th>Run by</th>
+                  <th className="cell-amount">Promoted</th><th className="cell-amount">Graduated</th><th className="cell-amount">Skipped</th><th></th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {batches.map((batch) => (
+                  <tr key={batch.id}>
+                    <td>{formatDateTime(batch.createdAt)}</td>
+                    <td className="cell-muted">{batch.fromAcademicYear?.name}</td>
+                    <td className="cell-muted">{batch.toAcademicYear?.name}</td>
+                    <td className="cell-muted">{batch.runBy?.fullName || batch.runBy?.email || '—'}</td>
+                    <td className="cell-amount">{batch.promotedCount}</td>
+                    <td className="cell-amount">{batch.graduatedCount}</td>
+                    <td className="cell-amount">{batch.skippedCount}</td>
+                    <td>
+                      <button type="button" onClick={() => setOpenBatchId(batch.id)}>View</button>
+                    </td>
+                  </tr>
+                ))}
+                {batches.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="cell-muted">No promotion runs recorded yet.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </PageCard.Body>
 
       <Modal open={!!openBatchId} onClose={() => setOpenBatchId(null)} title="Promotion run detail" wide>
         {detailLoading ? (
@@ -474,14 +486,25 @@ function PromotionHistorySection() {
           </>
         )}
       </Modal>
-    </div>
+    </PageCard>
   );
 }
 
 export function PromotionPage() {
   return (
     <div>
-      <h2>Promotion</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <PromotionIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Promotion</h2>
+          <p className="dashboard-subhead">
+            Move students up to the next class at the end of the academic year. Promote the whole school at once,
+            handle one-off corrections for a single class, and review past promotion runs below.
+          </p>
+        </div>
+      </div>
 
       <BulkPromotionSection />
       <ManualPromotionSection />

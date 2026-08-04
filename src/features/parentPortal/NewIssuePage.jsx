@@ -4,6 +4,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fetchChildren, createParentIssue } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { IssueIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -37,45 +39,57 @@ export function NewIssuePage() {
     <div>
       <Link to="/parent/issues" className="back-link">← Back to Issues</Link>
 
-      <div className="page-header-row">
-        <h2>Raise an issue</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <IssueIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Raise an issue</h2>
+          <p className="dashboard-subhead">
+            Send a question or concern to the school. They&apos;ll reply here. Pick which child it&apos;s about, or
+            leave it general — you&apos;ll find the reply on the Issues page once the school responds.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">Send a question or concern to the school. They'll reply here.</p>
 
-      <form className="issue-form" onSubmit={handleSubmit}>
-        <div className="form-field">
-          <label htmlFor="issue-student">About</label>
-          <select id="issue-student" value={studentId} onChange={(e) => setStudentId(e.target.value)}>
-            <option value="">General (not about a specific child)</option>
-            {children.map((child) => (
-              <option key={child.id} value={child.id}>{child.fullName}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="issue-subject">Subject</label>
-          <input
-            id="issue-subject"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            placeholder="e.g. Question about pickup times"
-            disabled={createMutation.isPending}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="issue-body">Message</label>
-          <textarea
-            id="issue-body"
-            rows={6}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            placeholder="Describe your question or concern…"
-            disabled={createMutation.isPending}
-          />
-        </div>
-        <button type="submit" disabled={createMutation.isPending || !subject.trim() || !body.trim()}>
-          {createMutation.isPending ? 'Sending…' : 'Send to school'}
-        </button>
+      <form className="page-card" onSubmit={handleSubmit}>
+        <PageCard.Body className="issue-form">
+          <div className="form-field">
+            <label htmlFor="issue-student">About</label>
+            <select id="issue-student" value={studentId} onChange={(e) => setStudentId(e.target.value)}>
+              <option value="">General (not about a specific child)</option>
+              {children.map((child) => (
+                <option key={child.id} value={child.id}>{child.fullName}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-field">
+            <label htmlFor="issue-subject">Subject</label>
+            <input
+              id="issue-subject"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="e.g. Question about pickup times"
+              disabled={createMutation.isPending}
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor="issue-body">Message</label>
+            <textarea
+              id="issue-body"
+              rows={6}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder="Describe your question or concern…"
+              disabled={createMutation.isPending}
+            />
+          </div>
+        </PageCard.Body>
+        <PageCard.Footer>
+          <button type="submit" disabled={createMutation.isPending || !subject.trim() || !body.trim()}>
+            {createMutation.isPending ? 'Sending…' : 'Send to school'}
+          </button>
+        </PageCard.Footer>
       </form>
     </div>
   );

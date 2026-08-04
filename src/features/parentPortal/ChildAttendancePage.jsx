@@ -4,6 +4,8 @@ import { Link, useParams } from 'react-router-dom';
 import { fetchChildren, fetchChildAttendance } from './api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { formatDate } from '../../lib/formatDate';
+import { AttendanceIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -57,8 +59,17 @@ export function ChildAttendancePage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="page-header-row">
-        <h2>Attendance — {child?.fullName || ''}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <AttendanceIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Attendance — {child?.fullName || ''}</h2>
+          <p className="dashboard-subhead">
+            {child?.fullName || 'Your child'}&apos;s daily attendance record for the selected term — present,
+            absent, or late, day by day.
+          </p>
+        </div>
       </div>
 
       <div className="fee-amount-scope-row">
@@ -104,35 +115,39 @@ export function ChildAttendancePage() {
             </div>
           </div>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((record, index) => (
-                  <tr key={record.date}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{formatDate(record.date)}</td>
-                    <td>
-                      <span className={`attendance-status-badge status-${record.status.toLowerCase()}`}>
-                        {STATUS_LABELS[record.status]}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-                {records.length === 0 && (
-                  <tr>
-                    <td colSpan={3} className="cell-muted">No attendance has been recorded for this term yet.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <PageCard>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {records.map((record, index) => (
+                      <tr key={record.date}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>{formatDate(record.date)}</td>
+                        <td>
+                          <span className={`attendance-status-badge status-${record.status.toLowerCase()}`}>
+                            {STATUS_LABELS[record.status]}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                    {records.length === 0 && (
+                      <tr>
+                        <td colSpan={3} className="cell-muted">No attendance has been recorded for this term yet.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
         </>
       )}
     </div>

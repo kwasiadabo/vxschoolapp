@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { fetchChildren, fetchChildSickBayVisits, fetchChildMedicationLogs } from './api';
 import { OUTCOME_LABELS } from '../health/constants';
 import { formatDateTime } from '../../lib/formatDate';
+import { HealthIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -26,53 +28,73 @@ export function ChildHealthPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="page-header-row">
-        <h2>Health — {child?.fullName || ''}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <HealthIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Health — {child?.fullName || ''}</h2>
+          <p className="dashboard-subhead">
+            Every sick bay visit logged for {child?.fullName || 'your child'}, most recent first.
+          </p>
+        </div>
       </div>
 
-      <h3>Sick bay visits</h3>
-      {visitsLoading ? <p>Loading…</p> : visits.length === 0 ? (
-        <p className="cell-muted">No sick bay visits recorded.</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead><tr><th>#</th><th>Date/time</th><th>Reason</th><th>Treatment</th><th>Outcome</th></tr></thead>
-            <tbody>
-              {visits.map((v, index) => (
-                <tr key={v.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td className="cell-muted">{formatDateTime(v.visitedAt)}</td>
-                  <td>{v.reason}</td>
-                  <td className="cell-muted">{v.treatmentGiven || '—'}</td>
-                  <td><span className="fee-grid-category-badge">{OUTCOME_LABELS[v.outcome]}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <PageCard>
+        <PageCard.Header>
+          <h3>Sick bay visits</h3>
+        </PageCard.Header>
+        <PageCard.Body flush>
+          {visitsLoading ? <p style={{ padding: '24px' }}>Loading…</p> : visits.length === 0 ? (
+            <p className="cell-muted" style={{ padding: '24px' }}>No sick bay visits recorded.</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead><tr><th>#</th><th>Date/time</th><th>Reason</th><th>Treatment</th><th>Outcome</th></tr></thead>
+                <tbody>
+                  {visits.map((v, index) => (
+                    <tr key={v.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td className="cell-muted">{formatDateTime(v.visitedAt)}</td>
+                      <td>{v.reason}</td>
+                      <td className="cell-muted">{v.treatmentGiven || '—'}</td>
+                      <td><span className="fee-grid-category-badge">{OUTCOME_LABELS[v.outcome]}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
-      <h3>Medication given</h3>
-      {logsLoading ? <p>Loading…</p> : logs.length === 0 ? (
-        <p className="cell-muted">No medication has been logged.</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead><tr><th>#</th><th>Date/time</th><th>Medication</th><th>Dosage</th><th>Reason</th></tr></thead>
-            <tbody>
-              {logs.map((log, index) => (
-                <tr key={log.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td className="cell-muted">{formatDateTime(log.administeredAt)}</td>
-                  <td>{log.medicationName}</td>
-                  <td>{log.dosage}</td>
-                  <td className="cell-muted">{log.reason || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <PageCard>
+        <PageCard.Header>
+          <h3>Medication given</h3>
+        </PageCard.Header>
+        <PageCard.Body flush>
+          {logsLoading ? <p style={{ padding: '24px' }}>Loading…</p> : logs.length === 0 ? (
+            <p className="cell-muted" style={{ padding: '24px' }}>No medication has been logged.</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead><tr><th>#</th><th>Date/time</th><th>Medication</th><th>Dosage</th><th>Reason</th></tr></thead>
+                <tbody>
+                  {logs.map((log, index) => (
+                    <tr key={log.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td className="cell-muted">{formatDateTime(log.administeredAt)}</td>
+                      <td>{log.medicationName}</td>
+                      <td>{log.dosage}</td>
+                      <td className="cell-muted">{log.reason || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

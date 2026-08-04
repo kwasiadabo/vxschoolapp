@@ -4,6 +4,8 @@ import { fetchChildren, fetchChildLevies } from './api';
 import { FREQUENCY_LABELS } from '../levies/frequencyLabels';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
+import { LeviesIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -35,68 +37,80 @@ export function ChildLeviesPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="page-header-row">
-        <h2>Levies — {child?.fullName || ''}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <LeviesIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Levies — {child?.fullName || ''}</h2>
+          <p className="dashboard-subhead">
+            Levies applied to this student, with each levy&apos;s payment deadline and payment history. The status
+            column shows Paid, Partial, or Unpaid, and a recurring levy&apos;s balance accrues again each period.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">Levies applied to this student, with each levy&apos;s payment deadline and payment history.</p>
 
       {isLoading ? (
         <p>Loading…</p>
       ) : levies.length === 0 ? (
         <p className="cell-muted">No levies have been applied to this student yet.</p>
       ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Levy</th>
-                <th>Academic Year</th>
-                <th>Due Date</th>
-                <th className="cell-amount">Amount</th>
-                <th>Payments</th>
-                <th className="cell-amount">Balance</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {levies.map((levy) => (
-                <tr key={levy.levyId}>
-                  <td>
-                    <strong>{levy.name}</strong>
-                    {levy.description && <div className="cell-muted">{levy.description}</div>}
-                    {levy.frequency && levy.frequency !== 'ONE_TIME' && (
-                      <div className="cell-muted">{FREQUENCY_LABELS[levy.frequency]} fee — balance accrues each period</div>
-                    )}
-                  </td>
-                  <td>{levy.academicYearName || '—'}</td>
-                  <td className={isOverdue(levy) ? 'cell-negative' : 'cell-muted'}>
-                    {levy.dueDate ? formatDate(levy.dueDate) : '—'}
-                    {isOverdue(levy) ? ' (overdue)' : ''}
-                  </td>
-                  <td className="cell-amount">{formatGHS(levy.owedPesewas)}</td>
-                  <td>
-                    {levy.payments.length === 0 ? (
-                      <span className="cell-muted">No payments yet</span>
-                    ) : (
-                      levy.payments.map((payment) => (
-                        <div key={payment.id} className="cell-muted">
-                          {formatGHS(payment.amountPesewas)} — {formatDate(payment.paidDate)} ({METHOD_LABELS[payment.method] || payment.method})
-                          {payment.receiptNumber ? ` · ${payment.receiptNumber}` : ''}
-                        </div>
-                      ))
-                    )}
-                  </td>
-                  <td className="cell-amount">{formatGHS(levy.balancePesewas)}</td>
-                  <td>
-                    <span className={`badge ${STATUS_BADGE_CLASS[levy.status] || ''}`}>
-                      {STATUS_LABELS[levy.status] || levy.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PageCard>
+          <PageCard.Body flush>
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Levy</th>
+                    <th>Academic Year</th>
+                    <th>Due Date</th>
+                    <th className="cell-amount">Amount</th>
+                    <th>Payments</th>
+                    <th className="cell-amount">Balance</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {levies.map((levy) => (
+                    <tr key={levy.levyId}>
+                      <td>
+                        <strong>{levy.name}</strong>
+                        {levy.description && <div className="cell-muted">{levy.description}</div>}
+                        {levy.frequency && levy.frequency !== 'ONE_TIME' && (
+                          <div className="cell-muted">{FREQUENCY_LABELS[levy.frequency]} fee — balance accrues each period</div>
+                        )}
+                      </td>
+                      <td>{levy.academicYearName || '—'}</td>
+                      <td className={isOverdue(levy) ? 'cell-negative' : 'cell-muted'}>
+                        {levy.dueDate ? formatDate(levy.dueDate) : '—'}
+                        {isOverdue(levy) ? ' (overdue)' : ''}
+                      </td>
+                      <td className="cell-amount">{formatGHS(levy.owedPesewas)}</td>
+                      <td>
+                        {levy.payments.length === 0 ? (
+                          <span className="cell-muted">No payments yet</span>
+                        ) : (
+                          levy.payments.map((payment) => (
+                            <div key={payment.id} className="cell-muted">
+                              {formatGHS(payment.amountPesewas)} — {formatDate(payment.paidDate)} ({METHOD_LABELS[payment.method] || payment.method})
+                              {payment.receiptNumber ? ` · ${payment.receiptNumber}` : ''}
+                            </div>
+                          ))
+                        )}
+                      </td>
+                      <td className="cell-amount">{formatGHS(levy.balancePesewas)}</td>
+                      <td>
+                        <span className={`badge ${STATUS_BADGE_CLASS[levy.status] || ''}`}>
+                          {STATUS_LABELS[levy.status] || levy.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </PageCard.Body>
+        </PageCard>
       )}
     </div>
   );

@@ -10,6 +10,8 @@ import { generateClassBillsPdf, loadImageAsDataUrl } from '../financials/billPdf
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { ReceiptIcon, EyeIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -38,6 +40,8 @@ export function ChildBillsPage() {
   });
 
   const logoUrl = user?.schoolLogoUrl || null;
+  const signatureUrl = user?.schoolHeadteacherSignatureUrl || null;
+  const paymentInstructions = user?.schoolPaymentInstructions || null;
 
   useEffect(() => {
     const clearPrintClass = () => document.body.classList.remove('printing-document');
@@ -68,52 +72,72 @@ export function ChildBillsPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="page-header-row">
-        <h2>Bills — {child?.fullName || ''}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ReceiptIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Bills — {child?.fullName || ''}</h2>
+          <p className="dashboard-subhead">
+            Fee bills posted by the school, one per term. Each one lists how many items it includes and the total —
+            open it to see every item that makes up that total.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">Fee bills posted by the school, one per term.</p>
 
       {isLoading ? (
         <p>Loading…</p>
       ) : bills.length === 0 ? (
         <p className="cell-muted">No bills have been posted for this student yet.</p>
       ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Academic Year</th>
-                <th>Term</th>
-                <th>Posted</th>
-                <th>Items</th>
-                <th className="cell-amount">Total</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {bills.map((bill, index) => (
-                <tr key={bill.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>{bill.AcademicYear?.name || '—'}</td>
-                  <td>{bill.Term?.name || '—'}</td>
-                  <td className="cell-muted">{formatDate(bill.confirmedAt)}</td>
-                  <td>
-                    {(bill.items || []).map((item) => (
-                      <div key={item.id} className="cell-muted">
-                        {item.FeeType?.name || 'Arrears'} — {formatGHS(item.amountPesewas)}
-                      </div>
-                    ))}
-                  </td>
-                  <td className="cell-amount">{formatGHS(bill.totalPesewas)}</td>
-                  <td className="row-actions">
-                    <button type="button" onClick={() => setPreviewBill(bill)}>View / Print</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PageCard>
+          <PageCard.Body flush>
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Academic Year</th>
+                    <th>Term</th>
+                    <th>Posted</th>
+                    <th>Items</th>
+                    <th className="cell-amount">Total</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bills.map((bill, index) => (
+                    <tr key={bill.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>{bill.AcademicYear?.name || '—'}</td>
+                      <td>{bill.Term?.name || '—'}</td>
+                      <td className="cell-muted">{formatDate(bill.confirmedAt)}</td>
+                      <td>
+                        {(bill.items || []).map((item) => (
+                          <div key={item.id} className="cell-muted">
+                            {item.FeeType?.name || 'Arrears'} — {formatGHS(item.amountPesewas)}
+                          </div>
+                        ))}
+                      </td>
+                      <td className="cell-amount">{formatGHS(bill.totalPesewas)}</td>
+                      <td className="row-actions">
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-view"
+                          onClick={() => setPreviewBill(bill)}
+                          aria-label={`View bill for ${bill.Term?.name || bill.AcademicYear?.name || 'term'}`}
+                          title="View / Print"
+                        >
+                          <EyeIcon />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </PageCard.Body>
+        </PageCard>
       )}
 
       <Modal
@@ -121,6 +145,7 @@ export function ChildBillsPage() {
         onClose={() => setPreviewBill(null)}
         title={previewBill?.Term?.name ? `Bill — ${previewBill.Term.name}` : 'Bill'}
         wide
+        top
       >
         {previewBill && (
           <>
@@ -141,9 +166,14 @@ export function ChildBillsPage() {
                 bill={previewBill}
                 schoolName={user?.schoolName}
                 logoSrc={logoUrl}
+                schoolAddress={user?.schoolAddress}
+                schoolPhone={user?.schoolPhone}
+                schoolEmail={user?.schoolEmail}
                 className={child?.className}
                 academicYearName={previewBill.AcademicYear?.name}
                 termName={previewBill.Term?.name}
+                headteacherSignatureUrl={signatureUrl}
+                paymentInstructions={paymentInstructions}
               />
             </div>
           </>

@@ -7,6 +7,7 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { ClipboardIcon } from '../../app/AppLayout';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyRange = { from: today(), to: today(), expenseItemId: 'all' };
@@ -71,13 +72,19 @@ export function ExpenseReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Expense Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ClipboardIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Expense Report</h2>
+          <p className="dashboard-subhead">
+            Generate a printable, downloadable PDF report of approved (recorded) expenses over a date range, optionally
+            scoped to one expense item. Only approved requests are included — pending and rejected ones never posted
+            to the ledger.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate a printable, downloadable PDF report of approved (recorded) expenses over a date range, optionally
-        scoped to one expense item.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

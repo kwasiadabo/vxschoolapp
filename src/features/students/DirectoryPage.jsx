@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchStudents } from './api';
 import { fetchClasses } from '../academic/api';
+import { DirectoryIcon, EyeIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const STATUS_LABELS = {
   ACTIVE: 'Active',
@@ -57,81 +59,103 @@ export function DirectoryPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Directory</h2>
-      </div>
-
-      <div className="table-toolbar">
-        <input
-          className="table-search"
-          placeholder="Search by name or student #"
-          value={filters.search}
-          onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-        />
-        <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
-          <option value="all">All statuses</option>
-          {Object.entries(STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
-        <select value={filters.classId} onChange={(e) => setFilters({ ...filters, classId: e.target.value })}>
-          <option value="all">All classes</option>
-          {classes.map((klass) => (
-            <option key={klass.id} value={klass.id}>{klass.name}</option>
-          ))}
-        </select>
-        {hasActiveFilters && (
-          <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
-        )}
-      </div>
-
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th></th>
-                <th>Student #</th>
-                <th>Name</th>
-                <th>Current class</th>
-                <th>Admission stage</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredStudents.map((student, index) => (
-                <tr key={student.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>
-                    <span className="avatar avatar-sm">
-                      {student.photoUrl ? <img src={student.photoUrl} alt="" /> : student.fullName.charAt(0)}
-                    </span>
-                  </td>
-                  <td className="cell-muted">{student.studentNumber}</td>
-                  <td>{student.fullName}</td>
-                  <td>{classLabel(student.currentClassAssignment)}</td>
-                  <td><span className={`badge badge-stage-${student.admissionStage.toLowerCase()}`}>{ADMISSION_STAGE_LABELS[student.admissionStage]}</span></td>
-                  <td><span className={`badge badge-status-${student.status.toLowerCase()}`}>{STATUS_LABELS[student.status]}</span></td>
-                  <td>
-                    <div className="row-actions">
-                      <Link to={`/admin/students/directory/${student.id}`} className="row-actions-link">View</Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredStudents.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="cell-muted">No students match these filters.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <DirectoryIcon />
         </div>
-      )}
+        <div className="dashboard-hero-body">
+          <h2>Directory</h2>
+          <p className="dashboard-subhead">
+            Every student at the school in one searchable list — filter by status or class, and open a
+            student&apos;s full profile from here.
+          </p>
+        </div>
+      </div>
+
+      <PageCard>
+        <PageCard.Header>
+          <div className="table-toolbar">
+            <input
+              className="table-search"
+              placeholder="Search by name or student #"
+              value={filters.search}
+              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            />
+            <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+              <option value="all">All statuses</option>
+              {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+            <select value={filters.classId} onChange={(e) => setFilters({ ...filters, classId: e.target.value })}>
+              <option value="all">All classes</option>
+              {classes.map((klass) => (
+                <option key={klass.id} value={klass.id}>{klass.name}</option>
+              ))}
+            </select>
+            {hasActiveFilters && (
+              <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
+            )}
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th></th>
+                    <th>Student #</th>
+                    <th>Name</th>
+                    <th>Current class</th>
+                    <th>Admission stage</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredStudents.map((student, index) => (
+                    <tr key={student.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>
+                        <span className="avatar avatar-sm">
+                          {student.photoUrl ? <img src={student.photoUrl} alt="" /> : student.fullName.charAt(0)}
+                        </span>
+                      </td>
+                      <td className="cell-muted">{student.studentNumber}</td>
+                      <td>{student.fullName}</td>
+                      <td>{classLabel(student.currentClassAssignment)}</td>
+                      <td><span className={`badge badge-stage-${student.admissionStage.toLowerCase()}`}>{ADMISSION_STAGE_LABELS[student.admissionStage]}</span></td>
+                      <td><span className={`badge badge-status-${student.status.toLowerCase()}`}>{STATUS_LABELS[student.status]}</span></td>
+                      <td>
+                        <div className="row-actions">
+                          <Link
+                            to={`/admin/students/directory/${student.id}`}
+                            className="row-icon-btn row-icon-btn-view"
+                            aria-label={`View ${student.fullName}`}
+                            title="View"
+                          >
+                            <EyeIcon />
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredStudents.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="cell-muted">No students match these filters.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

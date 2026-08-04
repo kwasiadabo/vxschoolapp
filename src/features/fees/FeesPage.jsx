@@ -8,6 +8,8 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { TagIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -185,6 +187,24 @@ export function FeesPage() {
     return map;
   }, [relevantAmounts]);
 
+  // A class billed MONTHLY (see academic/ClassesPage.jsx) has a single
+  // recurring rate — always termId=null — independent of whichever term is
+  // selected above, so it's looked up separately from the term-scoped
+  // overrideByClassId. There's no level-wide monthly default (MONTHLY is
+  // always a per-class opt-in), so this only ever holds class overrides.
+  const monthlyOverrideByClassId = useMemo(() => {
+    const map = new Map();
+    feeAmounts
+      .filter((fa) => fa.feeTypeId === selectedFeeTypeId && fa.classId && !fa.termId)
+      .forEach((fa) => map.set(fa.classId, fa));
+    return map;
+  }, [feeAmounts, selectedFeeTypeId]);
+
+  const isMonthlyClass = (klass) => !isAdmissionFeeType && klass?.feeBillingCycle === 'MONTHLY';
+  const overrideForClass = (klass) => (
+    isMonthlyClass(klass) ? monthlyOverrideByClassId.get(klass.id) : overrideByClassId.get(klass.id)
+  );
+
   // Reseed the editable drafts whenever the selected scope (or its saved
   // data) changes — a context switch is a fresh editing session.
   useEffect(() => {
@@ -195,9 +215,13 @@ export function FeesPage() {
 
   useEffect(() => {
     const next = {};
-    overrideByClassId.forEach((fa, classId) => { next[classId] = (fa.amountPesewas / 100).toString(); });
+    expandedLevelClasses.forEach((klass) => {
+      const fa = overrideForClass(klass);
+      if (fa) next[klass.id] = (fa.amountPesewas / 100).toString();
+    });
     setClassOverrideDrafts(next);
-  }, [overrideByClassId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expandedLevelClasses, overrideByClassId, monthlyOverrideByClassId, isAdmissionFeeType]);
 
   const invalidateFeeAmounts = () => queryClient.invalidateQueries({ queryKey: ['fee-amounts', selectedYearId] });
 
@@ -273,12 +297,15 @@ export function FeesPage() {
     if (raw === undefined || raw === '') return;
     const amountPesewas = Math.round(Number(raw) * 100);
     if (Number.isNaN(amountPesewas) || amountPesewas < 0) return;
-    const existing = overrideByClassId.get(classId);
+
+    const klass = expandedLevelClasses.find((c) => c.id === classId);
+    const monthly = isMonthlyClass(klass);
+    const existing = monthly ? monthlyOverrideByClassId.get(classId) : overrideByClassId.get(classId);
     if (existing && existing.amountPesewas === amountPesewas) return;
 
     setFeeAmountMutation.mutate({
       academicYearId: selectedYearId,
-      termId: effectiveTermId || undefined,
+      termId: monthly ? undefined : (effectiveTermId || undefined),
       levelId,
       classId,
       feeTypeId: selectedFeeTypeId,
@@ -287,7 +314,8 @@ export function FeesPage() {
   };
 
   const handleClearOverride = (classId) => {
-    const existing = overrideByClassId.get(classId);
+    const klass = expandedLevelClasses.find((c) => c.id === classId);
+    const existing = isMonthlyClass(klass) ? monthlyOverrideByClassId.get(classId) : overrideByClassId.get(classId);
     if (!existing) return;
     deleteFeeAmountMutation.mutate(existing.id);
     setClassOverrideDrafts((prev) => {
@@ -299,161 +327,194 @@ export function FeesPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Fee Item</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <TagIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Fee Item</h2>
+          <p className="dashboard-subhead">
+            Define the fee items your school charges — admission, term fees, books, uniforms, and anything else. Set
+            each item&apos;s actual amount per academic year and term further down, or under the Billing section.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Define the fee items your school charges — admission, term fees, books, uniforms, and anything else.
-      </p>
 
-      <form className="inline-form" onSubmit={handleAddFeeType}>
-        <div className="form-field">
-          <label htmlFor="fee-type-name">Add a fee item</label>
-          <input
-            id="fee-type-name"
-            placeholder="e.g. PTA Dues, Feeding Fee"
-            value={newFeeTypeName}
-            onChange={(e) => setNewFeeTypeName(e.target.value)}
-            disabled={createFeeTypeMutation.isPending}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="fee-type-category">Category</label>
-          <select
-            id="fee-type-category"
-            value={newFeeTypeCategory}
-            onChange={(e) => setNewFeeTypeCategory(e.target.value)}
-            disabled={createFeeTypeMutation.isPending}
-          >
-            {FEE_CATEGORIES.map((c) => (
-              <option key={c} value={c}>{FEE_CATEGORY_LABELS[c]}</option>
-            ))}
-          </select>
-        </div>
-        <button type="submit" disabled={createFeeTypeMutation.isPending || !newFeeTypeName.trim()}>
-          Add fee item
-        </button>
-      </form>
-
-      {feeTypesLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Name</th><th>Category</th><th></th></tr>
-            </thead>
-            <tbody>
-              {feeTypes.map((feeType, index) => (
-                <tr key={feeType.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  {editingFeeTypeId === feeType.id ? (
-                    <td colSpan={3}>
-                      <form className="inline-form" onSubmit={(e) => handleSaveEditFeeType(e, feeType.id)}>
-                        <input
-                          value={editFeeTypeForm.name}
-                          onChange={(e) => setEditFeeTypeForm((prev) => ({ ...prev, name: e.target.value }))}
-                          disabled={updateFeeTypeMutation.isPending}
-                          autoFocus
-                        />
-                        <select
-                          value={editFeeTypeForm.category}
-                          onChange={(e) => setEditFeeTypeForm((prev) => ({ ...prev, category: e.target.value }))}
-                          disabled={updateFeeTypeMutation.isPending}
-                        >
-                          {FEE_CATEGORIES.map((c) => (
-                            <option key={c} value={c}>{FEE_CATEGORY_LABELS[c]}</option>
-                          ))}
-                        </select>
-                        <button type="submit" disabled={updateFeeTypeMutation.isPending || !editFeeTypeForm.name.trim()}>
-                          Save
-                        </button>
-                        <button type="button" onClick={handleCancelEditFeeType} disabled={updateFeeTypeMutation.isPending}>
-                          Cancel
-                        </button>
-                      </form>
-                    </td>
-                  ) : (
-                    <>
-                      <td>{feeType.name}</td>
-                      <td><span className="fee-grid-category-badge">{FEE_CATEGORY_LABELS[feeType.category]}</span></td>
-                      <td>
-                        <div className="row-actions">
-                          <button type="button" onClick={() => handleStartEditFeeType(feeType)}>Edit</button>
-                          <button type="button" onClick={() => handleDeleteFeeType(feeType)}>Remove</button>
-                        </div>
-                      </td>
-                    </>
-                  )}
-                </tr>
-              ))}
-              {feeTypes.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="cell-muted">No fee items yet — add one above.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <div className="page-header-row">
-        <h3>Fee Amounts</h3>
-      </div>
-      <p className="dashboard-subhead">
-        Set how much each fee item costs, per academic year and term — with an optional override for a specific class.
-      </p>
-
-      <div className="fee-amount-scope-row">
-        <div className="form-field">
-          <label htmlFor="fee-amount-year">Academic year</label>
-          <select id="fee-amount-year" value={selectedYearId} onChange={(e) => setSelectedYearId(e.target.value)}>
-            <option value="" disabled>Select year</option>
-            {academicYears.map((y) => (
-              <option key={y.id} value={y.id}>{y.name}{y.isCurrent ? ' (current)' : ''}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="fee-amount-fee-type">Fee item</label>
-          <select id="fee-amount-fee-type" value={selectedFeeTypeId} onChange={(e) => setSelectedFeeTypeId(e.target.value)}>
-            <option value="" disabled>Select fee item</option>
-            {feeTypes.map((ft) => (
-              <option key={ft.id} value={ft.id}>{ft.name}</option>
-            ))}
-          </select>
-        </div>
-        {selectedFeeTypeId && (
-          isAdmissionFeeType ? (
-            <p className="form-field-hint fee-amount-admission-hint">
-              Admission fees are set once per academic year — no term needed.
-            </p>
-          ) : (
+      <PageCard>
+        <PageCard.Header>
+          <form className="inline-form" onSubmit={handleAddFeeType}>
             <div className="form-field">
-              <label htmlFor="fee-amount-term">Term</label>
+              <label htmlFor="fee-type-name">Add a fee item</label>
+              <input
+                id="fee-type-name"
+                placeholder="e.g. PTA Dues, Feeding Fee"
+                value={newFeeTypeName}
+                onChange={(e) => setNewFeeTypeName(e.target.value)}
+                disabled={createFeeTypeMutation.isPending}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="fee-type-category">Category</label>
               <select
-                id="fee-amount-term"
-                value={selectedTermId}
-                onChange={(e) => setSelectedTermId(e.target.value)}
-                disabled={!selectedYearId}
+                id="fee-type-category"
+                value={newFeeTypeCategory}
+                onChange={(e) => setNewFeeTypeCategory(e.target.value)}
+                disabled={createFeeTypeMutation.isPending}
               >
-                <option value="" disabled>Select term</option>
-                {terms.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}{t.isCurrent ? ' (current)' : ''}</option>
+                {FEE_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>{FEE_CATEGORY_LABELS[c]}</option>
                 ))}
               </select>
             </div>
-          )
-        )}
-      </div>
+            <button type="submit" disabled={createFeeTypeMutation.isPending || !newFeeTypeName.trim()}>
+              Add fee item
+            </button>
+          </form>
+        </PageCard.Header>
 
-      {!readyToEditAmounts ? (
-        <p className="cell-muted">
-          Select an academic year, fee item{!isAdmissionFeeType && selectedFeeTypeId ? ', and term' : ''} to set amounts.
-        </p>
-      ) : (
-        <div className="table-scroll">
-          <table className="fee-grid">
+        <PageCard.Body flush>
+          {feeTypesLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Name</th><th>Category</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {feeTypes.map((feeType, index) => (
+                    <tr key={feeType.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      {editingFeeTypeId === feeType.id ? (
+                        <td colSpan={3}>
+                          <form className="inline-form" onSubmit={(e) => handleSaveEditFeeType(e, feeType.id)}>
+                            <input
+                              value={editFeeTypeForm.name}
+                              onChange={(e) => setEditFeeTypeForm((prev) => ({ ...prev, name: e.target.value }))}
+                              disabled={updateFeeTypeMutation.isPending}
+                              autoFocus
+                            />
+                            <select
+                              value={editFeeTypeForm.category}
+                              onChange={(e) => setEditFeeTypeForm((prev) => ({ ...prev, category: e.target.value }))}
+                              disabled={updateFeeTypeMutation.isPending}
+                            >
+                              {FEE_CATEGORIES.map((c) => (
+                                <option key={c} value={c}>{FEE_CATEGORY_LABELS[c]}</option>
+                              ))}
+                            </select>
+                            <button type="submit" disabled={updateFeeTypeMutation.isPending || !editFeeTypeForm.name.trim()}>
+                              Save
+                            </button>
+                            <button type="button" onClick={handleCancelEditFeeType} disabled={updateFeeTypeMutation.isPending}>
+                              Cancel
+                            </button>
+                          </form>
+                        </td>
+                      ) : (
+                        <>
+                          <td>{feeType.name}</td>
+                          <td><span className="fee-grid-category-badge">{FEE_CATEGORY_LABELS[feeType.category]}</span></td>
+                          <td>
+                            <div className="row-actions">
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-edit"
+                                onClick={() => handleStartEditFeeType(feeType)}
+                                aria-label={`Edit ${feeType.name}`}
+                                title="Edit"
+                              >
+                                <PencilIcon />
+                              </button>
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-delete"
+                                onClick={() => handleDeleteFeeType(feeType)}
+                                aria-label={`Remove ${feeType.name}`}
+                                title="Remove"
+                              >
+                                <TrashIcon />
+                              </button>
+                            </div>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                  {feeTypes.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="cell-muted">No fee items yet — add one above.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
+
+      <PageCard>
+        <PageCard.Header>
+          <div className="page-header-row">
+            <h3>Fee Amounts</h3>
+          </div>
+          <p className="dashboard-subhead">
+            Set how much each fee item costs, per academic year and term — with an optional override for a specific class.
+            Bills generated for that period use the class override if one exists, otherwise the general amount.
+          </p>
+
+          <div className="fee-amount-scope-row">
+            <div className="form-field">
+              <label htmlFor="fee-amount-year">Academic year</label>
+              <select id="fee-amount-year" value={selectedYearId} onChange={(e) => setSelectedYearId(e.target.value)}>
+                <option value="" disabled>Select year</option>
+                {academicYears.map((y) => (
+                  <option key={y.id} value={y.id}>{y.name}{y.isCurrent ? ' (current)' : ''}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="fee-amount-fee-type">Fee item</label>
+              <select id="fee-amount-fee-type" value={selectedFeeTypeId} onChange={(e) => setSelectedFeeTypeId(e.target.value)}>
+                <option value="" disabled>Select fee item</option>
+                {feeTypes.map((ft) => (
+                  <option key={ft.id} value={ft.id}>{ft.name}</option>
+                ))}
+              </select>
+            </div>
+            {selectedFeeTypeId && (
+              isAdmissionFeeType ? (
+                <p className="form-field-hint fee-amount-admission-hint">
+                  Admission fees are set once per academic year — no term needed.
+                </p>
+              ) : (
+                <div className="form-field">
+                  <label htmlFor="fee-amount-term">Term</label>
+                  <select
+                    id="fee-amount-term"
+                    value={selectedTermId}
+                    onChange={(e) => setSelectedTermId(e.target.value)}
+                    disabled={!selectedYearId}
+                  >
+                    <option value="" disabled>Select term</option>
+                    {terms.map((t) => (
+                      <option key={t.id} value={t.id}>{t.name}{t.isCurrent ? ' (current)' : ''}</option>
+                    ))}
+                  </select>
+                </div>
+              )
+            )}
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {!readyToEditAmounts ? (
+            <p className="cell-muted" style={{ padding: '24px' }}>
+              Select an academic year, fee item{!isAdmissionFeeType && selectedFeeTypeId ? ', and term' : ''} to set amounts.
+            </p>
+          ) : (
+            <div className="table-scroll">
+              <table className="fee-grid">
             <thead>
               <tr className="fee-grid-apply-row">
                 <th>#</th>
@@ -518,17 +579,24 @@ export function FeesPage() {
                             <p className="cell-muted">No classes in this level yet.</p>
                           ) : (
                             expandedLevelClasses.map((klass) => {
-                              const override = overrideByClassId.get(klass.id);
+                              const monthly = isMonthlyClass(klass);
+                              const override = overrideForClass(klass);
                               const levelDefault = levelDefaultByLevelId.get(level.id);
+                              const placeholder = monthly
+                                ? 'No monthly rate set'
+                                : (levelDefault ? `Inherits ${formatGHS(levelDefault.amountPesewas)}` : 'No level amount');
                               return (
                                 <div key={klass.id} className="fee-amount-class-row">
-                                  <span className="fee-amount-class-name">{klass.name}</span>
+                                  <span className="fee-amount-class-name">
+                                    {klass.name}
+                                    {monthly && <span className="fee-grid-category-badge"> Monthly</span>}
+                                  </span>
                                   <input
                                     type="number"
                                     min="0"
                                     step="0.01"
                                     className="fee-grid-input"
-                                    placeholder={levelDefault ? `Inherits ${formatGHS(levelDefault.amountPesewas)}` : 'No level amount'}
+                                    placeholder={placeholder}
                                     value={classOverrideDrafts[klass.id] ?? ''}
                                     onChange={(e) => setClassOverrideDrafts((prev) => ({ ...prev, [klass.id]: e.target.value }))}
                                     onBlur={() => handleClassOverrideBlur(klass.id, level.id)}
@@ -540,7 +608,7 @@ export function FeesPage() {
                                       onClick={() => handleClearOverride(klass.id)}
                                       disabled={deleteFeeAmountMutation.isPending}
                                     >
-                                      Clear override
+                                      {monthly ? 'Clear rate' : 'Clear override'}
                                     </button>
                                   )}
                                 </div>
@@ -560,8 +628,10 @@ export function FeesPage() {
               )}
             </tbody>
           </table>
-        </div>
-      )}
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

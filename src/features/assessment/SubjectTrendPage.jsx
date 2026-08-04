@@ -9,6 +9,7 @@ import {
 import { fetchAcademicYears, fetchTerms, fetchClasses } from '../academic/api';
 import { fetchSubjects } from '../subjects/api';
 import { useTheme } from '../../store/ThemeContext';
+import { TrendUpIcon } from '../../app/AppLayout';
 
 // Same validated categorical/chrome palette as ExamAnalyticsPage — one
 // system across every analytics page, not a separate palette per feature.
@@ -129,13 +130,19 @@ export function SubjectTrendPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Subject Trend Analysis</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <TrendUpIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Subject Trend Analysis</h2>
+          <p className="dashboard-subhead">
+            See a student&apos;s confirmed exam scores in one subject across every term on record, to spot whether
+            they&apos;re improving or declining. Pick the student and subject below; the chart plots one point per term,
+            oldest first.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        See a student&apos;s confirmed exam scores in one subject across every term on record, to spot whether
-        they&apos;re improving or declining.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

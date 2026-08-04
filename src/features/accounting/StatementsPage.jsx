@@ -12,6 +12,7 @@ import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
+import { MoneyDocIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -606,13 +607,19 @@ export function StatementsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Financial Statements</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <MoneyDocIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Financial Statements</h2>
+          <p className="dashboard-subhead">
+            Trial Balance, Income Statement, Balance Sheet, and Cash Flow Statement — generated live from the general
+            ledger. Every statement can be printed, downloaded as a PDF, or exported as a CSV. Switch between the four
+            with the tabs below, and set a date range to recalculate any of them for exactly that period.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Trial Balance, Income Statement, Balance Sheet, and Cash Flow Statement — generated live from the general
-        ledger. Every statement can be printed, downloaded as a PDF, or exported as a CSV.
-      </p>
 
       <div className="tabs">
         {TABS.map((t) => (

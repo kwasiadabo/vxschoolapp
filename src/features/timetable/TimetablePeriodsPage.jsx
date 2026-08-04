@@ -6,6 +6,8 @@ import {
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { TimetableIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const emptyForm = {
@@ -111,156 +113,184 @@ export function TimetablePeriodsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Timetable Periods</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <TimetableIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Timetable Periods</h2>
+          <p className="dashboard-subhead">
+            Define the school's bell schedule — the periods (and breaks) every class's weekly timetable grid is built
+            from. Set this up once for the whole school; every class&apos;s timetable then picks from the same list of
+            periods.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Define the school's bell schedule — the periods (and breaks) every class's weekly timetable grid is built
-        from.
-      </p>
 
-      <form className="inline-form" onSubmit={handleAdd}>
-        <div className="form-field">
-          <label htmlFor="period-name">Add a period</label>
-          <input
-            id="period-name"
-            placeholder="e.g. Period 1, Break, Lunch"
-            value={newForm.name}
-            onChange={(e) => setNewForm({ ...newForm, name: e.target.value })}
-            disabled={createMutation.isPending}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="period-start">Start</label>
-          <input
-            id="period-start"
-            type="time"
-            value={newForm.startTime}
-            onChange={(e) => setNewForm({ ...newForm, startTime: e.target.value })}
-            disabled={createMutation.isPending}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="period-end">End</label>
-          <input
-            id="period-end"
-            type="time"
-            value={newForm.endTime}
-            onChange={(e) => setNewForm({ ...newForm, endTime: e.target.value })}
-            disabled={createMutation.isPending}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="period-order">Order</label>
-          <input
-            id="period-order"
-            type="number"
-            step="1"
-            value={newForm.sortOrder}
-            onChange={(e) => setNewForm({ ...newForm, sortOrder: e.target.value })}
-            disabled={createMutation.isPending}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="period-break">
-            <input
-              id="period-break"
-              type="checkbox"
-              checked={newForm.isBreak}
-              onChange={(e) => setNewForm({ ...newForm, isBreak: e.target.checked })}
-              disabled={createMutation.isPending}
-            />
-            {' '}Break/lunch (not a teaching period)
-          </label>
-        </div>
-        <button type="submit" disabled={createMutation.isPending || !newForm.name.trim()}>
-          Add period
-        </button>
-      </form>
+      <PageCard>
+        <PageCard.Header>
+          <form className="inline-form" onSubmit={handleAdd}>
+            <div className="form-field">
+              <label htmlFor="period-name">Add a period</label>
+              <input
+                id="period-name"
+                placeholder="e.g. Period 1, Break, Lunch"
+                value={newForm.name}
+                onChange={(e) => setNewForm({ ...newForm, name: e.target.value })}
+                disabled={createMutation.isPending}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="period-start">Start</label>
+              <input
+                id="period-start"
+                type="time"
+                value={newForm.startTime}
+                onChange={(e) => setNewForm({ ...newForm, startTime: e.target.value })}
+                disabled={createMutation.isPending}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="period-end">End</label>
+              <input
+                id="period-end"
+                type="time"
+                value={newForm.endTime}
+                onChange={(e) => setNewForm({ ...newForm, endTime: e.target.value })}
+                disabled={createMutation.isPending}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="period-order">Order</label>
+              <input
+                id="period-order"
+                type="number"
+                step="1"
+                value={newForm.sortOrder}
+                onChange={(e) => setNewForm({ ...newForm, sortOrder: e.target.value })}
+                disabled={createMutation.isPending}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="period-break">
+                <input
+                  id="period-break"
+                  type="checkbox"
+                  checked={newForm.isBreak}
+                  onChange={(e) => setNewForm({ ...newForm, isBreak: e.target.checked })}
+                  disabled={createMutation.isPending}
+                />
+                {' '}Break/lunch (not a teaching period)
+              </label>
+            </div>
+            <button type="submit" disabled={createMutation.isPending || !newForm.name.trim()}>
+              Add period
+            </button>
+          </form>
+        </PageCard.Header>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Name</th><th>Start</th><th>End</th><th>Order</th><th>Type</th><th></th></tr>
-            </thead>
-            <tbody>
-              {periods.map((period, index) => (
-                <tr key={period.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  {editingId === period.id ? (
-                    <td colSpan={6}>
-                      <form className="inline-form" onSubmit={(e) => handleSaveEdit(e, period.id)}>
-                        <input
-                          value={editForm.name}
-                          onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
-                          disabled={updateMutation.isPending}
-                          autoFocus
-                        />
-                        <input
-                          type="time"
-                          value={editForm.startTime}
-                          onChange={(e) => setEditForm((prev) => ({ ...prev, startTime: e.target.value }))}
-                          disabled={updateMutation.isPending}
-                        />
-                        <input
-                          type="time"
-                          value={editForm.endTime}
-                          onChange={(e) => setEditForm((prev) => ({ ...prev, endTime: e.target.value }))}
-                          disabled={updateMutation.isPending}
-                        />
-                        <input
-                          type="number"
-                          step="1"
-                          value={editForm.sortOrder}
-                          onChange={(e) => setEditForm((prev) => ({ ...prev, sortOrder: e.target.value }))}
-                          disabled={updateMutation.isPending}
-                        />
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={editForm.isBreak}
-                            onChange={(e) => setEditForm((prev) => ({ ...prev, isBreak: e.target.checked }))}
-                            disabled={updateMutation.isPending}
-                          />
-                          {' '}Break
-                        </label>
-                        <button type="submit" disabled={updateMutation.isPending || !editForm.name.trim()}>
-                          Save
-                        </button>
-                        <button type="button" onClick={handleCancelEdit} disabled={updateMutation.isPending}>
-                          Cancel
-                        </button>
-                      </form>
-                    </td>
-                  ) : (
-                    <>
-                      <td>{period.name}</td>
-                      <td className="cell-muted">{period.startTime}</td>
-                      <td className="cell-muted">{period.endTime}</td>
-                      <td className="cell-muted">{period.sortOrder}</td>
-                      <td>{period.isBreak ? <span className="badge badge-status-withdrawn">Break</span> : <span className="cell-muted">Teaching</span>}</td>
-                      <td>
-                        <div className="row-actions">
-                          <button type="button" onClick={() => handleStartEdit(period)}>Edit</button>
-                          <button type="button" onClick={() => handleDelete(period)}>Remove</button>
-                        </div>
-                      </td>
-                    </>
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Name</th><th>Start</th><th>End</th><th>Order</th><th>Type</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {periods.map((period, index) => (
+                    <tr key={period.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      {editingId === period.id ? (
+                        <td colSpan={6}>
+                          <form className="inline-form" onSubmit={(e) => handleSaveEdit(e, period.id)}>
+                            <input
+                              value={editForm.name}
+                              onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
+                              disabled={updateMutation.isPending}
+                              autoFocus
+                            />
+                            <input
+                              type="time"
+                              value={editForm.startTime}
+                              onChange={(e) => setEditForm((prev) => ({ ...prev, startTime: e.target.value }))}
+                              disabled={updateMutation.isPending}
+                            />
+                            <input
+                              type="time"
+                              value={editForm.endTime}
+                              onChange={(e) => setEditForm((prev) => ({ ...prev, endTime: e.target.value }))}
+                              disabled={updateMutation.isPending}
+                            />
+                            <input
+                              type="number"
+                              step="1"
+                              value={editForm.sortOrder}
+                              onChange={(e) => setEditForm((prev) => ({ ...prev, sortOrder: e.target.value }))}
+                              disabled={updateMutation.isPending}
+                            />
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={editForm.isBreak}
+                                onChange={(e) => setEditForm((prev) => ({ ...prev, isBreak: e.target.checked }))}
+                                disabled={updateMutation.isPending}
+                              />
+                              {' '}Break
+                            </label>
+                            <button type="submit" disabled={updateMutation.isPending || !editForm.name.trim()}>
+                              Save
+                            </button>
+                            <button type="button" onClick={handleCancelEdit} disabled={updateMutation.isPending}>
+                              Cancel
+                            </button>
+                          </form>
+                        </td>
+                      ) : (
+                        <>
+                          <td>{period.name}</td>
+                          <td className="cell-muted">{period.startTime}</td>
+                          <td className="cell-muted">{period.endTime}</td>
+                          <td className="cell-muted">{period.sortOrder}</td>
+                          <td>{period.isBreak ? <span className="badge badge-status-withdrawn">Break</span> : <span className="cell-muted">Teaching</span>}</td>
+                          <td>
+                            <div className="row-actions">
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-edit"
+                                onClick={() => handleStartEdit(period)}
+                                aria-label={`Edit ${period.name}`}
+                                title="Edit"
+                              >
+                                <PencilIcon />
+                              </button>
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-delete"
+                                onClick={() => handleDelete(period)}
+                                aria-label={`Remove ${period.name}`}
+                                title="Remove"
+                              >
+                                <TrashIcon />
+                              </button>
+                            </div>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                  {periods.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="cell-muted">No periods yet — add one above.</td>
+                    </tr>
                   )}
-                </tr>
-              ))}
-              {periods.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="cell-muted">No periods yet — add one above.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

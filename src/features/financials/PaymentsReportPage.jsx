@@ -8,6 +8,7 @@ import { loadImageAsDataUrl } from './billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { DocumentChartIcon } from '../../app/AppLayout';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyRange = {
@@ -78,13 +79,19 @@ export function PaymentsReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Fee Payments Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <DocumentChartIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Fee Payments Report</h2>
+          <p className="dashboard-subhead">
+            Generate a printable, downloadable PDF report of fee payments collected over a date range,
+            optionally scoped to a level or class. Each payment&apos;s method, receipt number, and date are listed,
+            with a total for the period.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate a printable, downloadable PDF report of fee payments collected over a date range,
-        optionally scoped to a level or class.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

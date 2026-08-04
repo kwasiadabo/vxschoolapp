@@ -48,8 +48,8 @@ export function SchoolMarkIcon() {
 export function AlertIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M8 4.8v3.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M8 4.8v3.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="8" cy="11.2" r="0.9" fill="currentColor" />
     </svg>
   );
@@ -58,11 +58,11 @@ export function AlertIcon() {
 export function CheckCircleIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.6" />
       <path
         d="M4.8 8.2 6.8 10.2 11.2 5.6"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

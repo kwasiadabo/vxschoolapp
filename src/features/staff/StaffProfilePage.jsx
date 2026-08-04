@@ -4,15 +4,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   fetchStaff, fetchStaffDocuments, createStaffDocument, deleteStaffDocument,
   fetchStaffAppraisals, createStaffAppraisal, deleteStaffAppraisal,
+  fetchUnlinkedUsers, createStaffLogin, resetStaffLoginPassword, linkStaffToUser,
 } from './api';
+import { fetchRoles } from '../users/api';
 import { fetchIncidents } from '../incidents/api';
 import { CATEGORY_LABELS, SEVERITY_LABELS, ACTION_TYPE_LABELS, ACTION_STATUS_LABELS } from '../incidents/constants';
 import { formatDate } from '../../lib/formatDate';
 import { Modal } from '../../components/Modal';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { MultiSelect } from '../../components/MultiSelect';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { roleDisplayLabel } from '../../lib/permissions';
+import { TrashIcon } from '../../app/AppLayout';
 
 const STAFF_TYPE_LABELS = {
   TEACHING: 'Teaching',
@@ -273,7 +278,16 @@ function ContractsTab({ staffId }) {
                     <td className="cell-muted">{doc.notes || '—'}</td>
                     <td>
                       <div className="row-actions">
-                        <button type="button" onClick={() => handleDelete(doc)} disabled={deleteMutation.isPending}>Delete</button>
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-delete"
+                          onClick={() => handleDelete(doc)}
+                          disabled={deleteMutation.isPending}
+                          aria-label={`Delete ${doc.title}`}
+                          title="Delete"
+                        >
+                          <TrashIcon />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -457,7 +471,16 @@ function AppraisalsTab({ staffId }) {
                   <td>{appraisal.comments || '—'}</td>
                   <td>
                     <div className="row-actions">
-                      <button type="button" onClick={() => handleDelete(appraisal)} disabled={deleteMutation.isPending}>Delete</button>
+                      <button
+                        type="button"
+                        className="row-icon-btn row-icon-btn-delete"
+                        onClick={() => handleDelete(appraisal)}
+                        disabled={deleteMutation.isPending}
+                        aria-label={`Delete appraisal by ${appraisal.reviewer?.fullName || 'reviewer'}`}
+                        title="Delete"
+                      >
+                        <TrashIcon />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -526,6 +549,180 @@ function AppraisalsTab({ staffId }) {
   );
 }
 
+function LoginTab({ staffId, member }) {
+  const toast = useToast();
+  const confirm = useConfirm();
+  const queryClient = useQueryClient();
+
+  const { data: unlinkedUsers = EMPTY_ARRAY } = useQuery({
+    queryKey: ['staff-unlinked-users'],
+    queryFn: fetchUnlinkedUsers,
+  });
+
+  const { data: roleOptions = EMPTY_ARRAY } = useQuery({
+    queryKey: ['roles'],
+    queryFn: fetchRoles,
+  });
+
+  const [loginModalMode, setLoginModalMode] = useState(null); // null | 'create' | 'link'
+  const [loginRoles, setLoginRoles] = useState([]);
+  const [linkUserId, setLinkUserId] = useState('');
+
+  const closeLoginModal = () => {
+    setLoginModalMode(null);
+    setLoginRoles([]);
+    setLinkUserId('');
+  };
+
+  const invalidateLogins = () => {
+    queryClient.invalidateQueries({ queryKey: ['staff'] });
+    queryClient.invalidateQueries({ queryKey: ['staff-unlinked-users'] });
+  };
+
+  const createLoginMutation = useMutation({
+    mutationFn: (roles) => createStaffLogin(staffId, roles),
+    onSuccess: (created) => {
+      invalidateLogins();
+      closeLoginModal();
+      toast.success(
+        `Login created for ${created.email}. Temporary password: "${created.defaultPassword}" — they'll be asked to change it at first login.`,
+        { duration: 12000 },
+      );
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to create login.')),
+  });
+
+  const linkUserMutation = useMutation({
+    mutationFn: (userId) => linkStaffToUser(staffId, userId),
+    onSuccess: () => {
+      invalidateLogins();
+      closeLoginModal();
+      toast.success('Account linked.');
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to link account.')),
+  });
+
+  const resetLoginMutation = useMutation({
+    mutationFn: () => resetStaffLoginPassword(staffId),
+    onSuccess: (result) => {
+      toast.success(
+        `Password reset. Temporary password: "${result.defaultPassword}" — they'll be asked to change it at first login.`,
+        { duration: 12000 },
+      );
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to reset password.')),
+  });
+
+  const handleResetLogin = async () => {
+    const ok = await confirm({
+      title: 'Reset this login password?',
+      message: `Reset the password for ${member.fullName}'s login to the default password?`,
+      confirmLabel: 'Reset password',
+    });
+    if (!ok) return;
+    resetLoginMutation.mutate();
+  };
+
+  const handleCreateLoginSubmit = (e) => {
+    e.preventDefault();
+    if (loginRoles.length === 0) return;
+    createLoginMutation.mutate(loginRoles);
+  };
+
+  const handleLinkUserSubmit = (e) => {
+    e.preventDefault();
+    if (!linkUserId) return;
+    linkUserMutation.mutate(linkUserId);
+  };
+
+  return (
+    <div>
+      {member.User ? (
+        <dl className="student-profile-details">
+          <dt>Login email</dt>
+          <dd>{member.User.email}</dd>
+        </dl>
+      ) : (
+        <p className="cell-muted">This staff member does not have a login yet.</p>
+      )}
+
+      <div className="table-toolbar">
+        {member.User ? (
+          <button type="button" onClick={handleResetLogin} disabled={resetLoginMutation.isPending}>
+            {resetLoginMutation.isPending ? 'Resetting…' : 'Reset password'}
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setLoginModalMode('create')}
+              disabled={!member.email}
+              title={!member.email ? 'Add an email for this staff member first' : undefined}
+            >
+              Create login
+            </button>
+            {unlinkedUsers.length > 0 && (
+              <button type="button" onClick={() => setLoginModalMode('link')}>Link existing account</button>
+            )}
+          </>
+        )}
+      </div>
+
+      <Modal
+        open={loginModalMode !== null}
+        onClose={closeLoginModal}
+        title={loginModalMode === 'link' ? 'Link existing account' : 'Create login'}
+      >
+        {loginModalMode === 'link' ? (
+          <form className="modal-form" onSubmit={handleLinkUserSubmit}>
+            <div className="form-field">
+              <label id="link-user-label">Account</label>
+              <SearchableSelect
+                options={unlinkedUsers.map((u) => ({
+                  value: u.id,
+                  label: `${u.fullName || u.email} (${u.email})`,
+                }))}
+                value={linkUserId}
+                onChange={setLinkUserId}
+                placeholder="Select an account"
+                disabled={linkUserMutation.isPending}
+                ariaLabelledBy="link-user-label"
+              />
+              <p className="form-field-hint">Only accounts not already linked to a staff member or a parent are listed.</p>
+            </div>
+            <div className="modal-actions">
+              <button type="button" onClick={closeLoginModal} disabled={linkUserMutation.isPending}>Cancel</button>
+              <button type="submit" disabled={linkUserMutation.isPending || !linkUserId}>
+                {linkUserMutation.isPending ? 'Linking…' : 'Link account'}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <form className="modal-form" onSubmit={handleCreateLoginSubmit}>
+            <div className="form-field">
+              <label id="login-roles-label">Roles</label>
+              <MultiSelect
+                options={roleOptions.map((role) => ({ value: role.name, label: roleDisplayLabel(role.name) }))}
+                values={loginRoles}
+                onChange={setLoginRoles}
+                placeholder="Select roles"
+                disabled={createLoginMutation.isPending}
+                ariaLabelledBy="login-roles-label"
+              />
+            </div>
+            <div className="modal-actions">
+              <button type="button" onClick={closeLoginModal} disabled={createLoginMutation.isPending}>Cancel</button>
+              <button type="submit" disabled={createLoginMutation.isPending || loginRoles.length === 0}>
+                {createLoginMutation.isPending ? 'Creating…' : 'Create login'}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
 export function StaffProfilePage() {
   const { staffId } = useParams();
   const [activeTab, setActiveTab] = useState('overview');
@@ -566,12 +763,16 @@ export function StaffProfilePage() {
         <button type="button" className={`tab-button${activeTab === 'appraisals' ? ' active' : ''}`} onClick={() => setActiveTab('appraisals')}>
           Appraisals
         </button>
+        <button type="button" className={`tab-button${activeTab === 'login' ? ' active' : ''}`} onClick={() => setActiveTab('login')}>
+          Login
+        </button>
       </div>
 
       {activeTab === 'overview' && <OverviewTab staff={member} />}
       {activeTab === 'disciplinary' && <DisciplinaryTab staffId={member.id} />}
       {activeTab === 'contracts' && <ContractsTab staffId={member.id} />}
       {activeTab === 'appraisals' && <AppraisalsTab staffId={member.id} />}
+      {activeTab === 'login' && <LoginTab staffId={member.id} member={member} />}
     </div>
   );
 }

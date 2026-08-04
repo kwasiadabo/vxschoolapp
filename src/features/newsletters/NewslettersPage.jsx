@@ -8,6 +8,8 @@ import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { NewsletterIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -151,50 +153,79 @@ export function NewslettersPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Newsletters</h2>
-        <button type="button" onClick={openCreate}>Publish newsletter</button>
-      </div>
-      <p className="dashboard-subhead">
-        Newsletters published by the school — visible to every parent on their portal from the publish date.
-      </p>
-
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : newsletters.length === 0 ? (
-        <p className="cell-muted">No newsletters yet — publish one for parents to see.</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Title</th>
-                <th>Published</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {newsletters.map((n, index) => (
-                <tr key={n.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>{n.title}</td>
-                  <td className="cell-muted">
-                    {formatDate(n.publishedAt)}
-                    {isFuturePublish(n) ? ' (scheduled)' : ''}
-                  </td>
-                  <td>
-                    <div className="row-actions">
-                      <button type="button" onClick={() => openEdit(n)}>Edit</button>
-                      <button type="button" onClick={() => handleDelete(n)}>Remove</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <NewsletterIcon />
         </div>
-      )}
+        <div className="dashboard-hero-body">
+          <h2>Newsletters</h2>
+          <p className="dashboard-subhead">
+            Newsletters published by the school — visible to every parent on their portal from the publish date.
+            Set a future date to schedule one in advance; it stays hidden from parents and marked &quot;scheduled&quot;
+            here until that date arrives.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={openCreate}>Publish newsletter</button>
+        </div>
+      </div>
+
+      <PageCard>
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : newsletters.length === 0 ? (
+            <p className="cell-muted" style={{ padding: '24px' }}>No newsletters yet — publish one for parents to see.</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Published</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {newsletters.map((n, index) => (
+                    <tr key={n.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>{n.title}</td>
+                      <td className="cell-muted">
+                        {formatDate(n.publishedAt)}
+                        {isFuturePublish(n) ? ' (scheduled)' : ''}
+                      </td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-edit"
+                            onClick={() => openEdit(n)}
+                            aria-label={`Edit ${n.title}`}
+                            title="Edit"
+                          >
+                            <PencilIcon />
+                          </button>
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-delete"
+                            onClick={() => handleDelete(n)}
+                            aria-label={`Remove ${n.title}`}
+                            title="Remove"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit newsletter' : 'Publish newsletter'}>
         <form className="modal-form" onSubmit={handleSubmit}>

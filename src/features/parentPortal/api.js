@@ -30,6 +30,11 @@ export async function fetchChildAttendance(studentId, termId) {
   return data;
 }
 
+export async function fetchChildDailyActivities(studentId, termId) {
+  const { data } = await apiClient.get(`/api/v1/parent/children/${studentId}/creche-activities`, { params: { termId } });
+  return data;
+}
+
 export async function fetchChildIncidents(studentId) {
   const { data } = await apiClient.get(`/api/v1/parent/children/${studentId}/incidents`);
   return data;

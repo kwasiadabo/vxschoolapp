@@ -3,6 +3,7 @@ import { fetchStatutorySettings } from './api';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { SetupIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -21,13 +22,19 @@ export function StatutorySettingsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Statutory Settings</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <SetupIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Statutory Settings</h2>
+          <p className="dashboard-subhead">
+            Where SSNIT contributions and PAYE income tax are configured for every payroll run. These are national rates
+            set by SSNIT/the Ghana Revenue Authority, not something each school configures individually — this page is
+            read-only; a VX School platform admin updates the rates here for every school at once.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Where SSNIT contributions and PAYE income tax are configured for every payroll run. These are national rates
-        set by SSNIT/the Ghana Revenue Authority, not something each school configures individually.
-      </p>
 
       {isLoading ? <p>Loading…</p> : isError ? (
         <p className="form-error">{getErrorMessage(error, 'Failed to load statutory settings.')}</p>

@@ -7,6 +7,7 @@ import { fetchIncidentAnalytics } from './api';
 import { CATEGORY_LABELS, SEVERITY_LABELS, ACTION_TYPE_LABELS } from './constants';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
+import { AnalyticsIcon } from '../../app/AppLayout';
 
 // Same validated palette/chrome as BillAnalyticsPage — one shared visual
 // language for every analytics page in this app, not a per-page one-off.
@@ -75,12 +76,18 @@ export function IncidentAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Incident analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <AnalyticsIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Incident analytics</h2>
+          <p className="dashboard-subhead">
+            Incident volume, severity, and disciplinary action trends across students and staff. Choose a date range
+            below to see the breakdown by severity, subject type, and disciplinary action for that period.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Incident volume, severity, and disciplinary action trends across students and staff.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

@@ -12,6 +12,8 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { useAuth } from '../../store/AuthContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { ReceiptIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const CANDIDATE_STATUS_LABELS = {
   PENDING: 'Will be invoiced',
@@ -122,14 +124,20 @@ export function TransportBillingPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Transport Billing</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ReceiptIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Transport Billing</h2>
+          <p className="dashboard-subhead">
+            Generate termly or monthly transport invoices for subscribed students and see what was billed for a period.
+            New subscriptions are billed automatically as soon as they're created. To see who owes money or record a
+            payment, go to <strong>Transport → Debtors</strong> or <strong>Transport → Payments</strong>. Preview a
+            run before generating it to see exactly who&apos;ll be invoiced and how much.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate termly or monthly transport invoices for subscribed students and see what was billed for a period.
-        New subscriptions are billed automatically as soon as they're created. To see who owes money or record a
-        payment, go to <strong>Transport → Debtors</strong> or <strong>Transport → Payments</strong>.
-      </p>
 
       <div className="report-summary-grid">
         <div className="report-stat">
@@ -154,124 +162,130 @@ export function TransportBillingPage() {
         </div>
       </div>
 
-      <div className="fee-amount-scope-row">
-        <div className="form-field">
-          <label htmlFor="billing-cycle-select">Billing cycle</label>
-          <select
-            id="billing-cycle-select"
-            value={billingCycle}
-            onChange={(e) => { setBillingCycle(e.target.value); setTermId(''); }}
-          >
-            <option value="">All students</option>
-            <option value="TERMLY">Termly</option>
-            <option value="MONTHLY">Monthly</option>
-          </select>
-        </div>
-
-        {billingCycle === 'TERMLY' && (
-          <>
+      <PageCard>
+        <PageCard.Header>
+          <div className="fee-amount-scope-row">
             <div className="form-field">
-              <label htmlFor="billing-year-select">Academic year</label>
-              <select id="billing-year-select" value={academicYearId} onChange={(e) => { setAcademicYearId(e.target.value); setTermId(''); }}>
-                <option value="">Select year</option>
-                {academicYears.map((y) => (
-                  <option key={y.id} value={y.id}>{y.name}</option>
+              <label htmlFor="billing-cycle-select">Billing cycle</label>
+              <select
+                id="billing-cycle-select"
+                value={billingCycle}
+                onChange={(e) => { setBillingCycle(e.target.value); setTermId(''); }}
+              >
+                <option value="">All students</option>
+                <option value="TERMLY">Termly</option>
+                <option value="MONTHLY">Monthly</option>
+              </select>
+            </div>
+
+            {billingCycle === 'TERMLY' && (
+              <>
+                <div className="form-field">
+                  <label htmlFor="billing-year-select">Academic year</label>
+                  <select id="billing-year-select" value={academicYearId} onChange={(e) => { setAcademicYearId(e.target.value); setTermId(''); }}>
+                    <option value="">Select year</option>
+                    {academicYears.map((y) => (
+                      <option key={y.id} value={y.id}>{y.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-field">
+                  <label htmlFor="billing-term-select">Term</label>
+                  <select id="billing-term-select" value={termId} onChange={(e) => setTermId(e.target.value)} disabled={!academicYearId}>
+                    <option value="">Select term</option>
+                    {terms.map((t) => (
+                      <option key={t.id} value={t.id}>{t.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
+
+            {billingCycle === 'MONTHLY' && (
+              <>
+                <div className="form-field">
+                  <label htmlFor="billing-month-select">Month</label>
+                  <select id="billing-month-select" value={month} onChange={(e) => setMonth(e.target.value)}>
+                    {MONTHS.map((name, i) => (
+                      <option key={name} value={i + 1}>{name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-field">
+                  <label htmlFor="billing-year-input">Year</label>
+                  <input id="billing-year-input" type="number" value={year} onChange={(e) => setYear(e.target.value)} />
+                </div>
+              </>
+            )}
+
+            <div className="form-field">
+              <label htmlFor="billing-vehicle-filter">Vehicle</label>
+              <select id="billing-vehicle-filter" value={vehicleFilter} onChange={(e) => setVehicleFilter(e.target.value)}>
+                <option value="all">All vehicles</option>
+                {vehicles.map((v) => (
+                  <option key={v.id} value={v.id}>{v.name}</option>
                 ))}
               </select>
             </div>
-            <div className="form-field">
-              <label htmlFor="billing-term-select">Term</label>
-              <select id="billing-term-select" value={termId} onChange={(e) => setTermId(e.target.value)} disabled={!academicYearId}>
-                <option value="">Select term</option>
-                {terms.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
-                ))}
-              </select>
-            </div>
-          </>
-        )}
 
-        {billingCycle === 'MONTHLY' && (
-          <>
-            <div className="form-field">
-              <label htmlFor="billing-month-select">Month</label>
-              <select id="billing-month-select" value={month} onChange={(e) => setMonth(e.target.value)}>
-                {MONTHS.map((name, i) => (
-                  <option key={name} value={i + 1}>{name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-field">
-              <label htmlFor="billing-year-input">Year</label>
-              <input id="billing-year-input" type="number" value={year} onChange={(e) => setYear(e.target.value)} />
-            </div>
-          </>
-        )}
-
-        <div className="form-field">
-          <label htmlFor="billing-vehicle-filter">Vehicle</label>
-          <select id="billing-vehicle-filter" value={vehicleFilter} onChange={(e) => setVehicleFilter(e.target.value)}>
-            <option value="all">All vehicles</option>
-            {vehicles.map((v) => (
-              <option key={v.id} value={v.id}>{v.name}</option>
-            ))}
-          </select>
-        </div>
-
-        {billingCycle && (
-          <div className="form-field">
-            <label>&nbsp;</label>
-            <button type="button" onClick={handlePreview} disabled={!canGenerate}>
-              Preview students to bill
-            </button>
+            {billingCycle && (
+              <div className="form-field">
+                <label>&nbsp;</label>
+                <button type="button" onClick={handlePreview} disabled={!canGenerate}>
+                  Preview students to bill
+                </button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </PageCard.Header>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th><th>Student</th><th>Vehicle</th><th>Cycle</th><th>Period</th><th>Due date</th>
-                <th className="cell-amount">Amount</th><th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, index) => (
-                <tr key={row.invoiceId}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>{row.student?.fullName}</td>
-                  <td className="cell-muted">{row.vehicleName || '—'}</td>
-                  <td className="cell-muted">{row.billingCycle === 'MONTHLY' ? 'Monthly' : 'Termly'}</td>
-                  <td className="cell-muted">{row.periodLabel}</td>
-                  <td className="cell-muted">{formatDate(row.dueDate)}</td>
-                  <td className="cell-amount">{formatGHS(row.amountPesewas)}</td>
-                  <td>
-                    {canReverse && (
-                      <button
-                        type="button"
-                        onClick={() => handleReverse(row)}
-                        disabled={reverseMutation.isPending || row.createdByUserId === user?.id}
-                        title={row.createdByUserId === user?.id ? 'You generated this invoice — ask another authorized user to reverse it' : undefined}
-                      >
-                        Reverse
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="cell-muted">No transport invoices match this filter.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th><th>Student</th><th>Vehicle</th><th>Cycle</th><th>Period</th><th>Due date</th>
+                    <th className="cell-amount">Amount</th><th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, index) => (
+                    <tr key={row.invoiceId}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>{row.student?.fullName}</td>
+                      <td className="cell-muted">{row.vehicleName || '—'}</td>
+                      <td className="cell-muted">{row.billingCycle === 'MONTHLY' ? 'Monthly' : 'Termly'}</td>
+                      <td className="cell-muted">{row.periodLabel}</td>
+                      <td className="cell-muted">{formatDate(row.dueDate)}</td>
+                      <td className="cell-amount">{formatGHS(row.amountPesewas)}</td>
+                      <td>
+                        {canReverse && (
+                          <button
+                            type="button"
+                            onClick={() => handleReverse(row)}
+                            disabled={reverseMutation.isPending || row.createdByUserId === user?.id}
+                            title={row.createdByUserId === user?.id ? 'You generated this invoice — ask another authorized user to reverse it' : undefined}
+                          >
+                            Reverse
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {rows.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="cell-muted">No transport invoices match this filter.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal open={showPreview} onClose={() => setShowPreview(false)} title="Students affected by this bill generation" wide>
         {previewLoading || !preview ? (

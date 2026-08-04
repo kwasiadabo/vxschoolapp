@@ -7,6 +7,7 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { FolderIcon } from '../../app/AppLayout';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const daysAgo = (n) => {
@@ -80,13 +81,18 @@ export function InventoryReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Inventory Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <FolderIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Inventory Report</h2>
+          <p className="dashboard-subhead">
+            Generate a printable, downloadable PDF report of inventory requests over a date range, optionally scoped to
+            one item or status. Useful for reconciling what actually left the store against what was requested.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate a printable, downloadable PDF report of inventory requests over a date range, optionally scoped to
-        one item or status.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

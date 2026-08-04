@@ -144,7 +144,7 @@ export function StudentProfilePage() {
       <Link to="/admin/students/directory" className="back-link">← Back to Directory</Link>
 
       <div className="student-profile">
-        <span className="avatar avatar-lg">
+        <span className="avatar avatar-lg student-profile-photo">
           {student.photoUrl ? <img src={student.photoUrl} alt="" /> : student.fullName.charAt(0)}
         </span>
         <h3>{student.fullName}</h3>
@@ -321,7 +321,8 @@ export function StudentProfilePage() {
         <form className="modal-form" onSubmit={handleSaveDiscount}>
           <p className="dashboard-subhead">
             Applies to this student&apos;s term fees every time bills are generated, until removed. Overrides the
-            sibling discount for this student — only one of the two ever applies.
+            sibling discount for this student — only one of the two ever applies. Set it as a percentage or a
+            fixed amount, whichever fits the reason for the discount.
           </p>
           <div className="form-field">
             <label htmlFor="discount-type">Type</label>

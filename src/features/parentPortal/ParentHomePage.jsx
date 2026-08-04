@@ -1,56 +1,58 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { fetchChildren, fetchParentAnnouncements, fetchParentNewsletters } from './api';
+import { fetchChildren, fetchParentIssues } from './api';
+import { fetchNotifications } from '../notifications/api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { useAuth } from '../../store/AuthContext';
 import { formatDate } from '../../lib/formatDate';
-import { renderMiniMarkdown } from '../../lib/miniMarkdown';
+import { UsersIcon, AnnouncementIcon, NewsletterIcon, IssueIcon, NotificationIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
-const ACCENTS = ['blue', 'violet', 'amber', 'green'];
-const RECENT_COUNT = 2;
 
-function firstName(fullName) {
-  return (fullName || '').trim().split(/\s+/)[0] || '';
+function timeGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 5) return 'Still up';
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
 }
 
-function AnnouncementIcon() {
+function ArrowIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M3 10v4a1 1 0 0 0 1 1h2l4.5 4V5L6 9H4a1 1 0 0 0-1 1Zm14.5-3a5 5 0 0 1 0 10M15 9.5a2.5 2.5 0 0 1 0 5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-function ChevronIcon() {
+function DeviceIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="6" y="2.5" width="12" height="19" rx="2.2" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M10.5 18.2h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M9 8.5l2.2 2.2L15 6.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export function ParentHomePage() {
-  const [showOlder, setShowOlder] = useState(false);
   const { user } = useAuth();
-  const { data: children = EMPTY_ARRAY } = useQuery({ queryKey: ['parent-children'], queryFn: fetchChildren });
-  const { data: announcements = EMPTY_ARRAY, isLoading } = useQuery({
-    queryKey: ['parent-announcements'],
-    queryFn: fetchParentAnnouncements,
-  });
 
-  const { data: newsletters = EMPTY_ARRAY } = useQuery({
-    queryKey: ['parent-newsletters'],
-    queryFn: fetchParentNewsletters,
-  });
-  const latestNewsletter = newsletters[0];
+  // Live clock next to the greeting, ticking every second.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const { data: children = EMPTY_ARRAY } = useQuery({ queryKey: ['parent-children'], queryFn: fetchChildren });
+
+  const { data: issues = EMPTY_ARRAY } = useQuery({ queryKey: ['parent-issues'], queryFn: fetchParentIssues });
+  const unreadIssueCount = issues.filter((issue) => issue.hasUnreadReply).length;
+
+  const { data: notifications = EMPTY_ARRAY } = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications });
+  const unreadNotificationCount = notifications.filter((n) => !n.isRead).length;
 
   const { data: academicYears = EMPTY_ARRAY } = useQuery({ queryKey: ['academic-years'], queryFn: fetchAcademicYears });
   const currentYear = academicYears.find((y) => y.isCurrent);
@@ -61,109 +63,110 @@ export function ParentHomePage() {
   });
   const currentTerm = terms.find((t) => t.isCurrent);
 
-  const recentAnnouncements = announcements.slice(0, RECENT_COUNT);
-  const olderAnnouncements = announcements.slice(RECENT_COUNT);
+  const totalUnread = unreadIssueCount + unreadNotificationCount;
+  const statusLine = totalUnread > 0
+    ? `You have ${totalUnread} update${totalUnread === 1 ? '' : 's'} waiting for you below.`
+    : `You're all caught up at ${user?.schoolName || 'your school'}.`;
+
+  const tiles = [
+    {
+      to: '/parent/children',
+      accent: 'red',
+      icon: <UsersIcon />,
+      label: 'My Children',
+      description: 'Profiles, report cards, bills, and attendance for each child.',
+      badge: children.length,
+    },
+    {
+      to: '/parent/announcements',
+      accent: 'teal',
+      icon: <AnnouncementIcon />,
+      label: 'Announcements',
+      description: 'Notices and updates posted by your school.',
+    },
+    {
+      to: '/parent/newsletters',
+      accent: 'blue',
+      icon: <NewsletterIcon />,
+      label: 'Newsletters',
+      description: 'Newsletters published by your school, newest first.',
+    },
+    {
+      to: '/parent/issues',
+      accent: 'orange',
+      icon: <IssueIcon />,
+      label: 'Issues',
+      description: 'Raise a concern or follow up on a reply from the school.',
+      badge: unreadIssueCount,
+    },
+    {
+      to: '/parent/notifications',
+      accent: 'slate',
+      icon: <NotificationIcon />,
+      label: 'Notifications',
+      description: 'Your own in-app alerts and reminders.',
+      badge: unreadNotificationCount,
+    },
+  ];
 
   return (
     <div>
-      <div className="parent-hero">
-        <div className="parent-hero-decor" aria-hidden="true" />
-        <div className="parent-hero-content">
-          <div className="parent-hero-copy">
-            <h2 className="parent-hero-title">Welcome back{user?.fullName ? `, ${firstName(user.fullName)}` : ''}</h2>
-            <p className="parent-hero-subtitle">
-              Stay up to date with {user?.schoolName || 'your school'}.
-            </p>
-            {(currentYear || currentTerm) && (
-              <div className="parent-hero-term">
-                {currentTerm && <span className="chip chip-blue">{currentTerm.name}</span>}
-                {currentYear && <span className="chip chip-violet">{currentYear.name}</span>}
-              </div>
-            )}
-          </div>
-          <Link to="/parent/children" className="parent-hero-cta">
-            My Children
-            {children.length > 0 && <span className="parent-hero-cta-count">{children.length}</span>}
-          </Link>
-        </div>
-      </div>
-
-      {latestNewsletter && (
-        <>
-          <div className="page-header-row parent-section-header">
-            <h3>Newsletter</h3>
-            <Link to="/parent/newsletters">View all</Link>
-          </div>
-          <article className="announcement-card announcement-card-violet">
-            <div className="announcement-card-main">
-              <div className="announcement-card-head">
-                <h4>{latestNewsletter.title}</h4>
-                <time className="announcement-date">{formatDate(latestNewsletter.publishedAt)}</time>
-              </div>
-              <div className="announcement-body">{renderMiniMarkdown(latestNewsletter.body)}</div>
+      <div className="parent-dashboard-greeting">
+        <span className="avatar parent-dashboard-avatar" aria-hidden="true">
+          {(user?.fullName || '?').charAt(0)}
+        </span>
+        <div>
+          <h2 className="parent-dashboard-greeting-title">
+            {timeGreeting()}{user?.fullName ? `, ${user.fullName}` : ''}
+          </h2>
+          <p className="parent-dashboard-greeting-subtitle">{statusLine}</p>
+          {(currentYear || currentTerm) && (
+            <div className="parent-hero-term">
+              {currentTerm && <span className="chip chip-blue">{currentTerm.name}</span>}
+              {currentYear && <span className="chip chip-violet">{currentYear.name}</span>}
             </div>
-          </article>
-        </>
-      )}
+          )}
+        </div>
 
-      <div className="page-header-row parent-section-header">
-        <h3>Announcements</h3>
+        <div className="parent-dashboard-clock">
+          <span className="parent-dashboard-clock-date">{formatDate(now)}</span>
+          <span className="parent-dashboard-clock-time">
+            {now.toLocaleTimeString([], {
+              hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true,
+            })}
+          </span>
+        </div>
       </div>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : announcements.length === 0 ? (
-        <div className="announcement-empty">
-          <p>No announcements from the school yet.</p>
-          <p className="cell-muted">Newsletters and notices posted by your school will appear here.</p>
+      <div className="parent-portal-banner">
+        <span className="parent-portal-banner-icon" aria-hidden="true">
+          <DeviceIcon />
+        </span>
+        <div>
+          <h3 className="parent-portal-banner-title">Everything about your child, updated the moment it happens</h3>
+          <p className="parent-portal-banner-body">
+            No more waiting for a printed report card, bill, or notice to come home in a school bag. Your Parent
+            Portal is updated the moment your school publishes something — open My Children for report cards,
+            bills, and attendance, Announcements and Newsletters for school updates, and Notifications for
+            reminders, any time, from any device.
+          </p>
         </div>
-      ) : (
-        <>
-          <div className="announcement-feed">
-            {recentAnnouncements.map((a, index) => {
-              const accent = ACCENTS[index % ACCENTS.length];
-              return (
-                <article key={a.id} className={`announcement-card announcement-card-${accent}`}>
-                  <span className={`announcement-icon chip chip-${accent}`}>
-                    <AnnouncementIcon />
-                  </span>
-                  <div className="announcement-card-main">
-                    <div className="announcement-card-head">
-                      <h4>{a.title}</h4>
-                      <time className="announcement-date">{formatDate(a.createdAt)}</time>
-                    </div>
-                    <p className="announcement-body">{a.body}</p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+      </div>
 
-          {olderAnnouncements.length > 0 && (
-            <>
-              <button
-                type="button"
-                className={`announcement-older-toggle${showOlder ? ' open' : ''}`}
-                onClick={() => setShowOlder((v) => !v)}
-              >
-                {showOlder ? 'Hide' : `Show ${olderAnnouncements.length} earlier`} announcement{olderAnnouncements.length === 1 ? '' : 's'}
-                <ChevronIcon />
-              </button>
-
-              {showOlder && (
-                <div className="announcement-older-list">
-                  {olderAnnouncements.map((a) => (
-                    <div key={a.id} className="announcement-older-row">
-                      <h5>{a.title}</h5>
-                      <time className="announcement-date">{formatDate(a.createdAt)}</time>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </>
-      )}
+      <div className="portal-tile-grid">
+        {tiles.map((tile) => (
+          <Link key={tile.to} to={tile.to} className={`portal-tile portal-tile-${tile.accent}`}>
+            {!!tile.badge && <span className="portal-tile-badge">{tile.badge}</span>}
+            <span className="portal-tile-icon" aria-hidden="true">{tile.icon}</span>
+            <span className="portal-tile-label">{tile.label}</span>
+            <p className="portal-tile-desc">{tile.description}</p>
+            <span className="portal-tile-view">
+              View
+              <ArrowIcon />
+            </span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

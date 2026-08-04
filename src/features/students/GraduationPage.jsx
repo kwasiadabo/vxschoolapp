@@ -7,6 +7,8 @@ import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { GraduationIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -96,66 +98,79 @@ export function GraduationPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Graduation</h2>
-      </div>
-      <p className="dashboard-subhead">
-        JHS 3 students — whichever class(es) are flagged as the graduating class in Classes settings.
-      </p>
-
-      <div className="table-toolbar">
-        <label className="form-field-inline-label">
-          Academic year
-          <select value={academicYearId} onChange={(e) => setAcademicYearId(e.target.value)}>
-            {academicYears.map((y) => (
-              <option key={y.id} value={y.id}>{y.name}</option>
-            ))}
-          </select>
-        </label>
-        <button type="button" onClick={openDateModal} disabled={selectedIds.length === 0}>
-          Graduate selected ({selectedIds.length})
-        </button>
-      </div>
-
-      {graduatingClasses.length === 0 ? (
-        <p className="cell-muted">
-          No class is flagged as the graduating class yet. Set this on the JHS 3 class in{' '}
-          <Link to="/admin/classes">Classes settings</Link> first.
-        </p>
-      ) : isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th><input type="checkbox" checked={allSelected} onChange={toggleSelectAll} disabled={cohort.length === 0} /></th>
-                <th>#</th><th>Student #</th><th>Name</th><th>Class</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cohort.map((a, index) => (
-                <tr key={a.studentId}>
-                  <td>
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.includes(a.studentId)}
-                      onChange={() => toggleOne(a.studentId)}
-                    />
-                  </td>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td className="cell-muted">{a.Student?.studentNumber}</td>
-                  <td>{a.Student?.fullName}</td>
-                  <td className="cell-muted">{classNameById.get(a.classId) || '—'}</td>
-                </tr>
-              ))}
-              {cohort.length === 0 && (
-                <tr><td colSpan={5} className="cell-muted">No active JHS 3 students found for this academic year.</td></tr>
-              )}
-            </tbody>
-          </table>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <GraduationIcon />
         </div>
-      )}
+        <div className="dashboard-hero-body">
+          <h2>Graduation</h2>
+          <p className="dashboard-subhead">
+            JHS 3 students — whichever class(es) are flagged as the graduating class in Classes settings. Select who
+            actually graduated and pick the effective date; graduating a student sets their status and removes them
+            from the active roster.
+          </p>
+        </div>
+      </div>
+
+      <PageCard>
+        <PageCard.Header>
+          <div className="table-toolbar">
+            <label className="form-field-inline-label">
+              Academic year
+              <select value={academicYearId} onChange={(e) => setAcademicYearId(e.target.value)}>
+                {academicYears.map((y) => (
+                  <option key={y.id} value={y.id}>{y.name}</option>
+                ))}
+              </select>
+            </label>
+            <button type="button" onClick={openDateModal} disabled={selectedIds.length === 0}>
+              Graduate selected ({selectedIds.length})
+            </button>
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {graduatingClasses.length === 0 ? (
+            <p className="cell-muted" style={{ padding: '24px' }}>
+              No class is flagged as the graduating class yet. Set this on the JHS 3 class in{' '}
+              <Link to="/admin/classes">Classes settings</Link> first.
+            </p>
+          ) : isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th><input type="checkbox" checked={allSelected} onChange={toggleSelectAll} disabled={cohort.length === 0} /></th>
+                    <th>#</th><th>Student #</th><th>Name</th><th>Class</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cohort.map((a, index) => (
+                    <tr key={a.studentId}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(a.studentId)}
+                          onChange={() => toggleOne(a.studentId)}
+                        />
+                      </td>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td className="cell-muted">{a.Student?.studentNumber}</td>
+                      <td>{a.Student?.fullName}</td>
+                      <td className="cell-muted">{classNameById.get(a.classId) || '—'}</td>
+                    </tr>
+                  ))}
+                  {cohort.length === 0 && (
+                    <tr><td colSpan={5} className="cell-muted">No active JHS 3 students found for this academic year.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal open={dateModalOpen} onClose={() => setDateModalOpen(false)} title="Graduate students">
         <form className="modal-form" onSubmit={handleSubmitGraduation}>

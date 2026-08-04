@@ -15,6 +15,7 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { AssignmentIcon, TrashIcon } from '../../app/AppLayout';
 
 const emptyClassTeacherForm = { classId: '', staffId: '' };
 const emptySubjectTeacherForm = { classId: '', subjectId: '', staffId: '' };
@@ -23,8 +24,12 @@ export function TeacherAssignmentsPage() {
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
-  const [classTeacherForm, setClassTeacherForm] = useState(emptyClassTeacherForm);
-  const [subjectTeacherForm, setSubjectTeacherForm] = useState(emptySubjectTeacherForm);
+  const [classTeacherForm, setClassTeacherForm] = useState(
+    emptyClassTeacherForm,
+  );
+  const [subjectTeacherForm, setSubjectTeacherForm] = useState(
+    emptySubjectTeacherForm,
+  );
 
   const { data: classes = [] } = useQuery({
     queryKey: ['classes'],
@@ -41,22 +46,34 @@ export function TeacherAssignmentsPage() {
     queryFn: () => fetchStaff('ACTIVE'),
   });
 
-  const { data: classTeachers = [], isLoading: classTeachersLoading } = useQuery({
-    queryKey: ['class-teachers'],
-    queryFn: fetchClassTeachers,
-  });
+  const { data: classTeachers = [], isLoading: classTeachersLoading } =
+    useQuery({
+      queryKey: ['class-teachers'],
+      queryFn: fetchClassTeachers,
+    });
 
-  const { data: subjectTeachers = [], isLoading: subjectTeachersLoading } = useQuery({
-    queryKey: ['subject-teachers'],
-    queryFn: fetchSubjectTeachers,
-  });
+  const { data: subjectTeachers = [], isLoading: subjectTeachersLoading } =
+    useQuery({
+      queryKey: ['subject-teachers'],
+      queryFn: fetchSubjectTeachers,
+    });
 
   const teachingStaffOptions = useMemo(
-    () => staff.filter((member) => member.staffType === 'TEACHING').map((member) => ({ value: member.id, label: member.fullName })),
+    () =>
+      staff
+        .filter((member) => member.staffType === 'TEACHING')
+        .map((member) => ({ value: member.id, label: member.fullName })),
     [staff],
   );
-  const classOptions = useMemo(() => classes.map((klass) => ({ value: klass.id, label: klass.name })), [classes]);
-  const subjectOptions = useMemo(() => subjects.map((subject) => ({ value: subject.id, label: subject.name })), [subjects]);
+  const classOptions = useMemo(
+    () => classes.map((klass) => ({ value: klass.id, label: klass.name })),
+    [classes],
+  );
+  const subjectOptions = useMemo(
+    () =>
+      subjects.map((subject) => ({ value: subject.id, label: subject.name })),
+    [subjects],
+  );
 
   const addClassTeacherMutation = useMutation({
     mutationFn: addClassTeacher,
@@ -138,10 +155,24 @@ export function TeacherAssignmentsPage() {
 
   return (
     <div>
-      <h2>Class Teacher Assignment</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <AssignmentIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Class Teacher/Subject Teacher Assignment</h2>
+          <p className="dashboard-subhead">
+            Assign a class teacher to each class, and a subject teacher to each subject within a class —
+            both drive who shows up across attendance, assessment, and reporting for that class or subject.
+          </p>
+        </div>
+      </div>
 
+      <div className="import-section-card assignment-card">
       <h3>Class teachers</h3>
-      <p className="cell-muted">Assign one or more teachers to a class as class teacher.</p>
+      <p className="cell-muted">
+        Assign one or more teachers to a class as class teacher.
+      </p>
 
       <form className="inline-form" onSubmit={handleAddClassTeacher}>
         <div className="form-field">
@@ -149,7 +180,9 @@ export function TeacherAssignmentsPage() {
           <SearchableSelect
             options={classOptions}
             value={classTeacherForm.classId}
-            onChange={(classId) => setClassTeacherForm({ ...classTeacherForm, classId })}
+            onChange={(classId) =>
+              setClassTeacherForm({ ...classTeacherForm, classId })
+            }
             placeholder="Select class"
             disabled={addClassTeacherMutation.isPending}
             ariaLabelledBy="class-teacher-class-label"
@@ -160,7 +193,9 @@ export function TeacherAssignmentsPage() {
           <SearchableSelect
             options={teachingStaffOptions}
             value={classTeacherForm.staffId}
-            onChange={(staffId) => setClassTeacherForm({ ...classTeacherForm, staffId })}
+            onChange={(staffId) =>
+              setClassTeacherForm({ ...classTeacherForm, staffId })
+            }
             placeholder="Select teacher"
             disabled={addClassTeacherMutation.isPending}
             ariaLabelledBy="class-teacher-teacher-label"
@@ -168,45 +203,74 @@ export function TeacherAssignmentsPage() {
         </div>
         <button
           type="submit"
-          disabled={addClassTeacherMutation.isPending || !classTeacherForm.classId || !classTeacherForm.staffId}
+          disabled={
+            addClassTeacherMutation.isPending ||
+            !classTeacherForm.classId ||
+            !classTeacherForm.staffId
+          }
         >
           Assign
         </button>
       </form>
 
-      {classTeachersLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Class</th><th>Teacher</th><th></th></tr>
-            </thead>
-            <tbody>
-              {classTeachers.map((assignment, index) => (
-                <tr key={assignment.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>{assignment.Class?.name || '—'}</td>
-                  <td>{assignment.Staff?.fullName || '—'}</td>
-                  <td>
-                    <div className="row-actions">
-                      <button type="button" onClick={() => handleRemoveClassTeacher(assignment)}>Remove</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {classTeachers.length === 0 && (
+      <details className="assignment-list-group">
+        <summary>
+          Class teacher assignments
+          {!classTeachersLoading && ` (${classTeachers.length})`}
+        </summary>
+        {classTeachersLoading ? (
+          <p>Loading…</p>
+        ) : (
+          <div className="table-scroll">
+            <table>
+              <thead>
                 <tr>
-                  <td colSpan={4} className="cell-muted">No class teachers assigned yet.</td>
+                  <th>#</th>
+                  <th>Class</th>
+                  <th>Teacher</th>
+                  <th></th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {classTeachers.map((assignment, index) => (
+                  <tr key={assignment.id}>
+                    <td className="cell-muted">{index + 1}</td>
+                    <td>{assignment.Class?.name || '—'}</td>
+                    <td>{assignment.Staff?.fullName || '—'}</td>
+                    <td>
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-delete"
+                          onClick={() => handleRemoveClassTeacher(assignment)}
+                          aria-label={`Remove ${assignment.Staff?.fullName || 'teacher'}`}
+                          title="Remove"
+                        >
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {classTeachers.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="cell-muted">
+                      No class teachers assigned yet.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </details>
+      </div>
 
+      <div className="import-section-card assignment-card">
       <h3>Subject teachers</h3>
-      <p className="cell-muted">Assign a teacher to a subject for a particular class.</p>
+      <p className="cell-muted">
+        Assign a teacher to a subject for a particular class.
+      </p>
 
       <form className="inline-form" onSubmit={handleAssignSubjectTeacher}>
         <div className="form-field">
@@ -214,7 +278,9 @@ export function TeacherAssignmentsPage() {
           <SearchableSelect
             options={classOptions}
             value={subjectTeacherForm.classId}
-            onChange={(classId) => setSubjectTeacherForm({ ...subjectTeacherForm, classId })}
+            onChange={(classId) =>
+              setSubjectTeacherForm({ ...subjectTeacherForm, classId })
+            }
             placeholder="Select class"
             disabled={assignSubjectTeacherMutation.isPending}
             ariaLabelledBy="subject-teacher-class-label"
@@ -225,7 +291,9 @@ export function TeacherAssignmentsPage() {
           <SearchableSelect
             options={subjectOptions}
             value={subjectTeacherForm.subjectId}
-            onChange={(subjectId) => setSubjectTeacherForm({ ...subjectTeacherForm, subjectId })}
+            onChange={(subjectId) =>
+              setSubjectTeacherForm({ ...subjectTeacherForm, subjectId })
+            }
             placeholder="Select subject"
             disabled={assignSubjectTeacherMutation.isPending}
             ariaLabelledBy="subject-teacher-subject-label"
@@ -236,7 +304,9 @@ export function TeacherAssignmentsPage() {
           <SearchableSelect
             options={teachingStaffOptions}
             value={subjectTeacherForm.staffId}
-            onChange={(staffId) => setSubjectTeacherForm({ ...subjectTeacherForm, staffId })}
+            onChange={(staffId) =>
+              setSubjectTeacherForm({ ...subjectTeacherForm, staffId })
+            }
             placeholder="Select teacher"
             disabled={assignSubjectTeacherMutation.isPending}
             ariaLabelledBy="subject-teacher-teacher-label"
@@ -255,37 +325,60 @@ export function TeacherAssignmentsPage() {
         </button>
       </form>
 
-      {subjectTeachersLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Class</th><th>Subject</th><th>Teacher</th><th></th></tr>
-            </thead>
-            <tbody>
-              {subjectTeachers.map((assignment, index) => (
-                <tr key={assignment.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>{assignment.Class?.name || '—'}</td>
-                  <td>{assignment.Subject?.name || '—'}</td>
-                  <td>{assignment.Staff?.fullName || '—'}</td>
-                  <td>
-                    <div className="row-actions">
-                      <button type="button" onClick={() => handleRemoveSubjectTeacher(assignment)}>Remove</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {subjectTeachers.length === 0 && (
+      <details className="assignment-list-group">
+        <summary>
+          Subject teacher assignments
+          {!subjectTeachersLoading && ` (${subjectTeachers.length})`}
+        </summary>
+        {subjectTeachersLoading ? (
+          <p>Loading…</p>
+        ) : (
+          <div className="table-scroll">
+            <table>
+              <thead>
                 <tr>
-                  <td colSpan={5} className="cell-muted">No subject teacher assignments yet.</td>
+                  <th>#</th>
+                  <th>Class</th>
+                  <th>Subject</th>
+                  <th>Teacher</th>
+                  <th></th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {subjectTeachers.map((assignment, index) => (
+                  <tr key={assignment.id}>
+                    <td className="cell-muted">{index + 1}</td>
+                    <td>{assignment.Class?.name || '—'}</td>
+                    <td>{assignment.Subject?.name || '—'}</td>
+                    <td>{assignment.Staff?.fullName || '—'}</td>
+                    <td>
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-delete"
+                          onClick={() => handleRemoveSubjectTeacher(assignment)}
+                          aria-label={`Remove ${assignment.Staff?.fullName || 'teacher'}`}
+                          title="Remove"
+                        >
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {subjectTeachers.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="cell-muted">
+                      No subject teacher assignments yet.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </details>
     </div>
+  </div>
   );
 }

@@ -14,6 +14,10 @@ import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import {
+  LeviesIcon, EyeIcon, PencilIcon, CloseIcon, RepeatIcon, TrashIcon,
+} from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -241,15 +245,22 @@ export function LeviesPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Levies</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <LeviesIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Levies</h2>
+          <p className="dashboard-subhead">
+            Arbitrary, scoped, time-bound fees — graduation fee, canteen fee, trip levy, and the like. Collection here is
+            kept separate from school fees. Set a one-time or recurring frequency and which students it applies to,
+            then collect payments from the Collect Payments page.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Arbitrary, scoped, time-bound fees — graduation fee, canteen fee, trip levy, and the like. Collection here is
-        kept separate from school fees.
-      </p>
 
-      <form className="modal-form modal-form-grid" onSubmit={handleSubmit}>
+      <form className="page-card" onSubmit={handleSubmit}>
+        <PageCard.Body className="modal-form-grid">
         <div className="form-field">
           <label htmlFor="levy-name">Name</label>
           <input
@@ -431,90 +442,143 @@ export function LeviesPage() {
           )}
         </div>
 
-        <div className="modal-actions">
-          {editingLevyId && (
-            <button type="button" onClick={resetForm} disabled={isSaving}>Cancel edit</button>
-          )}
-          <button type="submit" disabled={isSaving || !form.name.trim() || !form.academicYearId || !form.amountPesewas}>
-            {isSaving ? 'Saving…' : editingLevyId ? 'Save changes' : 'Create levy'}
-          </button>
-        </div>
+        </PageCard.Body>
+
+        <PageCard.Footer>
+          <div className="modal-actions">
+            {editingLevyId && (
+              <button type="button" onClick={resetForm} disabled={isSaving}>Cancel edit</button>
+            )}
+            <button type="submit" disabled={isSaving || !form.name.trim() || !form.academicYearId || !form.amountPesewas}>
+              {isSaving ? 'Saving…' : editingLevyId ? 'Save changes' : 'Create levy'}
+            </button>
+          </div>
+        </PageCard.Footer>
       </form>
 
-      <div className="page-header-row">
-        <h3>Existing levies</h3>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="all">All statuses</option>
-          <option value="ACTIVE">Active</option>
-          <option value="CLOSED">Closed</option>
-        </select>
-      </div>
+      <PageCard>
+        <PageCard.Header>
+          <div className="page-header-row">
+            <h3>Existing levies</h3>
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              <option value="all">All statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="CLOSED">Closed</option>
+            </select>
+          </div>
+        </PageCard.Header>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Scope</th>
-                <th>Frequency</th>
-                <th>Window</th>
-                <th>Status</th>
-                <th className="cell-amount">Expected</th>
-                <th className="cell-amount">Collected</th>
-                <th className="cell-amount">Outstanding</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredLevies.map((levy, index) => (
-                <tr key={levy.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>
-                    <button type="button" className="link-button" onClick={() => navigate(`/admin/levies/${levy.id}`)}>
-                      {levy.name}
-                    </button>
-                    {levy.description && <div className="cell-muted">{levy.description}</div>}
-                  </td>
-                  <td>{TARGET_TYPE_LABELS[levy.targetType]}</td>
-                  <td className="cell-muted">{FREQUENCY_LABELS[levy.frequency] || FREQUENCY_LABELS.ONE_TIME}</td>
-                  <td className="cell-muted">
-                    {levy.startDate ? formatDate(levy.startDate) : '—'} – {levy.dueDate ? formatDate(levy.dueDate) : '—'}
-                  </td>
-                  <td>
-                    <span className={`badge ${levy.status === 'ACTIVE' ? 'badge-status-active' : 'badge-status-closed'}`}>
-                      {levy.status === 'ACTIVE' ? 'Active' : 'Closed'}
-                    </span>
-                  </td>
-                  <td className="cell-amount">{formatGHS(levy.summary.totalExpectedPesewas)}</td>
-                  <td className="cell-amount">{formatGHS(levy.summary.totalCollectedPesewas)}</td>
-                  <td className="cell-amount">{formatGHS(levy.summary.totalOutstandingPesewas)}</td>
-                  <td>
-                    <div className="row-actions">
-                      <button type="button" onClick={() => navigate(`/admin/levies/${levy.id}`)}>Collection</button>
-                      <button type="button" onClick={() => setEditingLevyId(levy.id)}>Edit</button>
-                      {levy.status === 'ACTIVE' ? (
-                        <button type="button" onClick={() => closeMutation.mutate(levy.id)} disabled={closeMutation.isPending}>Close</button>
-                      ) : (
-                        <button type="button" onClick={() => reopenMutation.mutate(levy.id)} disabled={reopenMutation.isPending}>Reopen</button>
-                      )}
-                      <button type="button" onClick={() => handleDelete(levy)} disabled={deleteMutation.isPending}>Delete</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredLevies.length === 0 && (
-                <tr>
-                  <td colSpan={10} className="cell-muted">No levies yet — create one above.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Scope</th>
+                    <th>Frequency</th>
+                    <th>Window</th>
+                    <th>Status</th>
+                    <th className="cell-amount">Expected</th>
+                    <th className="cell-amount">Collected</th>
+                    <th className="cell-amount">Outstanding</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredLevies.map((levy, index) => (
+                    <tr key={levy.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>
+                        <button type="button" className="link-button" onClick={() => navigate(`/admin/levies/${levy.id}`)}>
+                          {levy.name}
+                        </button>
+                        {levy.description && <div className="cell-muted">{levy.description}</div>}
+                      </td>
+                      <td>{TARGET_TYPE_LABELS[levy.targetType]}</td>
+                      <td className="cell-muted">{FREQUENCY_LABELS[levy.frequency] || FREQUENCY_LABELS.ONE_TIME}</td>
+                      <td className="cell-muted">
+                        {levy.startDate ? formatDate(levy.startDate) : '—'} – {levy.dueDate ? formatDate(levy.dueDate) : '—'}
+                      </td>
+                      <td>
+                        <span className={`badge ${levy.status === 'ACTIVE' ? 'badge-status-active' : 'badge-status-closed'}`}>
+                          {levy.status === 'ACTIVE' ? 'Active' : 'Closed'}
+                        </span>
+                      </td>
+                      <td className="cell-amount">{formatGHS(levy.summary.totalExpectedPesewas)}</td>
+                      <td className="cell-amount">{formatGHS(levy.summary.totalCollectedPesewas)}</td>
+                      <td className="cell-amount">{formatGHS(levy.summary.totalOutstandingPesewas)}</td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-view"
+                            onClick={() => navigate(`/admin/levies/${levy.id}`)}
+                            aria-label={`View collection for ${levy.name}`}
+                            title="Collection"
+                          >
+                            <EyeIcon />
+                          </button>
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-edit"
+                            onClick={() => setEditingLevyId(levy.id)}
+                            aria-label={`Edit ${levy.name}`}
+                            title="Edit"
+                          >
+                            <PencilIcon />
+                          </button>
+                          {levy.status === 'ACTIVE' ? (
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-void"
+                              onClick={() => closeMutation.mutate(levy.id)}
+                              disabled={closeMutation.isPending}
+                              aria-label={`Close ${levy.name}`}
+                              title="Close"
+                            >
+                              <CloseIcon />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-reactivate"
+                              onClick={() => reopenMutation.mutate(levy.id)}
+                              disabled={reopenMutation.isPending}
+                              aria-label={`Reopen ${levy.name}`}
+                              title="Reopen"
+                            >
+                              <RepeatIcon />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-delete"
+                            onClick={() => handleDelete(levy)}
+                            disabled={deleteMutation.isPending}
+                            aria-label={`Delete ${levy.name}`}
+                            title="Delete"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredLevies.length === 0 && (
+                    <tr>
+                      <td colSpan={10} className="cell-muted">No levies yet — create one above.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

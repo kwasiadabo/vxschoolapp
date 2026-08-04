@@ -13,6 +13,10 @@ import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import {
+  RepeatIcon, CashIcon, PersonExitIcon, TrashIcon,
+} from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -244,16 +248,22 @@ export function TransportSubscriptionsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Transport Subscriptions</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <RepeatIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Transport Subscriptions</h2>
+          <p className="dashboard-subhead">
+            Check one or more students and subscribe them all to a bus or van set up under Vehicles. A new subscription
+            starts <strong>Awaiting payment</strong> — right after assigning, you'll go straight into taking payment for
+            it; the status only becomes <strong>Subscribed</strong>, holding a seat and appearing on the roster, once
+            that's paid in full. Assigning a student already subscribed moves them instead of creating a duplicate. To
+            see who's actually riding, use <strong>Transport → Roster</strong>. Withdrawing a student here frees up
+            their seat for someone else.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Check one or more students and subscribe them all to a bus or van set up under Vehicles. A new subscription
-        starts <strong>Awaiting payment</strong> — right after assigning, you'll go straight into taking payment for
-        it; the status only becomes <strong>Subscribed</strong>, holding a seat and appearing on the roster, once
-        that's paid in full. Assigning a student already subscribed moves them instead of creating a duplicate. To
-        see who's actually riding, use <strong>Transport → Roster</strong>.
-      </p>
 
       <div className="report-summary-grid">
         <div className="report-stat">
@@ -274,200 +284,232 @@ export function TransportSubscriptionsPage() {
         </div>
       </div>
 
-      <form className="modal-form modal-form-grid" onSubmit={handleAssign}>
-        <div className="form-field">
-          <label htmlFor="transport-student-class-filter">Filter students by class</label>
-          <select
-            id="transport-student-class-filter"
-            value={studentClassFilter}
-            onChange={(e) => setStudentClassFilter(e.target.value)}
-            disabled={assignMutation.isPending}
-          >
-            <option value="all">All classes</option>
-            {classOptions.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label id="transport-students-label">Students</label>
-          <MultiSelect
-            options={studentOptionsForAssign}
-            values={form.studentIds}
-            onChange={(ids) => setForm({ ...form, studentIds: ids })}
-            placeholder="Select students"
-            disabled={assignMutation.isPending}
-            ariaLabelledBy="transport-students-label"
-            searchable
-          />
-        </div>
-        <div className="form-field form-field-span-2">
-          <SelectedList
-            title="Selected students"
-            items={selectedStudents}
-            onRemove={removeSelectedStudent}
-            onClearAll={clearSelectedStudents}
-            emptyText="No students checked yet — use the field above to select some."
-          />
-        </div>
-        <div className="form-field">
-          <label id="transport-vehicle-label">Vehicle</label>
-          <SearchableSelect
-            options={vehicleOptions}
-            value={form.vehicleId}
-            onChange={(id) => setForm({ ...form, vehicleId: id, pickupPointId: '' })}
-            placeholder="Select vehicle"
-            disabled={assignMutation.isPending}
-            ariaLabelledBy="transport-vehicle-label"
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="transport-pickup-point">Pickup point (optional)</label>
-          <select
-            id="transport-pickup-point"
-            value={form.pickupPointId}
-            onChange={(e) => setForm({ ...form, pickupPointId: e.target.value })}
-            disabled={assignMutation.isPending || !form.vehicleId}
-          >
-            <option value="">No pickup point set</option>
-            {pickupPointOptions.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="transport-billing-cycle">Billing cycle</label>
-          <select
-            id="transport-billing-cycle"
-            value={form.billingCycle}
-            onChange={(e) => setForm({ ...form, billingCycle: e.target.value })}
-            disabled={assignMutation.isPending}
-          >
-            <option value="TERMLY">Termly</option>
-            <option value="MONTHLY">Monthly</option>
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="transport-start-date">Start date</label>
-          <input
-            id="transport-start-date"
-            type="date"
-            value={form.startDate}
-            onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-            disabled={assignMutation.isPending}
-            required
-          />
-        </div>
-        <div className="form-field form-field-span-2">
-          <label htmlFor="transport-notes">Notes (optional)</label>
-          <input
-            id="transport-notes"
-            placeholder="e.g. Picked up by guardian on Fridays"
-            value={form.notes}
-            onChange={(e) => setForm({ ...form, notes: e.target.value })}
-            disabled={assignMutation.isPending}
-          />
-        </div>
-        <div className="modal-actions">
-          <button type="submit" disabled={assignMutation.isPending || form.studentIds.length === 0 || !form.vehicleId || !form.startDate}>
-            {assignMutation.isPending
-              ? 'Assigning…'
-              : form.studentIds.length > 1
-                ? `Assign ${form.studentIds.length} students to vehicle`
-                : 'Assign to vehicle'}
-          </button>
-        </div>
-      </form>
+      <PageCard>
+        <form onSubmit={handleAssign}>
+          <PageCard.Body className="modal-form-grid">
+            <div className="form-field">
+              <label htmlFor="transport-student-class-filter">Filter students by class</label>
+              <select
+                id="transport-student-class-filter"
+                value={studentClassFilter}
+                onChange={(e) => setStudentClassFilter(e.target.value)}
+                disabled={assignMutation.isPending}
+              >
+                <option value="all">All classes</option>
+                {classOptions.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label id="transport-students-label">Students</label>
+              <MultiSelect
+                options={studentOptionsForAssign}
+                values={form.studentIds}
+                onChange={(ids) => setForm({ ...form, studentIds: ids })}
+                placeholder="Select students"
+                disabled={assignMutation.isPending}
+                ariaLabelledBy="transport-students-label"
+                searchable
+              />
+            </div>
+            <div className="form-field form-field-span-2">
+              <SelectedList
+                title="Selected students"
+                items={selectedStudents}
+                onRemove={removeSelectedStudent}
+                onClearAll={clearSelectedStudents}
+                emptyText="No students checked yet — use the field above to select some."
+              />
+            </div>
+            <div className="form-field">
+              <label id="transport-vehicle-label">Vehicle</label>
+              <SearchableSelect
+                options={vehicleOptions}
+                value={form.vehicleId}
+                onChange={(id) => setForm({ ...form, vehicleId: id, pickupPointId: '' })}
+                placeholder="Select vehicle"
+                disabled={assignMutation.isPending}
+                ariaLabelledBy="transport-vehicle-label"
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="transport-pickup-point">Pickup point (optional)</label>
+              <select
+                id="transport-pickup-point"
+                value={form.pickupPointId}
+                onChange={(e) => setForm({ ...form, pickupPointId: e.target.value })}
+                disabled={assignMutation.isPending || !form.vehicleId}
+              >
+                <option value="">No pickup point set</option>
+                {pickupPointOptions.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="transport-billing-cycle">Billing cycle</label>
+              <select
+                id="transport-billing-cycle"
+                value={form.billingCycle}
+                onChange={(e) => setForm({ ...form, billingCycle: e.target.value })}
+                disabled={assignMutation.isPending}
+              >
+                <option value="TERMLY">Termly</option>
+                <option value="MONTHLY">Monthly</option>
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="transport-start-date">Start date</label>
+              <input
+                id="transport-start-date"
+                type="date"
+                value={form.startDate}
+                onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+                disabled={assignMutation.isPending}
+                required
+              />
+            </div>
+            <div className="form-field form-field-span-2">
+              <label htmlFor="transport-notes">Notes (optional)</label>
+              <input
+                id="transport-notes"
+                placeholder="e.g. Picked up by guardian on Fridays"
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                disabled={assignMutation.isPending}
+              />
+            </div>
+          </PageCard.Body>
+          <PageCard.Footer>
+            <div className="modal-actions">
+              <button type="submit" disabled={assignMutation.isPending || form.studentIds.length === 0 || !form.vehicleId || !form.startDate}>
+                {assignMutation.isPending
+                  ? 'Assigning…'
+                  : form.studentIds.length > 1
+                    ? `Assign ${form.studentIds.length} students to vehicle`
+                    : 'Assign to vehicle'}
+              </button>
+            </div>
+          </PageCard.Footer>
+        </form>
+      </PageCard>
 
-      <div className="fee-amount-scope-row">
-        <div className="form-field">
-          <label htmlFor="transport-search">Search</label>
-          <input
-            id="transport-search"
-            className="filter-search"
-            placeholder="Search by student name or number"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="transport-vehicle-filter">Vehicle</label>
-          <select id="transport-vehicle-filter" value={vehicleFilter} onChange={(e) => setVehicleFilter(e.target.value)}>
-            <option value="all">All vehicles</option>
-            {vehicles.map((v) => (
-              <option key={v.id} value={v.id}>{v.name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="transport-status-filter">Status</label>
-          <select id="transport-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="all">All statuses</option>
-            <option value="PENDING_PAYMENT">Awaiting payment</option>
-            <option value="ENROLLED">Subscribed</option>
-            <option value="WITHDRAWN">Withdrawn</option>
-          </select>
-        </div>
-      </div>
+      <PageCard>
+        <PageCard.Header>
+          <div className="fee-amount-scope-row">
+            <div className="form-field">
+              <label htmlFor="transport-search">Search</label>
+              <input
+                id="transport-search"
+                className="filter-search"
+                placeholder="Search by student name or number"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="transport-vehicle-filter">Vehicle</label>
+              <select id="transport-vehicle-filter" value={vehicleFilter} onChange={(e) => setVehicleFilter(e.target.value)}>
+                <option value="all">All vehicles</option>
+                {vehicles.map((v) => (
+                  <option key={v.id} value={v.id}>{v.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="transport-status-filter">Status</label>
+              <select id="transport-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                <option value="all">All statuses</option>
+                <option value="PENDING_PAYMENT">Awaiting payment</option>
+                <option value="ENROLLED">Subscribed</option>
+                <option value="WITHDRAWN">Withdrawn</option>
+              </select>
+            </div>
+          </div>
+        </PageCard.Header>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th><th>Student</th><th>Student #</th><th>Vehicle</th><th>Pickup point</th><th>Status</th>
-                <th>Billing cycle</th><th>Start</th><th>End</th><th>Notes</th><th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRoster.map((record, index) => (
-                <tr key={record.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>{record.Student?.fullName || '—'}</td>
-                  <td className="cell-muted">{record.Student?.studentNumber || '—'}</td>
-                  <td>{record.Vehicle?.name || '—'}</td>
-                  <td className="cell-muted">
-                    {record.PickupPoint ? `${record.PickupPoint.name} — ${record.PickupPoint.scheduledTime}` : '—'}
-                  </td>
-                  <td>
-                    <span className={`badge ${STATUS_BADGE_CLASS[record.status]}`}>
-                      {STATUS_LABELS[record.status] || record.status}
-                    </span>
-                  </td>
-                  <td className="cell-muted">{record.billingCycle === 'MONTHLY' ? 'Monthly' : 'Termly'}</td>
-                  <td className="cell-muted">{formatDate(record.startDate)}</td>
-                  <td className="cell-muted">{record.endDate ? formatDate(record.endDate) : '—'}</td>
-                  <td className="cell-muted">{record.notes || '—'}</td>
-                  <td>
-                    <div className="row-actions">
-                      {record.status === 'PENDING_PAYMENT' && (
-                        <button type="button" onClick={() => handleTakePayment(record)}>
-                          Take payment
-                        </button>
-                      )}
-                      {record.status === 'ENROLLED' && (
-                        <button type="button" onClick={() => handleWithdraw(record)} disabled={withdrawMutation.isPending}>
-                          Withdraw
-                        </button>
-                      )}
-                      <button type="button" onClick={() => handleDelete(record)} disabled={deleteMutation.isPending}>
-                        Remove
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredRoster.length === 0 && (
-                <tr>
-                  <td colSpan={11} className="cell-muted">No students match this filter.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th><th>Student</th><th>Student #</th><th>Vehicle</th><th>Pickup point</th><th>Status</th>
+                    <th>Billing cycle</th><th>Start</th><th>End</th><th>Notes</th><th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredRoster.map((record, index) => (
+                    <tr key={record.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>{record.Student?.fullName || '—'}</td>
+                      <td className="cell-muted">{record.Student?.studentNumber || '—'}</td>
+                      <td>{record.Vehicle?.name || '—'}</td>
+                      <td className="cell-muted">
+                        {record.PickupPoint ? `${record.PickupPoint.name} — ${record.PickupPoint.scheduledTime}` : '—'}
+                      </td>
+                      <td>
+                        <span className={`badge ${STATUS_BADGE_CLASS[record.status]}`}>
+                          {STATUS_LABELS[record.status] || record.status}
+                        </span>
+                      </td>
+                      <td className="cell-muted">{record.billingCycle === 'MONTHLY' ? 'Monthly' : 'Termly'}</td>
+                      <td className="cell-muted">{formatDate(record.startDate)}</td>
+                      <td className="cell-muted">{record.endDate ? formatDate(record.endDate) : '—'}</td>
+                      <td className="cell-muted">{record.notes || '—'}</td>
+                      <td>
+                        <div className="row-actions">
+                          {record.status === 'PENDING_PAYMENT' && (
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-approve"
+                              onClick={() => handleTakePayment(record)}
+                              aria-label={`Take payment for ${record.Student?.fullName}`}
+                              title="Take payment"
+                            >
+                              <CashIcon />
+                            </button>
+                          )}
+                          {record.status === 'ENROLLED' && (
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-withdraw"
+                              onClick={() => handleWithdraw(record)}
+                              disabled={withdrawMutation.isPending}
+                              aria-label={`Withdraw ${record.Student?.fullName}`}
+                              title="Withdraw"
+                            >
+                              <PersonExitIcon />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-delete"
+                            onClick={() => handleDelete(record)}
+                            disabled={deleteMutation.isPending}
+                            aria-label={`Remove ${record.Student?.fullName}'s transport record`}
+                            title="Remove"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredRoster.length === 0 && (
+                    <tr>
+                      <td colSpan={11} className="cell-muted">No students match this filter.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <NewTransportPaymentModal
         open={paymentModalOpen}

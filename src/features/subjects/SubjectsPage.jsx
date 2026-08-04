@@ -4,8 +4,13 @@ import { createSubject, deleteSubject, fetchSubjects, updateSubject } from './ap
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { SubjectsIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
 
-const emptyForm = { name: '', code: '' };
+// Same first swatch as the app's validated categorical chart palette (see
+// DashboardPage.jsx's CATEGORICAL) — a sensible default for a brand-new
+// subject rather than an arbitrary color.
+const DEFAULT_COLOR = '#2a78d6';
+const emptyForm = { name: '', code: '', color: DEFAULT_COLOR };
 
 export function SubjectsPage() {
   const toast = useToast();
@@ -68,7 +73,7 @@ export function SubjectsPage() {
 
   const startEditing = (subject) => {
     setEditingId(subject.id);
-    setEditForm({ name: subject.name, code: subject.code });
+    setEditForm({ name: subject.name, code: subject.code, color: subject.color || DEFAULT_COLOR });
   };
 
   const handleDelete = async (subject) => {
@@ -84,7 +89,18 @@ export function SubjectsPage() {
 
   return (
     <div>
-      <h2>Subjects</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <SubjectsIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Subjects</h2>
+          <p className="dashboard-subhead">
+            Every subject taught at the school, each with a code and a color used throughout timetables,
+            assessments, and reports.
+          </p>
+        </div>
+      </div>
 
       <form
         className="inline-form"
@@ -113,6 +129,16 @@ export function SubjectsPage() {
             required
           />
         </div>
+        <div className="form-field">
+          <label htmlFor="subject-color">Color</label>
+          <input
+            id="subject-color"
+            type="color"
+            className="subject-color-input"
+            value={form.color}
+            onChange={(e) => setForm({ ...form, color: e.target.value })}
+          />
+        </div>
         <button type="submit" disabled={createMutation.isPending}>Add subject</button>
       </form>
 
@@ -134,7 +160,7 @@ export function SubjectsPage() {
         <div className="table-scroll">
         <table>
           <thead>
-            <tr><th>#</th><th>Name</th><th>Code</th><th></th></tr>
+            <tr><th>#</th><th>Name</th><th>Code</th><th>Color</th><th></th></tr>
           </thead>
           <tbody>
             {filteredSubjects.map((subject, index) => (
@@ -157,6 +183,15 @@ export function SubjectsPage() {
                       />
                     </td>
                     <td>
+                      <input
+                        type="color"
+                        className="subject-color-input"
+                        value={editForm.color}
+                        onChange={(e) => setEditForm({ ...editForm, color: e.target.value })}
+                        disabled={updateMutation.isPending}
+                      />
+                    </td>
+                    <td>
                       <div className="row-actions">
                         <button
                           type="button"
@@ -174,9 +209,28 @@ export function SubjectsPage() {
                     <td>{subject.name}</td>
                     <td>{subject.code}</td>
                     <td>
+                      <span className="subject-color-swatch" style={{ '--swatch-color': subject.color || DEFAULT_COLOR }} />
+                    </td>
+                    <td>
                       <div className="row-actions">
-                        <button type="button" onClick={() => startEditing(subject)}>Edit</button>
-                        <button type="button" onClick={() => handleDelete(subject)}>Delete</button>
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-edit"
+                          onClick={() => startEditing(subject)}
+                          aria-label={`Edit ${subject.name}`}
+                          title="Edit"
+                        >
+                          <PencilIcon />
+                        </button>
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-delete"
+                          onClick={() => handleDelete(subject)}
+                          aria-label={`Delete ${subject.name}`}
+                          title="Delete"
+                        >
+                          <TrashIcon />
+                        </button>
                       </div>
                     </td>
                   </>
@@ -185,7 +239,7 @@ export function SubjectsPage() {
             ))}
             {filteredSubjects.length === 0 && (
               <tr>
-                <td colSpan={4} className="cell-muted">No subjects match this search.</td>
+                <td colSpan={5} className="cell-muted">No subjects match this search.</td>
               </tr>
             )}
           </tbody>

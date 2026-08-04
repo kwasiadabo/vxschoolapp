@@ -9,6 +9,7 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { ScaleIcon, EyeIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -153,13 +154,20 @@ export function BankReconciliationPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Bank Reconciliation</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ScaleIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Bank Reconciliation</h2>
+          <p className="dashboard-subhead">
+            Match every ledger line for a bank account against its statement — deposits, withdrawals, and every payment
+            or transfer that ever cleared it — until the difference is exactly zero. Start by entering the statement's
+            ending balance and date, then tick off each line as it clears; past reconciliations stay listed below for
+            reference.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Match every ledger line for a bank account against its statement — deposits, withdrawals, and every payment
-        or transfer that ever cleared it — until the difference is exactly zero.
-      </p>
 
       <div className="form-field">
         <label htmlFor="reconciliation-account">Bank account</label>
@@ -320,9 +328,16 @@ export function BankReconciliationPage() {
                       {r.completedBy ? ` by ${r.completedBy.fullName || r.completedBy.email}` : ''}
                     </td>
                     <td>
-                      <Link to={`/admin/accounting/bank-reconciliation/${r.id}/report`} className="row-actions-link">
-                        Report
-                      </Link>
+                      <div className="row-actions">
+                        <Link
+                          to={`/admin/accounting/bank-reconciliation/${r.id}/report`}
+                          className="row-icon-btn row-icon-btn-view"
+                          aria-label={`View report for reconciliation as of ${formatDate(r.statementDate)}`}
+                          title="View"
+                        >
+                          <EyeIcon />
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}

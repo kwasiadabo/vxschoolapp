@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchPickupReport, fetchDropoffReport, fetchVehicles } from './api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { formatDate } from '../../lib/formatDate';
+import { ActivityPulseIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const PICKUP_LABELS = { PICKED_UP: 'Picked up', MISSED: 'Missed' };
@@ -79,12 +81,18 @@ export function DriverActivityHistoryPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Driver Activity History</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ActivityPulseIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Driver Activity History</h2>
+          <p className="dashboard-subhead">
+            Every pickup and drop-off recorded across the fleet, filterable by vehicle, driver, and period. Useful for
+            checking a specific driver&apos;s activity, not just one student&apos;s history.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Every pickup and drop-off recorded across the fleet, filterable by vehicle, driver, and period.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
@@ -154,79 +162,89 @@ export function DriverActivityHistoryPage() {
         </div>
       </div>
 
-      <h3>Pickups</h3>
-      {pickupLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <>
+      <PageCard>
+        <PageCard.Header>
+          <h3>Pickups</h3>
           {pickupData?.summary && (
             <p className="cell-muted">
               {pickupData.summary.pickedUpCount} picked up · {pickupData.summary.missedCount} missed
               {' '}({pickupData.summary.pickupRatePercent}% pickup rate)
             </p>
           )}
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr><th>#</th><th>Student</th><th>Vehicle</th><th>Driver</th><th>Date</th><th>Status</th><th>Notes</th></tr>
-              </thead>
-              <tbody>
-                {pickups.map((record, index) => (
-                  <tr key={record.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{record.studentName || '—'}</td>
-                    <td className="cell-muted">{record.vehicleName || '—'}</td>
-                    <td className="cell-muted">{record.driverName || '—'}</td>
-                    <td className="cell-muted">{formatDate(record.date)}</td>
-                    <td>
-                      <span className={`badge ${record.status === 'PICKED_UP' ? 'badge-status-active' : 'badge-status-withdrawn'}`}>
-                        {PICKUP_LABELS[record.status] || record.status}
-                      </span>
-                    </td>
-                    <td className="cell-muted">{record.notes || '—'}</td>
-                  </tr>
-                ))}
-                {pickups.length === 0 && (
-                  <tr><td colSpan={7} className="cell-muted">No pickups recorded for this period.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
+        </PageCard.Header>
+        <PageCard.Body flush>
+          {pickupLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Student</th><th>Vehicle</th><th>Driver</th><th>Date</th><th>Status</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  {pickups.map((record, index) => (
+                    <tr key={record.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>{record.studentName || '—'}</td>
+                      <td className="cell-muted">{record.vehicleName || '—'}</td>
+                      <td className="cell-muted">{record.driverName || '—'}</td>
+                      <td className="cell-muted">{formatDate(record.date)}</td>
+                      <td>
+                        <span className={`badge ${record.status === 'PICKED_UP' ? 'badge-status-active' : 'badge-status-withdrawn'}`}>
+                          {PICKUP_LABELS[record.status] || record.status}
+                        </span>
+                      </td>
+                      <td className="cell-muted">{record.notes || '—'}</td>
+                    </tr>
+                  ))}
+                  {pickups.length === 0 && (
+                    <tr><td colSpan={7} className="cell-muted">No pickups recorded for this period.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
-      <h3 style={{ marginTop: '2rem' }}>Drop-offs</h3>
-      {dropoffLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Student</th><th>Vehicle</th><th>Driver</th><th>Date</th><th>Time</th><th>Location</th></tr>
-            </thead>
-            <tbody>
-              {dropoffs.map((record, index) => (
-                <tr key={record.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>{record.studentName || '—'}</td>
-                  <td className="cell-muted">{record.vehicleName || '—'}</td>
-                  <td className="cell-muted">{record.driverName || '—'}</td>
-                  <td className="cell-muted">{formatDate(record.date)}</td>
-                  <td className="cell-muted">{formatTime(record.droppedOffAt)}</td>
-                  <td className="cell-muted">
-                    {mapUrl(record.latitude, record.longitude) ? (
-                      <a href={mapUrl(record.latitude, record.longitude)} target="_blank" rel="noreferrer">View on map</a>
-                    ) : '—'}
-                  </td>
-                </tr>
-              ))}
-              {dropoffs.length === 0 && (
-                <tr><td colSpan={7} className="cell-muted">No drop-offs recorded for this period.</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <PageCard>
+        <PageCard.Header>
+          <h3>Drop-offs</h3>
+        </PageCard.Header>
+        <PageCard.Body flush>
+          {dropoffLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Student</th><th>Vehicle</th><th>Driver</th><th>Date</th><th>Time</th><th>Location</th></tr>
+                </thead>
+                <tbody>
+                  {dropoffs.map((record, index) => (
+                    <tr key={record.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>{record.studentName || '—'}</td>
+                      <td className="cell-muted">{record.vehicleName || '—'}</td>
+                      <td className="cell-muted">{record.driverName || '—'}</td>
+                      <td className="cell-muted">{formatDate(record.date)}</td>
+                      <td className="cell-muted">{formatTime(record.droppedOffAt)}</td>
+                      <td className="cell-muted">
+                        {mapUrl(record.latitude, record.longitude) ? (
+                          <a href={mapUrl(record.latitude, record.longitude)} target="_blank" rel="noreferrer">View on map</a>
+                        ) : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                  {dropoffs.length === 0 && (
+                    <tr><td colSpan={7} className="cell-muted">No drop-offs recorded for this period.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

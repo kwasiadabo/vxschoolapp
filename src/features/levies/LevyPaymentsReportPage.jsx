@@ -8,6 +8,8 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { ClipboardCheckIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyRange = {
@@ -76,60 +78,70 @@ export function LevyPaymentsReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Levy Collections Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ClipboardCheckIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Levy Collections Report</h2>
+          <p className="dashboard-subhead">
+            Generate a printable, downloadable PDF report of levy payments collected over a date range,
+            optionally scoped to one levy or class. Useful for reconciling a single levy&apos;s collections
+            separately from regular school fees.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate a printable, downloadable PDF report of levy payments collected over a date range,
-        optionally scoped to one levy or class.
-      </p>
 
-      <div className="fee-amount-scope-row">
-        <div className="form-field">
-          <label htmlFor="levy-payments-report-from">From</label>
-          <input
-            id="levy-payments-report-from"
-            type="date"
-            value={range.from}
-            onChange={(e) => setRange({ ...range, from: e.target.value })}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="levy-payments-report-to">To</label>
-          <input
-            id="levy-payments-report-to"
-            type="date"
-            value={range.to}
-            onChange={(e) => setRange({ ...range, to: e.target.value })}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="levy-payments-report-levy">Levy</label>
-          <select
-            id="levy-payments-report-levy"
-            value={range.levyId}
-            onChange={(e) => setRange({ ...range, levyId: e.target.value })}
-          >
-            <option value="all">All levies</option>
-            {levies.map((levy) => (
-              <option key={levy.id} value={levy.id}>{levy.name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="levy-payments-report-class">Class</label>
-          <select
-            id="levy-payments-report-class"
-            value={range.classId}
-            onChange={(e) => setRange({ ...range, classId: e.target.value })}
-          >
-            <option value="all">All classes</option>
-            {classes.map((klass) => (
-              <option key={klass.id} value={klass.id}>{klass.name}</option>
-            ))}
-          </select>
-        </div>
-      </div>
+      <PageCard>
+        <PageCard.Body>
+          <div className="fee-amount-scope-row">
+            <div className="form-field">
+              <label htmlFor="levy-payments-report-from">From</label>
+              <input
+                id="levy-payments-report-from"
+                type="date"
+                value={range.from}
+                onChange={(e) => setRange({ ...range, from: e.target.value })}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="levy-payments-report-to">To</label>
+              <input
+                id="levy-payments-report-to"
+                type="date"
+                value={range.to}
+                onChange={(e) => setRange({ ...range, to: e.target.value })}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="levy-payments-report-levy">Levy</label>
+              <select
+                id="levy-payments-report-levy"
+                value={range.levyId}
+                onChange={(e) => setRange({ ...range, levyId: e.target.value })}
+              >
+                <option value="all">All levies</option>
+                {levies.map((levy) => (
+                  <option key={levy.id} value={levy.id}>{levy.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="levy-payments-report-class">Class</label>
+              <select
+                id="levy-payments-report-class"
+                value={range.classId}
+                onChange={(e) => setRange({ ...range, classId: e.target.value })}
+              >
+                <option value="all">All classes</option>
+                {classes.map((klass) => (
+                  <option key={klass.id} value={klass.id}>{klass.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </PageCard.Body>
+      </PageCard>
 
       {isLoading ? (
         <p>Loading…</p>

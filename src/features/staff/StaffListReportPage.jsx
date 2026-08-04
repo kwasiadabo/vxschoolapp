@@ -8,6 +8,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { formatDate } from '../../lib/formatDate';
+import { DirectoryIcon } from '../../app/AppLayout';
 
 const POSITIONS = [
   'Headteacher',
@@ -111,12 +112,18 @@ export function StaffListReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Staff List Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <DirectoryIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Staff List Report</h2>
+          <p className="dashboard-subhead">
+            A full roster of staff, with filters to narrow the scope before printing or exporting. Search by name or
+            filter by position and status to build exactly the list you need.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        A full roster of staff, with filters to narrow the scope before printing or exporting.
-      </p>
 
       <div className="table-toolbar">
         <input

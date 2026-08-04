@@ -1,21 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchUsers, resetUserPassword, setUserStatus, updateUserRoles } from './api';
+import {
+  fetchUsers, resetUserPassword, setUserStatus, updateUserRoles, fetchRoles,
+} from './api';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-
-const ASSIGNABLE_ROLES = ['SCHOOL_ADMIN', 'ADMINISTRATOR', 'HEAD_TEACHER', 'TEACHER', 'ACCOUNTANT', 'DRIVER'];
-
-const ROLE_LABELS = {
-  SCHOOL_ADMIN: 'System Admin',
-  ADMINISTRATOR: 'Administrator',
-  HEAD_TEACHER: 'Headmaster',
-  TEACHER: 'Teacher',
-  ACCOUNTANT: 'Accountant',
-  DRIVER: 'Driver',
-};
+import { roleDisplayLabel } from '../../lib/permissions';
+import {
+  UsersIcon, PencilIcon, CloseIcon, RepeatIcon, UndoIcon,
+} from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const emptyFilters = { search: '', status: 'all', role: 'all' };
 
@@ -23,7 +19,9 @@ function toggleRole(roles, role) {
   return roles.includes(role) ? roles.filter((r) => r !== role) : [...roles, role];
 }
 
-function RoleMultiSelect({ roles, onChange, disabled, ariaLabelledBy }) {
+function RoleMultiSelect({
+  roleOptions, roles, onChange, disabled, ariaLabelledBy,
+}) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -48,7 +46,7 @@ function RoleMultiSelect({ roles, onChange, disabled, ariaLabelledBy }) {
   }, [open]);
 
   const summary = roles.length
-    ? roles.map((role) => ROLE_LABELS[role] || role).join(', ')
+    ? roles.map((role) => roleDisplayLabel(role)).join(', ')
     : 'Select roles';
 
   return (
@@ -64,19 +62,19 @@ function RoleMultiSelect({ roles, onChange, disabled, ariaLabelledBy }) {
       >
         <span className="role-multiselect-summary">{summary}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
       {open && (
         <div className="role-multiselect-panel" role="listbox" aria-multiselectable="true">
-          {ASSIGNABLE_ROLES.map((role) => (
-            <label key={role} className="role-multiselect-option">
+          {roleOptions.map((role) => (
+            <label key={role.name} className="role-multiselect-option">
               <input
                 type="checkbox"
-                checked={roles.includes(role)}
-                onChange={() => onChange(toggleRole(roles, role))}
+                checked={roles.includes(role.name)}
+                onChange={() => onChange(toggleRole(roles, role.name))}
               />
-              {ROLE_LABELS[role]}
+              {roleDisplayLabel(role.name)}
             </label>
           ))}
         </div>
@@ -97,6 +95,12 @@ export function UsersPage() {
     queryKey: ['users'],
     queryFn: fetchUsers,
   });
+
+  const { data: roleOptions = [] } = useQuery({
+    queryKey: ['roles'],
+    queryFn: fetchRoles,
+  });
+  const roleNames = useMemo(() => roleOptions.map((role) => role.name), [roleOptions]);
 
   const filteredUsers = useMemo(() => {
     const query = filters.search.trim().toLowerCase();
@@ -178,50 +182,62 @@ export function UsersPage() {
 
   const startEditingRoles = (user) => {
     setEditingUserId(user.id);
-    setEditRoles(user.roles.filter((role) => ASSIGNABLE_ROLES.includes(role)));
+    setEditRoles(user.roles.filter((role) => roleNames.includes(role)));
   };
 
   return (
     <div>
-      <h2>Users</h2>
-      <p className="dashboard-subhead">
-        Accounts are created from a staff member&apos;s profile (Setup → Staff) or a student&apos;s linked parent —
-        this page is for managing existing logins: roles, status, and password resets.
-      </p>
-
-      <div className="table-toolbar">
-        <input
-          className="table-search"
-          placeholder="Search by name or email"
-          value={filters.search}
-          onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-        />
-        <select
-          value={filters.status}
-          onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-        >
-          <option value="all">All statuses</option>
-          <option value="active">Active</option>
-          <option value="disabled">Disabled</option>
-        </select>
-        <select
-          value={filters.role}
-          onChange={(e) => setFilters({ ...filters, role: e.target.value })}
-        >
-          <option value="all">All roles</option>
-          {ASSIGNABLE_ROLES.map((role) => (
-            <option key={role} value={role}>{ROLE_LABELS[role]}</option>
-          ))}
-        </select>
-        {hasActiveFilters && (
-          <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
-        )}
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <UsersIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Users</h2>
+          <p className="dashboard-subhead">
+            Accounts are created from a staff member&apos;s profile (Setup → Staff) or a student&apos;s linked parent —
+            this page is for managing existing logins: roles, status, and password resets. Suspending an account
+            blocks sign-in immediately without deleting it, so it can be restored later.
+          </p>
+        </div>
       </div>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
+      <PageCard>
+        <PageCard.Header>
+          <div className="table-toolbar">
+            <input
+              className="table-search"
+              placeholder="Search by name or email"
+              value={filters.search}
+              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            />
+            <select
+              value={filters.status}
+              onChange={(e) => setFilters({ ...filters, status: e.target.value })}
+            >
+              <option value="all">All statuses</option>
+              <option value="active">Active</option>
+              <option value="disabled">Disabled</option>
+            </select>
+            <select
+              value={filters.role}
+              onChange={(e) => setFilters({ ...filters, role: e.target.value })}
+            >
+              <option value="all">All roles</option>
+              {roleOptions.map((role) => (
+                <option key={role.name} value={role.name}>{roleDisplayLabel(role.name)}</option>
+              ))}
+            </select>
+            {hasActiveFilters && (
+              <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
+            )}
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
         <table>
           <thead>
             <tr>
@@ -244,6 +260,7 @@ export function UsersPage() {
                 <td>
                   {editingUserId === user.id ? (
                     <RoleMultiSelect
+                      roleOptions={roleOptions}
                       roles={editRoles}
                       onChange={setEditRoles}
                       disabled={rolesMutation.isPending}
@@ -251,7 +268,7 @@ export function UsersPage() {
                   ) : (
                     user.roles.map((role) => (
                       <span className="badge" key={role}>
-                        {ROLE_LABELS[role] || role}
+                        {roleDisplayLabel(role)}
                       </span>
                     ))
                   )}
@@ -280,14 +297,32 @@ export function UsersPage() {
                       </>
                     ) : (
                       <>
-                        <button type="button" onClick={() => startEditingRoles(user)}>
-                          Edit roles
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-edit"
+                          onClick={() => startEditingRoles(user)}
+                          aria-label={`Edit roles for ${user.fullName || user.email}`}
+                          title="Edit roles"
+                        >
+                          <PencilIcon />
                         </button>
-                        <button type="button" onClick={() => handleSuspendToggle(user)}>
-                          {user.status === 'active' ? 'Suspend' : 'Restore'}
+                        <button
+                          type="button"
+                          className={`row-icon-btn ${user.status === 'active' ? 'row-icon-btn-reject' : 'row-icon-btn-reactivate'}`}
+                          onClick={() => handleSuspendToggle(user)}
+                          aria-label={`${user.status === 'active' ? 'Suspend' : 'Restore'} ${user.fullName || user.email}`}
+                          title={user.status === 'active' ? 'Suspend' : 'Restore'}
+                        >
+                          {user.status === 'active' ? <CloseIcon /> : <RepeatIcon />}
                         </button>
-                        <button type="button" onClick={() => handleResetPassword(user)}>
-                          Reset password
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-print"
+                          onClick={() => handleResetPassword(user)}
+                          aria-label={`Reset password for ${user.fullName || user.email}`}
+                          title="Reset password"
+                        >
+                          <UndoIcon />
                         </button>
                       </>
                     )}
@@ -302,8 +337,10 @@ export function UsersPage() {
             )}
           </tbody>
         </table>
-        </div>
-      )}
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

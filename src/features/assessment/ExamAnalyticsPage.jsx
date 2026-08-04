@@ -7,6 +7,7 @@ import {
 import { fetchExamAnalytics } from './api';
 import { fetchAcademicYears, fetchTerms, fetchClasses } from '../academic/api';
 import { useTheme } from '../../store/ThemeContext';
+import { AnalyticsIcon } from '../../app/AppLayout';
 
 // Same validated categorical/chrome palette as financials/BillAnalyticsPage
 // and PaymentAnalyticsPage — one system across every analytics page, not a
@@ -103,12 +104,19 @@ export function ExamAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Exam analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <AnalyticsIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Exam analytics</h2>
+          <p className="dashboard-subhead">
+            Performance for one academic year and term — averages, pass rates, and trends. Optionally narrow to one
+            class to see its average score by subject, grade distribution, score distribution, and trend across the
+            year.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Performance for one academic year and term — averages, pass rates, and trends. Optionally narrow to one class.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

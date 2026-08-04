@@ -15,6 +15,10 @@ import { SearchableSelect } from '../../components/SearchableSelect';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import {
+  IssueIcon, PencilIcon, ClipboardCheckIcon, CheckIcon, RepeatIcon, TrashIcon,
+} from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -192,110 +196,149 @@ export function IncidentsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Incidents &amp; Disciplinary Actions</h2>
-        <button type="button" onClick={openCreateModal}>Record incident</button>
-      </div>
-      <p className="dashboard-subhead">
-        Record incidents involving students or staff, and the disciplinary action (if any) taken in response.
-      </p>
-
-      <div className="table-toolbar">
-        <select value={filters.subjectType} onChange={(e) => setFilters({ ...filters, subjectType: e.target.value })}>
-          <option value="all">Students &amp; staff</option>
-          <option value="STUDENT">Students only</option>
-          <option value="STAFF">Staff only</option>
-        </select>
-        <select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>
-          <option value="all">All categories</option>
-          {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>)}
-        </select>
-        <select value={filters.severity} onChange={(e) => setFilters({ ...filters, severity: e.target.value })}>
-          <option value="all">All severities</option>
-          {SEVERITIES.map((s) => <option key={s} value={s}>{SEVERITY_LABELS[s]}</option>)}
-        </select>
-        <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
-          <option value="all">All statuses</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-        </select>
-        <label className="form-field-inline-label">
-          From
-          <input type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} />
-        </label>
-        <label className="form-field-inline-label">
-          To
-          <input type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} />
-        </label>
-        {hasActiveFilters && (
-          <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
-        )}
-      </div>
-
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Date</th>
-                <th>Subject</th>
-                <th>Category</th>
-                <th>Severity</th>
-                <th>Status</th>
-                <th>Disciplinary action</th>
-                <th>Reported by</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {incidents.map((incident, index) => (
-                <tr key={incident.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td className="cell-muted">{formatDate(incident.incidentDate)}</td>
-                  <td>
-                    {subjectLabel(incident)}
-                    <span className="fee-grid-category-badge"> {incident.subjectType === 'STUDENT' ? 'Student' : 'Staff'}</span>
-                  </td>
-                  <td>{CATEGORY_LABELS[incident.category] || incident.category}</td>
-                  <td><span className={`badge badge-severity-${incident.severity.toLowerCase()}`}>{SEVERITY_LABELS[incident.severity]}</span></td>
-                  <td><span className={`badge badge-status-${incident.status.toLowerCase()}`}>{STATUS_LABELS[incident.status]}</span></td>
-                  <td className="cell-muted">
-                    {incident.actionType
-                      ? `${ACTION_TYPE_LABELS[incident.actionType]} (${ACTION_STATUS_LABELS[incident.actionStatus] || incident.actionStatus})`
-                      : '—'}
-                  </td>
-                  <td className="cell-muted">{incident.reportedBy?.fullName || incident.reportedBy?.email || '—'}</td>
-                  <td>
-                    <div className="row-actions">
-                      <button type="button" onClick={() => openEditModal(incident)}>Edit</button>
-                      <button type="button" onClick={() => openActionModal(incident)}>
-                        {incident.actionType ? 'Edit action' : 'Record action'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => statusMutation.mutate({
-                          incidentId: incident.id, status: incident.status === 'OPEN' ? 'RESOLVED' : 'OPEN',
-                        })}
-                        disabled={statusMutation.isPending}
-                      >
-                        {incident.status === 'OPEN' ? 'Mark resolved' : 'Reopen'}
-                      </button>
-                      <button type="button" onClick={() => handleDelete(incident)}>Delete</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {incidents.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="cell-muted">No incidents match these filters.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <IssueIcon />
         </div>
-      )}
+        <div className="dashboard-hero-body">
+          <h2>Incidents &amp; Disciplinary Actions</h2>
+          <p className="dashboard-subhead">
+            Record incidents involving students or staff, and the disciplinary action (if any) taken in response.
+            Filter by subject type, category, severity, or status to find a specific one quickly.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={openCreateModal}>Record incident</button>
+        </div>
+      </div>
+
+      <PageCard>
+        <PageCard.Header>
+          <div className="table-toolbar">
+            <select value={filters.subjectType} onChange={(e) => setFilters({ ...filters, subjectType: e.target.value })}>
+              <option value="all">Students &amp; staff</option>
+              <option value="STUDENT">Students only</option>
+              <option value="STAFF">Staff only</option>
+            </select>
+            <select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>
+              <option value="all">All categories</option>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>)}
+            </select>
+            <select value={filters.severity} onChange={(e) => setFilters({ ...filters, severity: e.target.value })}>
+              <option value="all">All severities</option>
+              {SEVERITIES.map((s) => <option key={s} value={s}>{SEVERITY_LABELS[s]}</option>)}
+            </select>
+            <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+              <option value="all">All statuses</option>
+              {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
+            </select>
+            <label className="form-field-inline-label">
+              From
+              <input type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} />
+            </label>
+            <label className="form-field-inline-label">
+              To
+              <input type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} />
+            </label>
+            {hasActiveFilters && (
+              <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
+            )}
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Subject</th>
+                    <th>Category</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Disciplinary action</th>
+                    <th>Reported by</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {incidents.map((incident, index) => (
+                    <tr key={incident.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td className="cell-muted">{formatDate(incident.incidentDate)}</td>
+                      <td>
+                        {subjectLabel(incident)}
+                        <span className="fee-grid-category-badge"> {incident.subjectType === 'STUDENT' ? 'Student' : 'Staff'}</span>
+                      </td>
+                      <td>{CATEGORY_LABELS[incident.category] || incident.category}</td>
+                      <td><span className={`badge badge-severity-${incident.severity.toLowerCase()}`}>{SEVERITY_LABELS[incident.severity]}</span></td>
+                      <td><span className={`badge badge-status-${incident.status.toLowerCase()}`}>{STATUS_LABELS[incident.status]}</span></td>
+                      <td className="cell-muted">
+                        {incident.actionType
+                          ? `${ACTION_TYPE_LABELS[incident.actionType]} (${ACTION_STATUS_LABELS[incident.actionStatus] || incident.actionStatus})`
+                          : '—'}
+                      </td>
+                      <td className="cell-muted">{incident.reportedBy?.fullName || incident.reportedBy?.email || '—'}</td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-edit"
+                            onClick={() => openEditModal(incident)}
+                            aria-label={`Edit ${subjectLabel(incident)}'s incident`}
+                            title="Edit"
+                          >
+                            <PencilIcon />
+                          </button>
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-assign"
+                            onClick={() => openActionModal(incident)}
+                            aria-label={`${incident.actionType ? 'Edit' : 'Record'} disciplinary action for ${subjectLabel(incident)}`}
+                            title={incident.actionType ? 'Edit action' : 'Record action'}
+                          >
+                            <ClipboardCheckIcon />
+                          </button>
+                          <button
+                            type="button"
+                            className={`row-icon-btn ${incident.status === 'OPEN' ? 'row-icon-btn-approve' : 'row-icon-btn-reactivate'}`}
+                            onClick={() => statusMutation.mutate({
+                              incidentId: incident.id, status: incident.status === 'OPEN' ? 'RESOLVED' : 'OPEN',
+                            })}
+                            disabled={statusMutation.isPending}
+                            aria-label={`${incident.status === 'OPEN' ? 'Mark resolved' : 'Reopen'} — ${subjectLabel(incident)}'s incident`}
+                            title={incident.status === 'OPEN' ? 'Mark resolved' : 'Reopen'}
+                          >
+                            {incident.status === 'OPEN' ? <CheckIcon /> : <RepeatIcon />}
+                          </button>
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-delete"
+                            onClick={() => handleDelete(incident)}
+                            aria-label={`Delete ${subjectLabel(incident)}'s incident`}
+                            title="Delete"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {incidents.length === 0 && (
+                    <tr>
+                      <td colSpan={9} className="cell-muted">No incidents match these filters.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Record incident" xwide>
         <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleCreateSubmit}>

@@ -16,6 +16,9 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import {
+  PlayCircleIcon, EyeIcon, InboxDownIcon, SendIcon,
+} from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const emptyForm = { payPeriodStart: '', payPeriodEnd: '', payPeriodLabel: '' };
@@ -555,35 +558,43 @@ export function PayrollRunsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Payroll Runs</h2>
-        <div className="row-actions">
-          <button type="button" onClick={() => setShowHistory((v) => !v)}>
-            {showHistory ? 'Hide history' : 'View history'}
-          </button>
-          {canManageRuns ? (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveRevealed(true);
-                setShowForm((v) => !v);
-              }}
-            >
-              {showForm ? 'Cancel' : 'New payroll run'}
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <PlayCircleIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Payroll Runs</h2>
+          <p className="dashboard-subhead">
+            One payslip per staff member with an active salary structure, for the pay period you choose. A run moves
+            from Draft to Approved to Paid; approving locks in the figures before any payment is recorded against it.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <div className="row-actions">
+            <button type="button" onClick={() => setShowHistory((v) => !v)}>
+              {showHistory ? 'Hide history' : 'View history'}
             </button>
-          ) : (
-            // ACCOUNTANT/HEAD_TEACHER can't create a run, but still need a
-            // way to reveal the Draft/Approved list (e.g. an accountant
-            // paying an already-approved run) without the create-run button.
-            <button type="button" onClick={() => setActiveRevealed((v) => !v)}>
-              {activeRevealed ? 'Hide current runs' : 'View current runs'}
-            </button>
-          )}
+            {canManageRuns ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveRevealed(true);
+                  setShowForm((v) => !v);
+                }}
+              >
+                {showForm ? 'Cancel' : 'New payroll run'}
+              </button>
+            ) : (
+              // ACCOUNTANT/HEAD_TEACHER can't create a run, but still need a
+              // way to reveal the Draft/Approved list (e.g. an accountant
+              // paying an already-approved run) without the create-run button.
+              <button type="button" onClick={() => setActiveRevealed((v) => !v)}>
+                {activeRevealed ? 'Hide current runs' : 'View current runs'}
+              </button>
+            )}
+          </div>
         </div>
       </div>
-      <p className="dashboard-subhead">
-        One payslip per staff member with an active salary structure, for the pay period you choose.
-      </p>
 
       {showForm && (
         <form className="inline-form" onSubmit={handleCreate}>
@@ -626,7 +637,17 @@ export function PayrollRunsPage() {
                     <td>{run.payPeriodLabel} ({formatDate(run.payPeriodStart)} – {formatDate(run.payPeriodEnd)})</td>
                     <td><span className={`badge ${STATUS_BADGE_CLASS[run.status]}`}>{STATUS_LABELS[run.status]}</span></td>
                     <td className="cell-amount">{formatGHS(run.totalNetPesewas)}</td>
-                    <td><button type="button" onClick={() => handleSelectRun(run.id)}>View</button></td>
+                    <td>
+                      <button
+                        type="button"
+                        className="row-icon-btn row-icon-btn-view"
+                        onClick={() => handleSelectRun(run.id)}
+                        aria-label={`View ${run.payPeriodLabel}`}
+                        title="View"
+                      >
+                        <EyeIcon />
+                      </button>
+                    </td>
                   </tr>
                 ))}
                 {activeRuns.length === 0 && (
@@ -658,7 +679,15 @@ export function PayrollRunsPage() {
                       {selectedRunId === run.id ? (
                         <button type="button" onClick={() => handleSelectRun(null)}>Hide</button>
                       ) : (
-                        <button type="button" onClick={() => handleSelectRun(run.id)}>View</button>
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-view"
+                          onClick={() => handleSelectRun(run.id)}
+                          aria-label={`View ${run.payPeriodLabel}`}
+                          title="View"
+                        >
+                          <EyeIcon />
+                        </button>
                       )}
                     </td>
                   </tr>
@@ -705,14 +734,25 @@ export function PayrollRunsPage() {
                       <td className="cell-amount">{formatGHS(p.otherDeductionsPesewas)}</td>
                       <td className="cell-amount"><strong>{formatGHS(p.netPesewas)}</strong></td>
                       <td className="row-actions">
-                        <button type="button" onClick={() => handleViewPayslip(p)}>View Payslip</button>
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-view"
+                          onClick={() => handleViewPayslip(p)}
+                          aria-label={`View payslip for ${p.Staff?.fullName}`}
+                          title="View Payslip"
+                        >
+                          <EyeIcon />
+                        </button>
                         {canPay && (
                           <button
                             type="button"
+                            className="row-icon-btn row-icon-btn-assign"
                             onClick={() => emailPayslipMutation.mutate(p.id)}
                             disabled={emailPayslipMutation.isPending && emailPayslipMutation.variables === p.id}
+                            aria-label={`Email payslip to ${p.Staff?.fullName}`}
+                            title="Email Payslip"
                           >
-                            {emailPayslipMutation.isPending && emailPayslipMutation.variables === p.id ? 'Sending…' : 'Email Payslip'}
+                            <SendIcon />
                           </button>
                         )}
                       </td>
@@ -744,17 +784,65 @@ export function PayrollRunsPage() {
             <div className="document-action-row">
               <span className="document-action-label">SSNIT Return</span>
               <div className="button-group">
-                <button type="button" onClick={() => handleSsnitReturnPdf('view')}>View</button>
-                <button type="button" onClick={() => handleSsnitReturnPdf('download')}>Download PDF</button>
-                <button type="button" onClick={handleExportSsnitReturnCsv}>Export CSV</button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-view"
+                  onClick={() => handleSsnitReturnPdf('view')}
+                  aria-label="View SSNIT Return"
+                  title="View"
+                >
+                  <EyeIcon />
+                </button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-download"
+                  onClick={() => handleSsnitReturnPdf('download')}
+                  aria-label="Download SSNIT Return"
+                  title="Download PDF"
+                >
+                  <InboxDownIcon />
+                </button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-export"
+                  onClick={handleExportSsnitReturnCsv}
+                  aria-label="Export SSNIT Return as CSV"
+                  title="Export CSV"
+                >
+                  <InboxDownIcon />
+                </button>
               </div>
             </div>
             <div className="document-action-row">
               <span className="document-action-label">PAYE Tax Return</span>
               <div className="button-group">
-                <button type="button" onClick={() => handlePayeReturnPdf('view')}>View</button>
-                <button type="button" onClick={() => handlePayeReturnPdf('download')}>Download PDF</button>
-                <button type="button" onClick={handleExportPayeReturnCsv}>Export CSV</button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-view"
+                  onClick={() => handlePayeReturnPdf('view')}
+                  aria-label="View PAYE Tax Return"
+                  title="View"
+                >
+                  <EyeIcon />
+                </button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-download"
+                  onClick={() => handlePayeReturnPdf('download')}
+                  aria-label="Download PAYE Tax Return"
+                  title="Download PDF"
+                >
+                  <InboxDownIcon />
+                </button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-export"
+                  onClick={handleExportPayeReturnCsv}
+                  aria-label="Export PAYE Tax Return as CSV"
+                  title="Export CSV"
+                >
+                  <InboxDownIcon />
+                </button>
               </div>
             </div>
           </div>
@@ -767,17 +855,65 @@ export function PayrollRunsPage() {
             <div className="document-action-row">
               <span className="document-action-label">Non-Statutory Deductions Report</span>
               <div className="button-group">
-                <button type="button" onClick={() => handleNonStatutoryDeductionsPdf('view')}>View</button>
-                <button type="button" onClick={() => handleNonStatutoryDeductionsPdf('download')}>Download PDF</button>
-                <button type="button" onClick={handleExportNonStatutoryDeductionsCsv}>Export CSV</button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-view"
+                  onClick={() => handleNonStatutoryDeductionsPdf('view')}
+                  aria-label="View Non-Statutory Deductions Report"
+                  title="View"
+                >
+                  <EyeIcon />
+                </button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-download"
+                  onClick={() => handleNonStatutoryDeductionsPdf('download')}
+                  aria-label="Download Non-Statutory Deductions Report"
+                  title="Download PDF"
+                >
+                  <InboxDownIcon />
+                </button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-export"
+                  onClick={handleExportNonStatutoryDeductionsCsv}
+                  aria-label="Export Non-Statutory Deductions Report as CSV"
+                  title="Export CSV"
+                >
+                  <InboxDownIcon />
+                </button>
               </div>
             </div>
             <div className="document-action-row">
               <span className="document-action-label">Allowances &amp; Beneficiaries Report</span>
               <div className="button-group">
-                <button type="button" onClick={() => handleAllowancesReportPdf('view')}>View</button>
-                <button type="button" onClick={() => handleAllowancesReportPdf('download')}>Download PDF</button>
-                <button type="button" onClick={handleExportAllowancesReportCsv}>Export CSV</button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-view"
+                  onClick={() => handleAllowancesReportPdf('view')}
+                  aria-label="View Allowances & Beneficiaries Report"
+                  title="View"
+                >
+                  <EyeIcon />
+                </button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-download"
+                  onClick={() => handleAllowancesReportPdf('download')}
+                  aria-label="Download Allowances & Beneficiaries Report"
+                  title="Download PDF"
+                >
+                  <InboxDownIcon />
+                </button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-export"
+                  onClick={handleExportAllowancesReportCsv}
+                  aria-label="Export Allowances & Beneficiaries Report as CSV"
+                  title="Export CSV"
+                >
+                  <InboxDownIcon />
+                </button>
               </div>
             </div>
           </div>
@@ -791,9 +927,33 @@ export function PayrollRunsPage() {
             <div className="document-action-row">
               <span className="document-action-label">Salary Advice — All Banks</span>
               <div className="button-group">
-                <button type="button" onClick={() => handleSalaryAdvicePdf('view')}>View</button>
-                <button type="button" onClick={() => handleSalaryAdvicePdf('download')}>Download PDF</button>
-                <button type="button" onClick={handleExportSalaryAdviceCsv}>Export CSV</button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-view"
+                  onClick={() => handleSalaryAdvicePdf('view')}
+                  aria-label="View Salary Advice — All Banks"
+                  title="View"
+                >
+                  <EyeIcon />
+                </button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-download"
+                  onClick={() => handleSalaryAdvicePdf('download')}
+                  aria-label="Download Salary Advice — All Banks"
+                  title="Download PDF"
+                >
+                  <InboxDownIcon />
+                </button>
+                <button
+                  type="button"
+                  className="row-icon-btn row-icon-btn-export"
+                  onClick={handleExportSalaryAdviceCsv}
+                  aria-label="Export Salary Advice — All Banks as CSV"
+                  title="Export CSV"
+                >
+                  <InboxDownIcon />
+                </button>
               </div>
             </div>
           </div>

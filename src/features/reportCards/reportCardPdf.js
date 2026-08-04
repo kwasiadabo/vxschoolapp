@@ -139,20 +139,30 @@ function drawRemarksBlock(doc, y, lines) {
   return cursorY + 10;
 }
 
-function drawSignatureLines(doc, y) {
+function drawSignatureLines(doc, y, signatureDataUrl) {
   const marginX = 40;
   const pageWidth = doc.internal.pageSize.getWidth();
   const lineWidth = (pageWidth - marginX * 2 - 30) / 2;
+  const headteacherLineX = pageWidth - marginX - lineWidth;
 
   doc.setDrawColor(150, 150, 150);
   doc.line(marginX, y, marginX + lineWidth, y);
-  doc.line(pageWidth - marginX - lineWidth, y, pageWidth - marginX, y);
+  doc.line(headteacherLineX, y, pageWidth - marginX, y);
+
+  const signatureFormat = signatureDataUrl ? imageFormatFromDataUrl(signatureDataUrl) : null;
+  if (signatureFormat) {
+    try {
+      doc.addImage(signatureDataUrl, signatureFormat, headteacherLineX + lineWidth / 2 - 30, y - 26, 60, 22);
+    } catch {
+      // Malformed/unsupported image — skip it rather than break the export.
+    }
+  }
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(100, 116, 139);
   doc.text("Class Teacher's Signature", marginX, y + 12);
-  doc.text("Headteacher's Signature", pageWidth - marginX - lineWidth, y + 12);
+  doc.text("Headteacher's Signature", headteacherLineX, y + 12);
 }
 
 function drawPageFooter(doc, status) {
@@ -169,7 +179,7 @@ function drawPageFooter(doc, status) {
 
 function drawOneReportCard(doc, {
   reportCard, schoolName, schoolAddress, schoolPhone, logoDataUrl, className, termName, academicYearName,
-  caWeight, examWeight, promotedToClassName, photoDataUrl,
+  caWeight, examWeight, promotedToClassName, photoDataUrl, signatureDataUrl,
 }) {
   const marginX = 40;
   const {
@@ -256,7 +266,7 @@ function drawOneReportCard(doc, {
     { label: 'Next Term Starts', value: formatDateOrDash(nextTermStartDate) },
   ]);
 
-  drawSignatureLines(doc, cursorY + 20);
+  drawSignatureLines(doc, cursorY + 20, signatureDataUrl);
   drawPageFooter(doc, status);
 }
 
@@ -266,7 +276,7 @@ function drawOneReportCard(doc, {
 // stack), per the same file the single-student page also uses.
 export function generateReportCardsPdf({
   reportCards, schoolName, schoolAddress, schoolPhone, logoDataUrl, className, termName, academicYearName,
-  caWeight, examWeight, promotedToClassName, photoDataUrls,
+  caWeight, examWeight, promotedToClassName, photoDataUrls, signatureDataUrl,
 }) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
 
@@ -285,6 +295,7 @@ export function generateReportCardsPdf({
       examWeight,
       promotedToClassName,
       photoDataUrl: photoDataUrls ? photoDataUrls.get(reportCard.student.id) : null,
+      signatureDataUrl,
     });
   });
 

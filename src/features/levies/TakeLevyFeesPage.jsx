@@ -7,6 +7,8 @@ import { PAYMENT_METHOD_LABELS } from '../financials/paymentMethods';
 import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { WalletIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { PAID: 'Paid', PARTIAL: 'Partial', UNPAID: 'Unpaid' };
@@ -134,12 +136,19 @@ export function TakeLevyFeesPage() {
       <div className="page-header-row">
         <button type="button" className="link-button" onClick={() => navigate(`/admin/levies/${id}`)}>← Back to levy</button>
       </div>
-      <div className="page-header-row">
-        <h2>Take fees — {levy?.name || 'Levy'}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <WalletIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Take fees — {levy?.name || 'Levy'}</h2>
+          <p className="dashboard-subhead">
+            Record the same-period payment for several students at once — students currently owing are pre-selected.
+            Untick anyone who isn&apos;t paying this time before submitting; the rest are recorded as fully paid for
+            the period.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Record the same-period payment for several students at once — students currently owing are pre-selected.
-      </p>
 
       {isClosed && (
         <p className="cell-negative">This levy is closed to new payments.</p>
@@ -148,173 +157,185 @@ export function TakeLevyFeesPage() {
       {isLoading ? (
         <p>Loading…</p>
       ) : lastResult ? (
-        <div className="ledger-section">
-          <h4>Payments recorded</h4>
-          <div className="ledger-list">
-            <div className="ledger-row">
-              <span className="cell-muted">Students charged</span>
-              <strong>{lastResult.count}</strong>
-            </div>
-            {lastResult.notificationFailures > 0 && (
+        <PageCard>
+          <PageCard.Header>
+            <h4>Payments recorded</h4>
+          </PageCard.Header>
+          <PageCard.Body>
+            <div className="ledger-list">
               <div className="ledger-row">
-                <span className="cell-muted">Receipt notifications failed</span>
-                <strong>{lastResult.notificationFailures}</strong>
+                <span className="cell-muted">Students charged</span>
+                <strong>{lastResult.count}</strong>
               </div>
-            )}
-          </div>
-          <div className="modal-actions">
-            <button type="button" onClick={startOver}>Take more fees</button>
-            <button type="button" onClick={() => navigate(`/admin/levies/${id}`)}>Back to levy</button>
-          </div>
-        </div>
+              {lastResult.notificationFailures > 0 && (
+                <div className="ledger-row">
+                  <span className="cell-muted">Receipt notifications failed</span>
+                  <strong>{lastResult.notificationFailures}</strong>
+                </div>
+              )}
+            </div>
+          </PageCard.Body>
+          <PageCard.Footer>
+            <div className="modal-actions">
+              <button type="button" onClick={startOver}>Take more fees</button>
+              <button type="button" onClick={() => navigate(`/admin/levies/${id}`)}>Back to levy</button>
+            </div>
+          </PageCard.Footer>
+        </PageCard>
       ) : (
-        <form onSubmit={handleSubmit}>
-          <div className="fee-amount-scope-row">
-            <div className="form-field">
-              <label htmlFor="take-fees-date">Date of payment</label>
-              <input
-                id="take-fees-date"
-                type="date"
-                value={batch.paidDate}
-                onChange={(e) => setBatch({ ...batch, paidDate: e.target.value })}
-                disabled={isClosed || bulkMutation.isPending}
-                required
-              />
+        <form className="page-card" onSubmit={handleSubmit}>
+          <PageCard.Header>
+            <div className="fee-amount-scope-row">
+              <div className="form-field">
+                <label htmlFor="take-fees-date">Date of payment</label>
+                <input
+                  id="take-fees-date"
+                  type="date"
+                  value={batch.paidDate}
+                  onChange={(e) => setBatch({ ...batch, paidDate: e.target.value })}
+                  disabled={isClosed || bulkMutation.isPending}
+                  required
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="take-fees-method">Mode of payment</label>
+                <select
+                  id="take-fees-method"
+                  value={batch.method}
+                  onChange={(e) => setBatch({ ...batch, method: e.target.value })}
+                  disabled={isClosed || bulkMutation.isPending}
+                >
+                  {Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-field">
+                <label htmlFor="take-fees-cash-account">Cash/bank account</label>
+                <CashAccountSelect
+                  id="take-fees-cash-account"
+                  value={batch.cashAccountId}
+                  onChange={(cashAccountId) => setBatch({ ...batch, cashAccountId })}
+                  disabled={isClosed || bulkMutation.isPending}
+                />
+              </div>
             </div>
-            <div className="form-field">
-              <label htmlFor="take-fees-method">Mode of payment</label>
-              <select
-                id="take-fees-method"
-                value={batch.method}
-                onChange={(e) => setBatch({ ...batch, method: e.target.value })}
-                disabled={isClosed || bulkMutation.isPending}
-              >
-                {Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>{label}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-field">
-              <label htmlFor="take-fees-cash-account">Cash/bank account</label>
-              <CashAccountSelect
-                id="take-fees-cash-account"
-                value={batch.cashAccountId}
-                onChange={(cashAccountId) => setBatch({ ...batch, cashAccountId })}
-                disabled={isClosed || bulkMutation.isPending}
-              />
-            </div>
-          </div>
 
-          <div className="fee-amount-scope-row">
-            <div className="form-field">
-              <label htmlFor="take-fees-search">Search</label>
-              <input
-                id="take-fees-search"
-                className="filter-search"
-                placeholder="Search by name or student #"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+            <div className="fee-amount-scope-row">
+              <div className="form-field">
+                <label htmlFor="take-fees-search">Search</label>
+                <input
+                  id="take-fees-search"
+                  className="filter-search"
+                  placeholder="Search by name or student #"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="take-fees-class">Class</label>
+                <select id="take-fees-class" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
+                  <option value="all">All classes</option>
+                  {byClass.map((c) => (
+                    <option key={c.classId} value={c.classId}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div className="form-field">
-              <label htmlFor="take-fees-class">Class</label>
-              <select id="take-fees-class" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
-                <option value="all">All classes</option>
-                {byClass.map((c) => (
-                  <option key={c.classId} value={c.classId}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-          </div>
+          </PageCard.Header>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      checked={allVisibleSelected}
-                      onChange={toggleSelectAllVisible}
-                      aria-label="Select all visible students"
-                      disabled={isClosed}
-                    />
-                  </th>
-                  <th>#</th>
-                  <th>Student</th>
-                  <th>Class</th>
-                  <th className="cell-amount">Balance</th>
-                  <th>Status</th>
-                  <th>Amount to charge</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredRows.map((row, index) => {
-                  const checked = selectedSet.has(row.student.id);
-                  return (
-                    <tr key={row.student.id}>
-                      <td>
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleSelected(row.student.id)}
-                          aria-label={`Select ${row.student.fullName}`}
-                          disabled={isClosed}
-                        />
-                      </td>
-                      <td className="cell-muted">{index + 1}</td>
-                      <td>
-                        {row.student.fullName}{' '}
-                        <span className="cell-muted">({row.student.studentNumber})</span>
-                      </td>
-                      <td>{row.classInfo ? [row.classInfo.levelName, row.classInfo.className].filter(Boolean).join(' — ') : '—'}</td>
-                      <td className="cell-amount">{formatGHS(Math.max(0, row.balancePesewas))}</td>
-                      <td>
-                        <span className={`badge ${row.status === 'PAID' ? 'badge-status-active' : row.status === 'PARTIAL' ? 'badge-status-open' : 'badge-status-withdrawn'}`}>
-                          {STATUS_LABELS[row.status]}
-                        </span>
-                      </td>
-                      <td>
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          className="fee-grid-input"
-                          placeholder="Levy rate"
-                          value={amountOverrides[row.student.id] || ''}
-                          onChange={(e) => setAmountOverride(row.student.id, e.target.value)}
-                          disabled={isClosed || !checked}
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-                {filteredRows.length === 0 && (
+          <PageCard.Body flush>
+            <div className="table-scroll">
+              <table>
+                <thead>
                   <tr>
-                    <td colSpan={7} className="cell-muted">No students match this filter.</td>
+                    <th>
+                      <input
+                        type="checkbox"
+                        checked={allVisibleSelected}
+                        onChange={toggleSelectAllVisible}
+                        aria-label="Select all visible students"
+                        disabled={isClosed}
+                      />
+                    </th>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Class</th>
+                    <th className="cell-amount">Balance</th>
+                    <th>Status</th>
+                    <th>Amount to charge</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {filteredRows.map((row, index) => {
+                    const checked = selectedSet.has(row.student.id);
+                    return (
+                      <tr key={row.student.id}>
+                        <td>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleSelected(row.student.id)}
+                            aria-label={`Select ${row.student.fullName}`}
+                            disabled={isClosed}
+                          />
+                        </td>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>
+                          {row.student.fullName}{' '}
+                          <span className="cell-muted">({row.student.studentNumber})</span>
+                        </td>
+                        <td>{row.classInfo ? [row.classInfo.levelName, row.classInfo.className].filter(Boolean).join(' — ') : '—'}</td>
+                        <td className="cell-amount">{formatGHS(Math.max(0, row.balancePesewas))}</td>
+                        <td>
+                          <span className={`badge ${row.status === 'PAID' ? 'badge-status-active' : row.status === 'PARTIAL' ? 'badge-status-open' : 'badge-status-withdrawn'}`}>
+                            {STATUS_LABELS[row.status]}
+                          </span>
+                        </td>
+                        <td>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            className="fee-grid-input"
+                            placeholder="Levy rate"
+                            value={amountOverrides[row.student.id] || ''}
+                            onChange={(e) => setAmountOverride(row.student.id, e.target.value)}
+                            disabled={isClosed || !checked}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {filteredRows.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="cell-muted">No students match this filter.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </PageCard.Body>
 
-          <div className="modal-actions">
-            <button
-              type="submit"
-              disabled={
-                isClosed
-                || bulkMutation.isPending
-                || selectedIds.length === 0
-                || !batch.paidDate
-                || !batch.method
-                || !batch.cashAccountId
-              }
-            >
-              {bulkMutation.isPending
-                ? 'Recording…'
-                : `Take fees from ${selectedIds.length} student${selectedIds.length === 1 ? '' : 's'}`}
-            </button>
-          </div>
+          <PageCard.Footer>
+            <div className="modal-actions">
+              <button
+                type="submit"
+                disabled={
+                  isClosed
+                  || bulkMutation.isPending
+                  || selectedIds.length === 0
+                  || !batch.paidDate
+                  || !batch.method
+                  || !batch.cashAccountId
+                }
+              >
+                {bulkMutation.isPending
+                  ? 'Recording…'
+                  : `Take fees from ${selectedIds.length} student${selectedIds.length === 1 ? '' : 's'}`}
+              </button>
+            </div>
+          </PageCard.Footer>
         </form>
       )}
     </div>

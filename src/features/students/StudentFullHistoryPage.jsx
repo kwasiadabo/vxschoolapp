@@ -10,6 +10,7 @@ import { OUTCOME_LABELS, VACCINE_LABELS } from '../health/constants';
 import { printReport, useClearPrintClassAfterPrint } from '../accounting/usePrintDocument';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { formatGHS } from '../../lib/formatCurrency';
+import { HistoryIcon } from '../../app/AppLayout';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
@@ -75,15 +76,19 @@ export function StudentFullHistoryPage() {
     <div>
       <Link to={`/admin/students/directory/${studentId}`} className="back-link">← Back to profile</Link>
 
-      <div className="report-preview-toolbar">
-        <div>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <HistoryIcon />
+        </div>
+        <div className="dashboard-hero-body">
           <h2>{profile.fullName} · Full History</h2>
           <p className="dashboard-subhead">
             Every record on file for this student — admission, classes, billing, academics, attendance, health, and
-            incidents.
+            incidents. Useful when a parent asks for a full picture, or before a transfer/withdrawal, rather than
+            checking each module separately.
           </p>
         </div>
-        <div className="row-actions">
+        <div className="dashboard-hero-actions">
           <button type="button" onClick={printReport}>Print</button>
           <button type="button" onClick={handleDownload} disabled={exporting}>
             {exporting ? 'Preparing PDF…' : 'Download PDF'}

@@ -14,6 +14,8 @@ import { formatDateTime } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { BudgetIcon, EyeIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const emptyLine = { accountId: '', termId: '', budgetedAmount: '' };
@@ -143,108 +145,138 @@ export function BudgetsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Budgets</h2>
-        <button type="button" onClick={() => setShowForm((v) => !v)}>
-          {showForm ? 'Cancel' : 'New budget'}
-        </button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <BudgetIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Budgets</h2>
+          <p className="dashboard-subhead">
+            Set a spending/income target per account for the year (or a specific term), then compare against what
+            actually posted to the general ledger. The variance column shows exactly how far over or under target
+            each account is running, and the CSV export mirrors what&apos;s on screen.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={() => setShowForm((v) => !v)}>
+            {showForm ? 'Cancel' : 'New budget'}
+          </button>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Set a spending/income target per account for the year (or a specific term), then compare against what
-        actually posted to the general ledger.
-      </p>
 
       {showForm && (
         <form className="modal-form" onSubmit={handleCreate}>
-          <div className="modal-form-grid">
-            <div className="form-field">
-              <label htmlFor="budget-year">Academic year</label>
-              <select id="budget-year" value={form.academicYearId} onChange={(e) => setForm({ ...form, academicYearId: e.target.value })}>
-                <option value="">Select…</option>
-                {academicYears.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}
-              </select>
-            </div>
-            <div className="form-field">
-              <label htmlFor="budget-name">Name</label>
-              <input id="budget-name" placeholder="e.g. 2026/2027 Budget" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            </div>
-          </div>
+          <PageCard>
+            <PageCard.Body>
+              <div className="modal-form-grid">
+                <div className="form-field">
+                  <label htmlFor="budget-year">Academic year</label>
+                  <select id="budget-year" value={form.academicYearId} onChange={(e) => setForm({ ...form, academicYearId: e.target.value })}>
+                    <option value="">Select…</option>
+                    {academicYears.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}
+                  </select>
+                </div>
+                <div className="form-field">
+                  <label htmlFor="budget-name">Name</label>
+                  <input id="budget-name" placeholder="e.g. 2026/2027 Budget" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                </div>
+              </div>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr><th>#</th><th>Account</th><th>Term (optional)</th><th>Budgeted (GH₵)</th><th></th></tr>
-              </thead>
-              <tbody>
-                {form.lines.map((line, index) => (
-                  // eslint-disable-next-line react/no-array-index-key
-                  <tr key={index}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>
-                      <select
-                        className="account-select"
-                        value={line.accountId}
-                        onChange={(e) => updateLine(index, { accountId: e.target.value })}
-                      >
-                        <option value="">Select account…</option>
-                        {accounts.filter((a) => a.type === 'INCOME' || a.type === 'EXPENSE').map((a) => (
-                          <option key={a.id} value={a.id}>{a.code} — {a.name}</option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <select value={line.termId} onChange={(e) => updateLine(index, { termId: e.target.value })}>
-                        <option value="">Full year</option>
-                        {terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                      </select>
-                    </td>
-                    <td>
-                      <input type="number" min="0" step="0.01" value={line.budgetedAmount} onChange={(e) => updateLine(index, { budgetedAmount: e.target.value })} />
-                    </td>
-                    <td>
-                      {form.lines.length > 1 && <button type="button" onClick={() => removeLine(index)}>Remove</button>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>#</th><th>Account</th><th>Term (optional)</th><th>Budgeted (GH₵)</th><th></th></tr>
+                  </thead>
+                  <tbody>
+                    {form.lines.map((line, index) => (
+                      // eslint-disable-next-line react/no-array-index-key
+                      <tr key={index}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>
+                          <select
+                            className="account-select"
+                            value={line.accountId}
+                            onChange={(e) => updateLine(index, { accountId: e.target.value })}
+                          >
+                            <option value="">Select account…</option>
+                            {accounts.filter((a) => a.type === 'INCOME' || a.type === 'EXPENSE').map((a) => (
+                              <option key={a.id} value={a.id}>{a.code} — {a.name}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td>
+                          <select value={line.termId} onChange={(e) => updateLine(index, { termId: e.target.value })}>
+                            <option value="">Full year</option>
+                            {terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                          </select>
+                        </td>
+                        <td>
+                          <input type="number" min="0" step="0.01" value={line.budgetedAmount} onChange={(e) => updateLine(index, { budgetedAmount: e.target.value })} />
+                        </td>
+                        <td>
+                          {form.lines.length > 1 && <button type="button" onClick={() => removeLine(index)}>Remove</button>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
 
-          <div className="modal-actions">
-            <button type="button" onClick={addLine}>Add line</button>
-            <button type="submit" disabled={createMutation.isPending}>
-              {createMutation.isPending ? 'Saving…' : 'Create budget'}
-            </button>
-          </div>
+            <PageCard.Footer>
+              <div className="modal-actions">
+                <button type="button" onClick={addLine}>Add line</button>
+                <button type="submit" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? 'Saving…' : 'Create budget'}
+                </button>
+              </div>
+            </PageCard.Footer>
+          </PageCard>
         </form>
       )}
 
-      {isLoading ? <p>Loading…</p> : isError ? (
-        <p className="form-error">{getErrorMessage(error, 'Failed to load budgets.')}</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Name</th><th>Status</th><th></th></tr>
-            </thead>
-            <tbody>
-              {budgets.map((b, index) => (
-                <tr key={b.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>{b.name}</td>
-                  <td>
-                    <span className={`badge ${b.status === 'APPROVED' ? 'badge-status-active' : 'badge-status-open'}`}>
-                      {b.status === 'APPROVED' ? 'Approved' : 'Draft'}
-                    </span>
-                  </td>
-                  <td><button type="button" onClick={() => setSelectedBudgetId(b.id)}>View</button></td>
-                </tr>
-              ))}
-              {budgets.length === 0 && <tr><td colSpan={4} className="cell-muted">No budgets yet.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <PageCard>
+        <PageCard.Body flush>
+          {isLoading ? <p style={{ padding: '24px' }}>Loading…</p> : isError ? (
+            <p className="form-error" style={{ padding: '24px' }}>{getErrorMessage(error, 'Failed to load budgets.')}</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Name</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {budgets.map((b, index) => (
+                    <tr key={b.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>{b.name}</td>
+                      <td>
+                        <span className={`badge ${b.status === 'APPROVED' ? 'badge-status-active' : 'badge-status-open'}`}>
+                          {b.status === 'APPROVED' ? 'Approved' : 'Draft'}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-view"
+                            onClick={() => setSelectedBudgetId(b.id)}
+                            aria-label={`View ${b.name}`}
+                            title="View"
+                          >
+                            <EyeIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {budgets.length === 0 && <tr><td colSpan={4} className="cell-muted">No budgets yet.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       {selectedBudget && vsActual && (
         <div className="ledger-section">

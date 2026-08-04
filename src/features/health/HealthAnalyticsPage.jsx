@@ -7,6 +7,7 @@ import { fetchHealthAnalytics } from './api';
 import { OUTCOME_LABELS } from './constants';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
+import { PieChartIcon } from '../../app/AppLayout';
 
 const CATEGORICAL = {
   light: ['#2a78d6', '#1baf7a', '#eda100', '#008300', '#4a3aa7', '#e34948', '#e87ba4', '#eb6834'],
@@ -75,12 +76,18 @@ export function HealthAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Health analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <PieChartIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Health analytics</h2>
+          <p className="dashboard-subhead">
+            Sick bay, medication, and immunization trends across the school. Choose a date range below to see whether
+            visits are trending up or down over that period.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Sick bay, medication, and immunization trends across the school.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

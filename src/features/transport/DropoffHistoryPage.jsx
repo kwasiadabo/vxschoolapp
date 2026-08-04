@@ -4,6 +4,8 @@ import { fetchStudentDropoffHistory, fetchStudentTransport } from './api';
 import { fetchStudents } from '../students/api';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { formatDate } from '../../lib/formatDate';
+import { HistoryIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -47,79 +49,91 @@ export function DropoffHistoryPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Drop-off History</h2>
-      </div>
-      <p className="dashboard-subhead">
-        A student's recorded drop-offs over a date range, drawn from the Drop-off Recording check-in.
-      </p>
-
-      <div className="fee-amount-scope-row">
-        <div className="form-field">
-          <label id="dropoff-history-student-label">Student</label>
-          <SearchableSelect
-            options={studentOptions}
-            value={studentId}
-            onChange={setStudentId}
-            placeholder="Select student"
-            ariaLabelledBy="dropoff-history-student-label"
-          />
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <HistoryIcon />
         </div>
-        <div className="form-field">
-          <label htmlFor="dropoff-history-from">From</label>
-          <input id="dropoff-history-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </div>
-        <div className="form-field">
-          <label htmlFor="dropoff-history-to">To</label>
-          <input id="dropoff-history-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        <div className="dashboard-hero-body">
+          <h2>Drop-off History</h2>
+          <p className="dashboard-subhead">
+            A student's recorded drop-offs over a date range, drawn from the Drop-off Recording check-in. Each entry
+            includes the time and, if the driver&apos;s device allowed it, the location it was recorded from.
+          </p>
         </div>
       </div>
 
-      {!studentId ? (
-        <p className="cell-muted">Select a student to see their drop-off history.</p>
-      ) : isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <>
-          <div className="report-summary-grid">
-            <div className="report-stat">
-              <span className="report-stat-label">Drop-offs recorded</span>
-              <span className="report-stat-value">{report.summary.totalCount}</span>
+      <PageCard>
+        <PageCard.Header>
+          <div className="fee-amount-scope-row">
+            <div className="form-field">
+              <label id="dropoff-history-student-label">Student</label>
+              <SearchableSelect
+                options={studentOptions}
+                value={studentId}
+                onChange={setStudentId}
+                placeholder="Select student"
+                ariaLabelledBy="dropoff-history-student-label"
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="dropoff-history-from">From</label>
+              <input id="dropoff-history-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="dropoff-history-to">To</label>
+              <input id="dropoff-history-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
             </div>
           </div>
+        </PageCard.Header>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th><th>Date</th><th>Time</th><th>Vehicle</th><th>Location</th><th>Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((record, index) => (
-                  <tr key={`${record.date}-${index}`}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{formatDate(record.date)}</td>
-                    <td className="cell-muted">{formatTime(record.droppedOffAt)}</td>
-                    <td className="cell-muted">{record.vehicleName || '—'}</td>
-                    <td className="cell-muted">
-                      {mapUrl(record.latitude, record.longitude) ? (
-                        <a href={mapUrl(record.latitude, record.longitude)} target="_blank" rel="noreferrer">View on map</a>
-                      ) : '—'}
-                    </td>
-                    <td className="cell-muted">{record.notes || '—'}</td>
-                  </tr>
-                ))}
-                {records.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="cell-muted">No drop-off records in this date range.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
+        <PageCard.Body>
+          {!studentId ? (
+            <p className="cell-muted">Select a student to see their drop-off history.</p>
+          ) : isLoading ? (
+            <p>Loading…</p>
+          ) : (
+            <>
+              <div className="report-summary-grid">
+                <div className="report-stat">
+                  <span className="report-stat-label">Drop-offs recorded</span>
+                  <span className="report-stat-value">{report.summary.totalCount}</span>
+                </div>
+              </div>
+
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th><th>Date</th><th>Time</th><th>Vehicle</th><th>Location</th><th>Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {records.map((record, index) => (
+                      <tr key={`${record.date}-${index}`}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>{formatDate(record.date)}</td>
+                        <td className="cell-muted">{formatTime(record.droppedOffAt)}</td>
+                        <td className="cell-muted">{record.vehicleName || '—'}</td>
+                        <td className="cell-muted">
+                          {mapUrl(record.latitude, record.longitude) ? (
+                            <a href={mapUrl(record.latitude, record.longitude)} target="_blank" rel="noreferrer">View on map</a>
+                          ) : '—'}
+                        </td>
+                        <td className="cell-muted">{record.notes || '—'}</td>
+                      </tr>
+                    ))}
+                    {records.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="cell-muted">No drop-off records in this date range.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import {
 import { fetchStaffAttritionAnalytics } from './api';
 import { formatMonthYear } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
+import { TrendDownIcon } from '../../app/AppLayout';
 
 // Same validated categorical/chrome palette as AttendanceAnalyticsPage and
 // the other *AnalyticsPage.jsx files — one system across every analytics
@@ -73,12 +74,18 @@ export function StaffAttritionReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Staff attrition report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <TrendDownIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Staff attrition report</h2>
+          <p className="dashboard-subhead">
+            Monthly headcount and turnover across a date range — defaults to the last 12 months. Turnover rate is
+            separations divided by headcount for that month, so a spike is easy to spot on the chart below.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Monthly headcount and turnover across a date range — defaults to the last 12 months.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

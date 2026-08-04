@@ -14,6 +14,7 @@ import { CurrentPeriodHistoryModal } from './CurrentPeriodHistoryModal';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { CalendarIcon, PencilIcon, StarIcon } from '../../app/AppLayout';
 
 const emptyYearForm = { name: '', startDate: '', endDate: '', isCurrent: false };
 const emptyTermForm = { name: '', sequence: 1, startDate: '', endDate: '', isCurrent: false };
@@ -118,9 +119,20 @@ export function AcademicYearsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Academic Years</h2>
-        <button type="button" onClick={() => setShowHistory(true)}>History</button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <CalendarIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Academic Years</h2>
+          <p className="dashboard-subhead">
+            Set up academic years and their terms, and mark which one is current — attendance, billing, and
+            timetables across the app all key off whichever year and term are current here.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={() => setShowHistory(true)}>History</button>
+        </div>
       </div>
 
       <form
@@ -250,14 +262,25 @@ export function AcademicYearsPage() {
                   {!year.isCurrent && (
                     <button
                       type="button"
+                      className="row-icon-btn row-icon-btn-approve"
                       onClick={() => setSetCurrentTarget({
                         id: year.id, label: year.name, kind: 'academic year', mutationFn: setCurrentAcademicYear,
                       })}
+                      aria-label={`Set ${year.name} as current`}
+                      title="Set as current"
                     >
-                      Set as current
+                      <StarIcon />
                     </button>
                   )}
-                  <button type="button" onClick={() => startEditingYear(year)}>Edit</button>
+                  <button
+                    type="button"
+                    className="row-icon-btn row-icon-btn-edit"
+                    onClick={() => startEditingYear(year)}
+                    aria-label={`Edit ${year.name}`}
+                    title="Edit"
+                  >
+                    <PencilIcon />
+                  </button>
                 </div>
               </>
             )}
@@ -341,14 +364,25 @@ export function AcademicYearsPage() {
                             {!term.isCurrent && (
                               <button
                                 type="button"
+                                className="row-icon-btn row-icon-btn-approve"
                                 onClick={() => setSetCurrentTarget({
                                   id: term.id, label: term.name, kind: 'term', mutationFn: setCurrentTerm,
                                 })}
+                                aria-label={`Set ${term.name} as current`}
+                                title="Set as current"
                               >
-                                Set as current
+                                <StarIcon />
                               </button>
                             )}
-                            <button type="button" onClick={() => startEditingTerm(term)}>Edit</button>
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-edit"
+                              onClick={() => startEditingTerm(term)}
+                              aria-label={`Edit ${term.name}`}
+                              title="Edit"
+                            >
+                              <PencilIcon />
+                            </button>
                           </div>
                         </td>
                       </>

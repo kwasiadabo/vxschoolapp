@@ -26,40 +26,44 @@ function imageFormatFromDataUrl(dataUrl) {
 // don't otherwise depend on each other, and this is the only place either
 // one needs it).
 function drawReportHeader(doc, {
-  schoolName, logoDataUrl, title, scopeLines, logoSize = 40,
+  schoolName, logoDataUrl, title, scopeLines, logoSize = 64,
 }) {
   const pageWidth = doc.internal.pageSize.getWidth();
   const marginX = 40;
+  const centerX = pageWidth / 2;
   const logoFormat = logoDataUrl ? imageFormatFromDataUrl(logoDataUrl) : null;
-  const textX = logoFormat ? marginX + logoSize + 12 : marginX;
+  // logoSize stays the box's height (callers like payslipPdf.js tune it) —
+  // width is derived wider than tall so logos aren't squeezed into a square.
+  const logoWidth = logoSize * 1.56;
 
-  let y = 50;
+  // Top edge fixed regardless of logoSize (a bigger logo grows downward,
+  // not upward) — callers that also frame the page (payslipPdf.js) size
+  // their frame's top padding to clear this fixed position.
+  let y = 28;
   if (logoFormat) {
     try {
-      // Top edge fixed regardless of logoSize (a bigger logo grows downward,
-      // not upward) — callers that also frame the page (payslipPdf.js) size
-      // their frame's top padding to clear this fixed position.
-      doc.addImage(logoDataUrl, logoFormat, marginX, y - 28, logoSize, logoSize);
+      doc.addImage(logoDataUrl, logoFormat, centerX - logoWidth / 2, y, logoWidth, logoSize);
     } catch {
       // Malformed/unsupported image — skip it rather than break the export.
     }
+    y += logoSize + 8;
   }
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.setTextColor(15, 23, 42);
-  doc.text(schoolName || 'School', textX, y);
+  doc.text(schoolName || 'School', centerX, y, { align: 'center' });
 
   y += 22;
   doc.setFontSize(17);
-  doc.text(title, textX, y);
+  doc.text(title, centerX, y, { align: 'center' });
 
   y += 18;
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.setTextColor(100, 116, 139);
   (scopeLines || []).filter(Boolean).forEach((line) => {
-    doc.text(line, textX, y);
+    doc.text(line, centerX, y, { align: 'center' });
     y += 13;
   });
 
@@ -135,8 +139,8 @@ export function generateAccountingReportPdf({
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const marginX = 40;
   // Clears the header logo's fixed top edge (drawReportHeader draws it at
-  // y=22 regardless of logoSize) with a few pt to spare.
-  const frameTop = 14;
+  // y=28 regardless of logoSize) with a few pt to spare.
+  const frameTop = 18;
 
   let y = drawReportHeader(doc, {
     schoolName, logoDataUrl, title, scopeLines, ...(logoSize ? { logoSize } : {}),

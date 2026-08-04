@@ -4,6 +4,7 @@ import { fetchChildren, fetchChildTransport, fetchChildLiveTransport } from './a
 import { LiveBusMap } from '../transport/LiveBusMap';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
+import { TransportIcon } from '../../app/AppLayout';
 
 const LIVE_TRANSPORT_REFRESH_MS = 15000;
 
@@ -35,13 +36,23 @@ export function ChildTransportPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="page-header-row">
-        <h2>Transport — {child?.fullName || ''}</h2>
-        <Link to={`/parent/children/${studentId}/transport-history`} className="landing-link">
-          View full pickup &amp; drop-off history
-        </Link>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <TransportIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Transport — {child?.fullName || ''}</h2>
+          <p className="dashboard-subhead">
+            Bus/van assignment, recent pickups, and the transport fee balance. A red balance means it&apos;s overdue —
+            the full pickup and drop-off history is one link away.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <Link to={`/parent/children/${studentId}/transport-history`} className="landing-link">
+            View full pickup &amp; drop-off history
+          </Link>
+        </div>
       </div>
-      <p className="dashboard-subhead">Bus/van assignment, recent pickups, and the transport fee balance.</p>
 
       {isLoading ? (
         <p>Loading…</p>

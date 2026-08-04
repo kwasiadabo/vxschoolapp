@@ -7,6 +7,7 @@ import {
 import { fetchPaymentAnalytics } from './api';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
+import { PieChartIcon } from '../../app/AppLayout';
 
 // Same validated palette + theme wiring as Bill analytics (BillAnalyticsPage.jsx)
 // — reused verbatim rather than re-picked, per the dataviz skill: one system,
@@ -94,12 +95,19 @@ export function PaymentAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Payment Analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <PieChartIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Payment Analytics</h2>
+          <p className="dashboard-subhead">
+            Collection volume, method mix, class breakdown, and trends for fee payments over a date range. Use the
+            method mix to see how much comes in by cash versus mobile money or bank transfer, and the trend chart to
+            spot collection spikes around bill due dates.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Collection volume, method mix, class breakdown, and trends for fee payments over a date range.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

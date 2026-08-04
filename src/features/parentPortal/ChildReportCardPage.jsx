@@ -8,6 +8,7 @@ import { ReportCardDocument } from '../reportCards/ReportCardDocument';
 import { generateReportCardsPdf, loadImageAsDataUrl } from '../reportCards/reportCardPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
+import { CertificateIcon } from '../../app/AppLayout';
 import { getErrorMessage } from '../../lib/errorMessage';
 
 const EMPTY_ARRAY = [];
@@ -120,8 +121,17 @@ export function ChildReportCardPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="page-header-row">
-        <h2>Report Card — {child?.fullName || ''}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <CertificateIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Report Card — {child?.fullName || ''}</h2>
+          <p className="dashboard-subhead">
+            {child?.fullName || 'Your child'}&apos;s published results for the selected academic year and term —
+            download or print it once it&apos;s ready.
+          </p>
+        </div>
       </div>
 
       <div className="fee-amount-scope-row">

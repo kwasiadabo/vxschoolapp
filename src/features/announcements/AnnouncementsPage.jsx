@@ -8,6 +8,8 @@ import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { AnnouncementIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const emptyForm = { title: '', body: '' };
@@ -100,47 +102,75 @@ export function AnnouncementsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Announcements</h2>
-        <button type="button" onClick={openCreate}>Post announcement</button>
-      </div>
-      <p className="dashboard-subhead">
-        General information — newsletters, notices, reminders — shown to every parent on their dashboard.
-      </p>
-
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : announcements.length === 0 ? (
-        <p className="cell-muted">No announcements yet — post one for parents to see.</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Title</th>
-                <th>Posted</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {announcements.map((a, index) => (
-                <tr key={a.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>{a.title}</td>
-                  <td className="cell-muted">{formatDate(a.createdAt)}</td>
-                  <td>
-                    <div className="row-actions">
-                      <button type="button" onClick={() => openEdit(a)}>Edit</button>
-                      <button type="button" onClick={() => handleDelete(a)}>Remove</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <AnnouncementIcon />
         </div>
-      )}
+        <div className="dashboard-hero-body">
+          <h2>Announcements</h2>
+          <p className="dashboard-subhead">
+            General information — newsletters, notices, reminders — shown to every parent on their dashboard. Post one and
+            it appears immediately for every parent; edit or delete it any time afterward.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={openCreate}>Post announcement</button>
+        </div>
+      </div>
+
+      <PageCard>
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : announcements.length === 0 ? (
+            <p className="cell-muted" style={{ padding: '24px' }}>No announcements yet — post one for parents to see.</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Posted</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {announcements.map((a, index) => (
+                    <tr key={a.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>{a.title}</td>
+                      <td className="cell-muted">{formatDate(a.createdAt)}</td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-edit"
+                            onClick={() => openEdit(a)}
+                            aria-label={`Edit ${a.title}`}
+                            title="Edit"
+                          >
+                            <PencilIcon />
+                          </button>
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-delete"
+                            onClick={() => handleDelete(a)}
+                            aria-label={`Remove ${a.title}`}
+                            title="Remove"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit announcement' : 'Post announcement'}>
         <form className="modal-form" onSubmit={handleSubmit}>

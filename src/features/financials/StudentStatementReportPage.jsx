@@ -9,6 +9,7 @@ import { loadImageAsDataUrl } from './billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { LedgerIcon } from '../../app/AppLayout';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const startOfYear = () => `${new Date().getFullYear()}-01-01`;
@@ -75,12 +76,18 @@ export function StudentStatementReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Student Financial Statement</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <LedgerIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Student Financial Statement</h2>
+          <p className="dashboard-subhead">
+            Generate a printable, downloadable statement of a student&apos;s bills against payments over a date range,
+            with a running balance after each line so you can see exactly when they fell behind or caught up.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate a printable, downloadable statement of a student&apos;s bills against payments over a date range.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field statement-report-student-field">

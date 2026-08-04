@@ -8,6 +8,7 @@ import { fetchAttendanceAnalytics } from './api';
 import { fetchAcademicYears, fetchTerms, fetchClasses } from '../academic/api';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
+import { CalendarChartIcon } from '../../app/AppLayout';
 
 // Same validated categorical/chrome palette as financials/BillAnalyticsPage
 // and assessment/ExamAnalyticsPage — one system across every analytics page.
@@ -144,13 +145,19 @@ export function AttendanceAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Attendance analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <CalendarChartIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Attendance analytics</h2>
+          <p className="dashboard-subhead">
+            Attendance rates for one academic year and term, across every class or narrowed to a single one — trends by
+            day, weekday, and class. Use the weekday breakdown to spot patterns like consistently lower Friday
+            attendance.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Attendance rates for one academic year and term, across every class or narrowed to a single one — trends by
-        day, weekday, and class.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

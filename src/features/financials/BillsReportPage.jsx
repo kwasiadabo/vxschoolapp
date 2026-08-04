@@ -8,6 +8,7 @@ import { loadImageAsDataUrl } from './billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { DocumentCheckIcon } from '../../app/AppLayout';
 
 const emptyScope = { academicYearId: '', termId: '', levelId: 'all', classId: 'all' };
 
@@ -112,12 +113,18 @@ export function BillsReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Bills Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <DocumentCheckIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Bills Report</h2>
+          <p className="dashboard-subhead">
+            Generate a printable, downloadable PDF report of confirmed bills for a term, optionally scoped to a level or
+            class. Provisional (not yet confirmed) bills are excluded, since they haven&apos;t posted to any ledger yet.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate a printable, downloadable PDF report of confirmed bills for a term, optionally scoped to a level or class.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

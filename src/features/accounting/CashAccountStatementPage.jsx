@@ -10,6 +10,7 @@ import { generateAccountingReportPdf, formatAmount } from './reportPdf';
 import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
+import { BankIcon } from '../../app/AppLayout';
 import { useToast } from '../../store/ToastContext';
 
 const EMPTY_ARRAY = [];
@@ -83,13 +84,21 @@ export function CashAccountStatementPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Cash Statement {cashAccount ? `— ${cashAccount.name}` : ''}</h2>
-        <Link to="/admin/accounting/cash-accounts" className="button-link">Back to Cash Accounts</Link>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <BankIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Cash Statement {cashAccount ? `— ${cashAccount.name}` : ''}</h2>
+          <p className="dashboard-subhead">
+            Every transaction that moved money in or out of this account, with a running balance. Choose a date range to
+            narrow it down, then export the list as a CSV or download it as a PDF statement.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <Link to="/admin/accounting/cash-accounts" className="button-link">Back to Cash Accounts</Link>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Every transaction that moved money in or out of this account, with a running balance.
-      </p>
 
       <div className="inline-form">
         <div className="form-field">

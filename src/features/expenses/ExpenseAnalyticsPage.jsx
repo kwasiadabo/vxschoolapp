@@ -6,6 +6,7 @@ import {
 import { fetchExpenseAnalytics } from './api';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
+import { TrendDownIcon } from '../../app/AppLayout';
 
 // Same validated palette + theme wiring as Payment/Bill analytics — reused
 // verbatim rather than re-picked, per the dataviz skill: one system, not a
@@ -85,13 +86,19 @@ export function ExpenseAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Expense Analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <TrendDownIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Expense Analytics</h2>
+          <p className="dashboard-subhead">
+            Spend by category, item, and payment method, plus the trend over a selected date range — approved
+            (recorded) expenses only. Pending and rejected requests aren&apos;t counted, since they never posted to
+            the ledger.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Spend by category, item, and payment method, plus the trend over a selected date range — approved
-        (recorded) expenses only.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

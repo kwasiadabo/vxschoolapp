@@ -15,6 +15,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useTheme } from '../../store/ThemeContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { UndoIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -181,13 +182,19 @@ export function ReversalsReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Reversals Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <UndoIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Reversals Report</h2>
+          <p className="dashboard-subhead">
+            Every reversed transaction across the system — fee, levy, transport, and expense payments,
+            transport invoices, and manual journal corrections — with who reversed it, and when. Filter by source or
+            date range, then export the results to CSV or PDF for an audit record.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Every reversed transaction across the system — fee, levy, transport, and expense payments,
-        transport invoices, and manual journal corrections — with who reversed it, and when.
-      </p>
 
       <div className="table-toolbar">
         <div className="form-field">

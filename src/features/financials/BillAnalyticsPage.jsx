@@ -8,6 +8,7 @@ import { fetchBillAnalytics } from './api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
+import { TrendUpIcon } from '../../app/AppLayout';
 
 // Categorical palette + status colors, validated for CVD separation and
 // contrast against this app's actual light/dark chart surfaces (see the
@@ -138,12 +139,19 @@ export function BillAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Bill analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <TrendUpIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Bill analytics</h2>
+          <p className="dashboard-subhead">
+            Billing volume, confirmation status, arrears, and collection trends for one academic year and term. Total
+            billed, billing coverage, and the all-time outstanding balance sit up top, with charts by fee item, level,
+            and class further down.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Billing volume, confirmation status, arrears, and collection trends for one academic year and term.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

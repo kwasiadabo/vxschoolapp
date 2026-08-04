@@ -10,6 +10,9 @@ import { LevyReceiptPreviewModal } from './LevyReceiptPreviewModal';
 import { LevyRevisionHistoryModal } from './LevyRevisionHistoryModal';
 import { LevyCollectionReportDocument } from './LevyCollectionReportDocument';
 import { generateLevyCollectionReportPdf } from './levyReportPdf';
+import {
+  LeviesIcon, EyeIcon, PencilIcon, TrashIcon, HistoryIcon,
+} from '../../app/AppLayout';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { PAYMENT_METHOD_LABELS } from '../financials/paymentMethods';
 import { FREQUENCY_LABELS } from './frequencyLabels';
@@ -19,6 +22,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { PAID: 'Paid', PARTIAL: 'Partial', UNPAID: 'Unpaid' };
@@ -138,10 +142,16 @@ export function LevyCollectionPage() {
       <div className="page-header-row">
         <button type="button" className="link-button" onClick={() => navigate('/admin/levies')}>← All levies</button>
       </div>
-      <div className="page-header-row">
-        <h2>{levy?.name || 'Levy'}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <LeviesIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>{levy?.name || 'Levy'}</h2>
+          {levy?.description && <p className="dashboard-subhead">{levy.description}</p>}
+        </div>
         {levy && (
-          <div className="row-actions">
+          <div className="dashboard-hero-actions">
             {levy.frequency !== 'ONE_TIME' && (
               <>
                 <button type="button" onClick={() => navigate(`/admin/levies/${id}/take-fees`)}>Take fees</button>
@@ -156,7 +166,6 @@ export function LevyCollectionPage() {
           </div>
         )}
       </div>
-      {levy?.description && <p className="dashboard-subhead">{levy.description}</p>}
       {levy && levy.frequency !== 'ONE_TIME' && (
         <p className="cell-muted">
           {FREQUENCY_LABELS[levy.frequency]} · starts {levy.startDate ? formatDate(levy.startDate) : '—'}
@@ -186,162 +195,200 @@ export function LevyCollectionPage() {
             </div>
           </div>
 
-          <div className="fee-amount-scope-row">
-            <div className="form-field">
-              <label htmlFor="levy-collection-search">Search</label>
-              <input
-                id="levy-collection-search"
-                className="filter-search"
-                placeholder="Search by name or student #"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-            <div className="form-field">
-              <label htmlFor="levy-collection-class">Class</label>
-              <select id="levy-collection-class" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
-                <option value="all">All classes</option>
-                {byClass.map((c) => (
-                  <option key={c.classId} value={c.classId}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-field">
-              <label htmlFor="levy-collection-status">Status</label>
-              <select id="levy-collection-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                <option value="all">All statuses</option>
-                <option value="PAID">Paid</option>
-                <option value="PARTIAL">Partial</option>
-                <option value="UNPAID">Unpaid</option>
-              </select>
-            </div>
-          </div>
+          <PageCard>
+            <PageCard.Header>
+              <div className="fee-amount-scope-row">
+                <div className="form-field">
+                  <label htmlFor="levy-collection-search">Search</label>
+                  <input
+                    id="levy-collection-search"
+                    className="filter-search"
+                    placeholder="Search by name or student #"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="levy-collection-class">Class</label>
+                  <select id="levy-collection-class" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
+                    <option value="all">All classes</option>
+                    {byClass.map((c) => (
+                      <option key={c.classId} value={c.classId}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-field">
+                  <label htmlFor="levy-collection-status">Status</label>
+                  <select id="levy-collection-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                    <option value="all">All statuses</option>
+                    <option value="PAID">Paid</option>
+                    <option value="PARTIAL">Partial</option>
+                    <option value="UNPAID">Unpaid</option>
+                  </select>
+                </div>
+              </div>
 
-          <div className="report-preview-toolbar">
-            <p className="cell-muted">{filteredRows.length} student{filteredRows.length === 1 ? '' : 's'}</p>
-            <div className="row-actions">
-              <button type="button" onClick={printReport}>Print</button>
-              <button type="button" onClick={handleDownload} disabled={exporting}>
-                {exporting ? 'Preparing PDF…' : 'Download PDF'}
-              </button>
-            </div>
-          </div>
+              <div className="report-preview-toolbar">
+                <p className="cell-muted">{filteredRows.length} student{filteredRows.length === 1 ? '' : 's'}</p>
+                <div className="row-actions">
+                  <button type="button" onClick={printReport}>Print</button>
+                  <button type="button" onClick={handleDownload} disabled={exporting}>
+                    {exporting ? 'Preparing PDF…' : 'Download PDF'}
+                  </button>
+                </div>
+              </div>
+            </PageCard.Header>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Student</th>
-                  <th>Class</th>
-                  <th className="cell-amount">Owed</th>
-                  <th className="cell-amount">Paid</th>
-                  <th className="cell-amount">Balance</th>
-                  <th>Status</th>
-                  <th>Last payment</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredRows.map((row, index) => (
-                  <tr key={row.student.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>
-                      {row.student.fullName}{' '}
-                      <span className="cell-muted">({row.student.studentNumber})</span>
-                    </td>
-                    <td>{row.classInfo ? [row.classInfo.levelName, row.classInfo.className].filter(Boolean).join(' — ') : '—'}</td>
-                    <td className="cell-amount">{formatGHS(row.owedPesewas)}</td>
-                    <td className="cell-amount">{formatGHS(row.paidPesewas)}</td>
-                    <td className="cell-amount">{formatGHS(Math.max(0, row.balancePesewas))}</td>
-                    <td>
-                      <span className={`badge ${row.status === 'PAID' ? 'badge-status-active' : row.status === 'PARTIAL' ? 'badge-status-open' : 'badge-status-withdrawn'}`}>
-                        {STATUS_LABELS[row.status]}
-                      </span>
-                    </td>
-                    <td className="cell-muted">{row.lastPaymentDate ? formatDate(row.lastPaymentDate) : '—'}</td>
-                    <td>
-                      <button
-                        type="button"
-                        onClick={() => setPaymentRow(row)}
-                        disabled={levy?.status !== 'ACTIVE'}
-                      >
-                        Record payment
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {filteredRows.length === 0 && (
-                  <tr>
-                    <td colSpan={9} className="cell-muted">No students match this filter.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="page-header-row">
-            <h3>Payments</h3>
-          </div>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Date</th>
-                  <th>Student</th>
-                  <th>Amount</th>
-                  <th>Method</th>
-                  <th>Receipt</th>
-                  <th>Issued by</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map((payment, index) => (
-                  <tr key={payment.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{formatDate(payment.paidDate)}</td>
-                    <td>
-                      {payment.Student?.fullName}{' '}
-                      <span className="cell-muted">({payment.Student?.studentNumber})</span>
-                    </td>
-                    <td>{formatGHS(payment.amountPesewas)}</td>
-                    <td>{PAYMENT_METHOD_LABELS[payment.method] || payment.method}</td>
-                    <td>
-                      {payment.receiptNumber}
-                      {payment.revisionCount > 0 && <span className="badge badge-edited">Edited</span>}
-                    </td>
-                    <td>{issuedByLabel(payment)}</td>
-                    <td>
-                      <div className="row-actions">
-                        <button type="button" onClick={() => setPreviewPaymentId(payment.id)}>View receipt</button>
-                        <button type="button" onClick={() => setEditingPayment(payment)}>Edit</button>
-                        {payment.revisionCount > 0 && (
-                          <button type="button" onClick={() => setHistoryPaymentId(payment.id)}>History</button>
-                        )}
-                        {canReverse && (
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Student</th>
+                      <th>Class</th>
+                      <th className="cell-amount">Owed</th>
+                      <th className="cell-amount">Paid</th>
+                      <th className="cell-amount">Balance</th>
+                      <th>Status</th>
+                      <th>Last payment</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredRows.map((row, index) => (
+                      <tr key={row.student.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>
+                          {row.student.fullName}{' '}
+                          <span className="cell-muted">({row.student.studentNumber})</span>
+                        </td>
+                        <td>{row.classInfo ? [row.classInfo.levelName, row.classInfo.className].filter(Boolean).join(' — ') : '—'}</td>
+                        <td className="cell-amount">{formatGHS(row.owedPesewas)}</td>
+                        <td className="cell-amount">{formatGHS(row.paidPesewas)}</td>
+                        <td className="cell-amount">{formatGHS(Math.max(0, row.balancePesewas))}</td>
+                        <td>
+                          <span className={`badge ${row.status === 'PAID' ? 'badge-status-active' : row.status === 'PARTIAL' ? 'badge-status-open' : 'badge-status-withdrawn'}`}>
+                            {STATUS_LABELS[row.status]}
+                          </span>
+                        </td>
+                        <td className="cell-muted">{row.lastPaymentDate ? formatDate(row.lastPaymentDate) : '—'}</td>
+                        <td>
                           <button
                             type="button"
-                            onClick={() => handleDeletePayment(payment)}
-                            disabled={deletePaymentMutation.isPending || payment.recordedBy?.id === user?.id}
-                            title={payment.recordedBy?.id === user?.id ? 'You recorded this payment — ask another authorized user to reverse it' : undefined}
+                            onClick={() => setPaymentRow(row)}
+                            disabled={levy?.status !== 'ACTIVE'}
                           >
-                            Reverse
+                            Record payment
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {payments.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="cell-muted">No payments recorded yet.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {filteredRows.length === 0 && (
+                      <tr>
+                        <td colSpan={9} className="cell-muted">No students match this filter.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
+
+          <PageCard>
+            <PageCard.Header>
+              <div className="page-header-row">
+                <h3>Payments</h3>
+              </div>
+            </PageCard.Header>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Date</th>
+                      <th>Student</th>
+                      <th>Amount</th>
+                      <th>Method</th>
+                      <th>Receipt</th>
+                      <th>Issued by</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payments.map((payment, index) => (
+                      <tr key={payment.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>{formatDate(payment.paidDate)}</td>
+                        <td>
+                          {payment.Student?.fullName}{' '}
+                          <span className="cell-muted">({payment.Student?.studentNumber})</span>
+                        </td>
+                        <td>{formatGHS(payment.amountPesewas)}</td>
+                        <td>{PAYMENT_METHOD_LABELS[payment.method] || payment.method}</td>
+                        <td>
+                          {payment.receiptNumber}
+                          {payment.revisionCount > 0 && <span className="badge badge-edited">Edited</span>}
+                        </td>
+                        <td>{issuedByLabel(payment)}</td>
+                        <td>
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-view"
+                              onClick={() => setPreviewPaymentId(payment.id)}
+                              aria-label={`View receipt for ${payment.Student?.fullName}`}
+                              title="View receipt"
+                            >
+                              <EyeIcon />
+                            </button>
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-edit"
+                              onClick={() => setEditingPayment(payment)}
+                              aria-label={`Edit payment for ${payment.Student?.fullName}`}
+                              title="Edit"
+                            >
+                              <PencilIcon />
+                            </button>
+                            {payment.revisionCount > 0 && (
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-view"
+                                onClick={() => setHistoryPaymentId(payment.id)}
+                                aria-label={`View revision history for ${payment.Student?.fullName}`}
+                                title="History"
+                              >
+                                <HistoryIcon />
+                              </button>
+                            )}
+                            {canReverse && (
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-delete"
+                                onClick={() => handleDeletePayment(payment)}
+                                disabled={deletePaymentMutation.isPending || payment.recordedBy?.id === user?.id}
+                                aria-label={`Reverse payment for ${payment.Student?.fullName}`}
+                                title={payment.recordedBy?.id === user?.id ? 'You recorded this payment — ask another authorized user to reverse it' : 'Reverse'}
+                              >
+                                <TrashIcon />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {payments.length === 0 && (
+                      <tr>
+                        <td colSpan={8} className="cell-muted">No payments recorded yet.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
 
           <div className="report-print-area">
             <LevyCollectionReportDocument

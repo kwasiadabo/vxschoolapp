@@ -8,6 +8,7 @@ import { generateAccountingReportPdf, formatAmount } from '../accounting/reportP
 import { printReport, useClearPrintClassAfterPrint } from '../accounting/usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
+import { FixedAssetsIcon, CloseIcon } from '../../app/AppLayout';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
@@ -166,21 +167,29 @@ export function FixedAssetsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Fixed Assets</h2>
-        <div className="row-actions">
-          <button type="button" onClick={() => setShowDepreciationForm((v) => !v)}>
-            {showDepreciationForm ? 'Cancel' : 'Run depreciation'}
-          </button>
-          <button type="button" onClick={() => setShowForm((v) => !v)}>
-            {showForm ? 'Cancel' : 'New asset'}
-          </button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <FixedAssetsIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Fixed Assets</h2>
+          <p className="dashboard-subhead">
+            The school&apos;s asset register — buildings, furniture, ICT equipment, vehicles. Depreciation posts
+            straight-line, once per period, across every active depreciable asset. Land is the one category that&apos;s
+            never depreciated; every other category requires a useful life in months before it can be added.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <div className="row-actions">
+            <button type="button" onClick={() => setShowDepreciationForm((v) => !v)}>
+              {showDepreciationForm ? 'Cancel' : 'Run depreciation'}
+            </button>
+            <button type="button" onClick={() => setShowForm((v) => !v)}>
+              {showForm ? 'Cancel' : 'New asset'}
+            </button>
+          </div>
         </div>
       </div>
-      <p className="dashboard-subhead">
-        The school&apos;s asset register — buildings, furniture, ICT equipment, vehicles. Depreciation posts
-        straight-line, once per period, across every active depreciable asset.
-      </p>
 
       {showDepreciationForm && (
         <form className="inline-form" onSubmit={handleRunDepreciation}>
@@ -290,7 +299,17 @@ export function FixedAssetsPage() {
                         </td>
                         <td>
                           {asset.status === 'ACTIVE' && (
-                            <button type="button" onClick={() => setDisposingAsset(asset)}>Dispose</button>
+                            <div className="row-actions">
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-void"
+                                onClick={() => setDisposingAsset(asset)}
+                                aria-label={`Dispose ${asset.name}`}
+                                title="Dispose"
+                              >
+                                <CloseIcon />
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export function Modal({ open, onClose, title, children, wide, xwide, tall }) {
+export function Modal({ open, onClose, title, children, wide, xwide, tall, top }) {
   useEffect(() => {
     if (!open) return undefined;
 
@@ -15,7 +15,7 @@ export function Modal({ open, onClose, title, children, wide, xwide, tall }) {
 
   return (
     <div
-      className={`modal-overlay${tall ? ' modal-overlay-tall' : ''}`}
+      className={`modal-overlay${tall ? ' modal-overlay-tall' : ''}${top ? ' modal-overlay-top' : ''}`}
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -31,7 +31,7 @@ export function Modal({ open, onClose, title, children, wide, xwide, tall }) {
               <path
                 d="M6 6l12 12M18 6L6 18"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="1.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />

@@ -10,6 +10,7 @@ import { CashAccountSelect } from '../accounting/CashAccountSelect';
 import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { AdmissionFlowIcon, PlayCircleIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -258,10 +259,19 @@ export function AdmissionPage() {
 
   return (
     <div className="admission-page">
-      <h2>Admission</h2>
-      <p className="dashboard-subhead">
-        Enroll, assign a class, and collect the admission fee in one guided flow.
-      </p>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <AdmissionFlowIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Admission</h2>
+          <p className="dashboard-subhead">
+            Enroll, assign a class, and collect the admission fee in one guided flow. The stepper above tracks where
+            you are — you can leave and come back to an admission in progress without losing what&apos;s already
+            been entered.
+          </p>
+        </div>
+      </div>
 
       {view === 'landing' && (
         <div className="wizard-panel">
@@ -316,7 +326,15 @@ export function AdmissionPage() {
                         <td><span className={`badge badge-stage-${s.admissionStage.toLowerCase()}`}>{ADMISSION_STAGE_LABELS[s.admissionStage]}</span></td>
                         <td>
                           <div className="row-actions">
-                            <button type="button" onClick={() => handleResume(s)}>Continue</button>
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-edit"
+                              onClick={() => handleResume(s)}
+                              aria-label={`Continue admission for ${s.fullName}`}
+                              title="Continue"
+                            >
+                              <PlayCircleIcon />
+                            </button>
                           </div>
                         </td>
                       </tr>

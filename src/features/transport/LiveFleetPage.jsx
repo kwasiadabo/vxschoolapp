@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchActiveVehicleTrips } from './api';
 import { LiveBusMap } from './LiveBusMap';
+import { LivePinIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const REFRESH_INTERVAL_MS = 15000;
@@ -26,10 +27,18 @@ export function LiveFleetPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Live Fleet</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <LivePinIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Live Fleet</h2>
+          <p className="dashboard-subhead">
+            Vehicles currently on a trip, updated every 15 seconds. Select one to see its live position on the map;
+            a vehicle not currently on a trip simply won&apos;t appear here.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">Vehicles currently on a trip, updated every 15 seconds.</p>
 
       {isLoading ? (
         <p>Loading…</p>

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { fetchParentIssues } from './api';
 import { formatDate } from '../../lib/formatDate';
+import { IssueIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { OPEN: 'Open', RESOLVED: 'Resolved' };
@@ -11,11 +12,21 @@ export function ParentIssuesPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Issues</h2>
-        <Link to="/parent/issues/new" className="parent-hero-cta">Raise an issue</Link>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <IssueIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Issues</h2>
+          <p className="dashboard-subhead">
+            Questions or concerns you&apos;ve raised with the school, and their replies. Open one to continue the
+            conversation — your reply reaches the school right away.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <Link to="/parent/issues/new" className="parent-hero-cta">Raise an issue</Link>
+        </div>
       </div>
-      <p className="dashboard-subhead">Questions or concerns you've raised with the school, and their replies.</p>
 
       {isLoading ? (
         <p>Loading…</p>

@@ -9,6 +9,8 @@ import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { PencilIcon, LightbulbIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -272,12 +274,19 @@ export function AssessmentGridPage({ type, title, addLabel, description }) {
     return percents.reduce((sum, p) => sum + p, 0) / percents.length;
   };
 
+  const HeroIcon = type === 'CLASSWORK' ? PencilIcon : LightbulbIcon;
+
   return (
     <div>
-      <div className="page-header-row">
-        <h2>{title}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <HeroIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>{title}</h2>
+          <p className="dashboard-subhead">{description}</p>
+        </div>
       </div>
-      <p className="dashboard-subhead">{description}</p>
 
       {noAssignments ? (
         <p className="cell-muted">
@@ -285,127 +294,131 @@ export function AssessmentGridPage({ type, title, addLabel, description }) {
           to get assigned before you can record marks.
         </p>
       ) : (
-      <>
-      <div className="fee-amount-scope-row">
-        <div className="form-field">
-          <label>Academic year</label>
-          <p className="form-field-static">{currentAcademicYear?.name || '—'}</p>
-        </div>
-        <div className="form-field">
-          <label>Term</label>
-          <p className="form-field-static">{currentTerm?.name || '—'}</p>
-        </div>
-        <div className="form-field">
-          <label htmlFor="assessment-class">Class</label>
-          <select id="assessment-class" value={classId} onChange={(e) => setClassId(e.target.value)}>
-            <option value="" disabled>Select class</option>
-            {classOptions.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="assessment-subject">Subject</label>
-          <select
-            id="assessment-subject"
-            value={subjectId}
-            onChange={(e) => setSubjectId(e.target.value)}
-            disabled={!unrestricted && !classId}
-          >
-            <option value="" disabled>Select subject</option>
-            {subjectOptions.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="assessment-search">Search</label>
-          <input
-            id="assessment-search"
-            className="filter-search"
-            placeholder="Search by student name"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
-
-      {!gridEnabled ? (
-        <p className="cell-muted">Select a term, class, and subject to record scores.</p>
-      ) : gridError ? (
-        <p className="cell-muted">{getErrorMessage(gridError, 'You cannot access this class/subject.')}</p>
-      ) : gridLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <>
-          <div className="page-header-row">
-            <p className="cell-muted">
-              Teacher: {grid?.assignedTeacher?.fullName || 'Not yet assigned'}
-            </p>
-            <button type="button" onClick={() => setAddModalOpen(true)}>{addLabel}</button>
-          </div>
-
-          {items.length === 0 ? (
-            <p className="cell-muted">Nothing recorded yet — add one above.</p>
-          ) : (
-            <div className="table-scroll">
-              <table className="fee-grid">
-                <thead>
-                  <tr>
-                    <th>Student</th>
-                    {items.map((item) => (
-                      <th key={item.id}>
-                        {item.name} <span className="cell-muted">/{item.maxScore}</span>
-                        {' '}
-                        <button type="button" className="fee-amount-clear-btn" onClick={() => handleDeleteItem(item)}>
-                          Remove
-                        </button>
-                        {item.createdByName && (
-                          <div className="cell-muted" style={{ fontWeight: 400 }}>by {item.createdByName}</div>
-                        )}
-                      </th>
-                    ))}
-                    <th>Average</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredStudents.map((student) => {
-                    const average = rowAverage(student.id);
-                    return (
-                      <tr key={student.id}>
-                        <td>{student.fullName}</td>
-                        {items.map((item) => (
-                          <td key={item.id}>
-                            <input
-                              type="number"
-                              min="0"
-                              max={item.maxScore}
-                              step="0.01"
-                              className="fee-grid-input"
-                              value={scoreDrafts[draftKey(student.id, item.id)] ?? ''}
-                              onChange={(e) => setScoreDrafts((prev) => ({
-                                ...prev, [draftKey(student.id, item.id)]: e.target.value,
-                              }))}
-                              onBlur={() => handleScoreBlur(student.id, item)}
-                            />
-                          </td>
-                        ))}
-                        <td className="cell-muted">{average === null ? '—' : `${average.toFixed(1)}%`}</td>
-                      </tr>
-                    );
-                  })}
-                  {filteredStudents.length === 0 && (
-                    <tr>
-                      <td colSpan={items.length + 2} className="cell-muted">No students match this search.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+      <PageCard>
+        <PageCard.Header>
+          <div className="fee-amount-scope-row">
+            <div className="form-field">
+              <label>Academic year</label>
+              <p className="form-field-static">{currentAcademicYear?.name || '—'}</p>
             </div>
+            <div className="form-field">
+              <label>Term</label>
+              <p className="form-field-static">{currentTerm?.name || '—'}</p>
+            </div>
+            <div className="form-field">
+              <label htmlFor="assessment-class">Class</label>
+              <select id="assessment-class" value={classId} onChange={(e) => setClassId(e.target.value)}>
+                <option value="" disabled>Select class</option>
+                {classOptions.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="assessment-subject">Subject</label>
+              <select
+                id="assessment-subject"
+                value={subjectId}
+                onChange={(e) => setSubjectId(e.target.value)}
+                disabled={!unrestricted && !classId}
+              >
+                <option value="" disabled>Select subject</option>
+                {subjectOptions.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="assessment-search">Search</label>
+              <input
+                id="assessment-search"
+                className="filter-search"
+                placeholder="Search by student name"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body>
+          {!gridEnabled ? (
+            <p className="cell-muted">Select a term, class, and subject to record scores.</p>
+          ) : gridError ? (
+            <p className="cell-muted">{getErrorMessage(gridError, 'You cannot access this class/subject.')}</p>
+          ) : gridLoading ? (
+            <p>Loading…</p>
+          ) : (
+            <>
+              <div className="page-header-row">
+                <p className="cell-muted">
+                  Teacher: {grid?.assignedTeacher?.fullName || 'Not yet assigned'}
+                </p>
+                <button type="button" onClick={() => setAddModalOpen(true)}>{addLabel}</button>
+              </div>
+
+              {items.length === 0 ? (
+                <p className="cell-muted">Nothing recorded yet — add one above.</p>
+              ) : (
+                <div className="table-scroll">
+                  <table className="fee-grid">
+                    <thead>
+                      <tr>
+                        <th>Student</th>
+                        {items.map((item) => (
+                          <th key={item.id}>
+                            {item.name} <span className="cell-muted">/{item.maxScore}</span>
+                            {' '}
+                            <button type="button" className="fee-amount-clear-btn" onClick={() => handleDeleteItem(item)}>
+                              Remove
+                            </button>
+                            {item.createdByName && (
+                              <div className="cell-muted" style={{ fontWeight: 400 }}>by {item.createdByName}</div>
+                            )}
+                          </th>
+                        ))}
+                        <th>Average</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredStudents.map((student) => {
+                        const average = rowAverage(student.id);
+                        return (
+                          <tr key={student.id}>
+                            <td>{student.fullName}</td>
+                            {items.map((item) => (
+                              <td key={item.id}>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max={item.maxScore}
+                                  step="0.01"
+                                  className="fee-grid-input"
+                                  value={scoreDrafts[draftKey(student.id, item.id)] ?? ''}
+                                  onChange={(e) => setScoreDrafts((prev) => ({
+                                    ...prev, [draftKey(student.id, item.id)]: e.target.value,
+                                  }))}
+                                  onBlur={() => handleScoreBlur(student.id, item)}
+                                />
+                              </td>
+                            ))}
+                            <td className="cell-muted">{average === null ? '—' : `${average.toFixed(1)}%`}</td>
+                          </tr>
+                        );
+                      })}
+                      {filteredStudents.length === 0 && (
+                        <tr>
+                          <td colSpan={items.length + 2} className="cell-muted">No students match this search.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
           )}
-        </>
-      )}
-      </>
+        </PageCard.Body>
+      </PageCard>
       )}
 
       <Modal open={addModalOpen} onClose={() => setAddModalOpen(false)} title={addLabel}>
@@ -451,7 +464,7 @@ export function ClassworkScoresPage() {
       type="CLASSWORK"
       title="Classwork Scores"
       addLabel="Add Classwork"
-      description="Record classwork scores per student for your own records — enter the overall classwork mark separately on the Exam Scores page to include it in the term total."
+      description="Record classwork scores per student for your own records — enter the overall classwork mark separately on the Exam Scores page to include it in the term total. Add as many individual classwork items as you like, each out of its own maximum score; each student's average across them all shows in the last column."
     />
   );
 }
@@ -462,7 +475,7 @@ export function ProjectScoresPage() {
       type="PROJECT"
       title="Project Scores"
       addLabel="Add Project"
-      description="Record project scores per student for your own records — enter the overall classwork mark separately on the Exam Scores page to include it in the term total."
+      description="Record project scores per student for your own records — enter the overall classwork mark separately on the Exam Scores page to include it in the term total. Add as many individual projects as you like, each out of its own maximum score; each student's average across them all shows in the last column."
     />
   );
 }

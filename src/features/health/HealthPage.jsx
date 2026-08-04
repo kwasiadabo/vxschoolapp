@@ -10,10 +10,14 @@ import { fetchStudents } from '../students/api';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { Modal } from '../../components/Modal';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import {
+  HealthIcon, PencilIcon, TrashIcon,
+} from '../../app/AppLayout';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { useAuth } from '../../store/AuthContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const nowLocal = () => new Date().toISOString().slice(0, 16);
@@ -103,41 +107,64 @@ function SickBayTab({ students, canRecord }) {
 
   return (
     <div>
-      <div className="table-toolbar">
-        <StudentFilterSelect students={students} value={studentFilter} onChange={setStudentFilter} />
-        {canRecord && <button type="button" onClick={openCreate}>Record visit</button>}
-      </div>
-      {isLoading ? <p>Loading…</p> : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Date/time</th><th>Student</th><th>Reason</th><th>Treatment</th><th>Outcome</th><th>Recorded by</th><th></th></tr>
-            </thead>
-            <tbody>
-              {visits.map((v, index) => (
-                <tr key={v.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td className="cell-muted">{formatDateTime(v.visitedAt)}</td>
-                  <td>{v.Student?.fullName}</td>
-                  <td>{v.reason}</td>
-                  <td className="cell-muted">{v.treatmentGiven || '—'}</td>
-                  <td><span className="fee-grid-category-badge">{OUTCOME_LABELS[v.outcome]}</span></td>
-                  <td className="cell-muted">{v.recordedBy?.fullName || v.recordedBy?.email || '—'}</td>
-                  <td>
-                    {canRecord && (
-                      <div className="row-actions">
-                        <button type="button" onClick={() => openEdit(v)}>Edit</button>
-                        <button type="button" onClick={() => handleDelete(v)}>Delete</button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {visits.length === 0 && <tr><td colSpan={8} className="cell-muted">No sick bay visits recorded.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <PageCard>
+        <PageCard.Header>
+          <div className="table-toolbar">
+            <StudentFilterSelect students={students} value={studentFilter} onChange={setStudentFilter} />
+            {canRecord && <button type="button" onClick={openCreate}>Record visit</button>}
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {isLoading ? <p style={{ padding: '24px' }}>Loading…</p> : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Date/time</th><th>Student</th><th>Reason</th><th>Treatment</th><th>Outcome</th><th>Recorded by</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {visits.map((v, index) => (
+                    <tr key={v.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td className="cell-muted">{formatDateTime(v.visitedAt)}</td>
+                      <td>{v.Student?.fullName}</td>
+                      <td>{v.reason}</td>
+                      <td className="cell-muted">{v.treatmentGiven || '—'}</td>
+                      <td><span className="fee-grid-category-badge">{OUTCOME_LABELS[v.outcome]}</span></td>
+                      <td className="cell-muted">{v.recordedBy?.fullName || v.recordedBy?.email || '—'}</td>
+                      <td>
+                        {canRecord && (
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-edit"
+                              onClick={() => openEdit(v)}
+                              aria-label={`Edit ${v.Student?.fullName}'s sick bay visit`}
+                              title="Edit"
+                            >
+                              <PencilIcon />
+                            </button>
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-delete"
+                              onClick={() => handleDelete(v)}
+                              aria-label={`Delete ${v.Student?.fullName}'s sick bay visit`}
+                              title="Delete"
+                            >
+                              <TrashIcon />
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {visits.length === 0 && <tr><td colSpan={8} className="cell-muted">No sick bay visits recorded.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit visit' : 'Record sick bay visit'} xwide>
         <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleSubmit}>
@@ -259,41 +286,64 @@ function MedicationTab({ students, canRecord }) {
 
   return (
     <div>
-      <div className="table-toolbar">
-        <StudentFilterSelect students={students} value={studentFilter} onChange={setStudentFilter} />
-        {canRecord && <button type="button" onClick={openCreate}>Log medication</button>}
-      </div>
-      {isLoading ? <p>Loading…</p> : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Date/time</th><th>Student</th><th>Medication</th><th>Dosage</th><th>Reason</th><th>Given by</th><th></th></tr>
-            </thead>
-            <tbody>
-              {logs.map((log, index) => (
-                <tr key={log.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td className="cell-muted">{formatDateTime(log.administeredAt)}</td>
-                  <td>{log.Student?.fullName}</td>
-                  <td>{log.medicationName}</td>
-                  <td>{log.dosage}</td>
-                  <td className="cell-muted">{log.reason || '—'}</td>
-                  <td className="cell-muted">{log.administeredBy?.fullName || log.administeredBy?.email || '—'}</td>
-                  <td>
-                    {canRecord && (
-                      <div className="row-actions">
-                        <button type="button" onClick={() => openEdit(log)}>Edit</button>
-                        <button type="button" onClick={() => handleDelete(log)}>Delete</button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {logs.length === 0 && <tr><td colSpan={8} className="cell-muted">No medication logs recorded.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <PageCard>
+        <PageCard.Header>
+          <div className="table-toolbar">
+            <StudentFilterSelect students={students} value={studentFilter} onChange={setStudentFilter} />
+            {canRecord && <button type="button" onClick={openCreate}>Log medication</button>}
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {isLoading ? <p style={{ padding: '24px' }}>Loading…</p> : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Date/time</th><th>Student</th><th>Medication</th><th>Dosage</th><th>Reason</th><th>Given by</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {logs.map((log, index) => (
+                    <tr key={log.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td className="cell-muted">{formatDateTime(log.administeredAt)}</td>
+                      <td>{log.Student?.fullName}</td>
+                      <td>{log.medicationName}</td>
+                      <td>{log.dosage}</td>
+                      <td className="cell-muted">{log.reason || '—'}</td>
+                      <td className="cell-muted">{log.administeredBy?.fullName || log.administeredBy?.email || '—'}</td>
+                      <td>
+                        {canRecord && (
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-edit"
+                              onClick={() => openEdit(log)}
+                              aria-label={`Edit ${log.Student?.fullName}'s medication log`}
+                              title="Edit"
+                            >
+                              <PencilIcon />
+                            </button>
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-delete"
+                              onClick={() => handleDelete(log)}
+                              aria-label={`Delete ${log.Student?.fullName}'s medication log`}
+                              title="Delete"
+                            >
+                              <TrashIcon />
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {logs.length === 0 && <tr><td colSpan={8} className="cell-muted">No medication logs recorded.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit medication log' : 'Log medication given'} xwide>
         <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleSubmit}>
@@ -414,40 +464,63 @@ function ImmunizationTab({ students, canRecord }) {
 
   return (
     <div>
-      <div className="table-toolbar">
-        <StudentFilterSelect students={students} value={studentFilter} onChange={setStudentFilter} />
-        {canRecord && <button type="button" onClick={openCreate}>Record immunization</button>}
-      </div>
-      {isLoading ? <p>Loading…</p> : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Date</th><th>Student</th><th>Vaccine</th><th>Dose</th><th>Next due</th><th></th></tr>
-            </thead>
-            <tbody>
-              {records.map((r, index) => (
-                <tr key={r.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td className="cell-muted">{formatDate(r.administeredDate)}</td>
-                  <td>{r.Student?.fullName}</td>
-                  <td>{r.vaccine === 'OTHER' ? r.otherVaccineName : VACCINE_LABELS[r.vaccine]}</td>
-                  <td className="cell-muted">{r.doseNumber || '—'}</td>
-                  <td className="cell-muted">{r.nextDueDate ? formatDate(r.nextDueDate) : '—'}</td>
-                  <td>
-                    {canRecord && (
-                      <div className="row-actions">
-                        <button type="button" onClick={() => openEdit(r)}>Edit</button>
-                        <button type="button" onClick={() => handleDelete(r)}>Delete</button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {records.length === 0 && <tr><td colSpan={7} className="cell-muted">No immunization records.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <PageCard>
+        <PageCard.Header>
+          <div className="table-toolbar">
+            <StudentFilterSelect students={students} value={studentFilter} onChange={setStudentFilter} />
+            {canRecord && <button type="button" onClick={openCreate}>Record immunization</button>}
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {isLoading ? <p style={{ padding: '24px' }}>Loading…</p> : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Date</th><th>Student</th><th>Vaccine</th><th>Dose</th><th>Next due</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {records.map((r, index) => (
+                    <tr key={r.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td className="cell-muted">{formatDate(r.administeredDate)}</td>
+                      <td>{r.Student?.fullName}</td>
+                      <td>{r.vaccine === 'OTHER' ? r.otherVaccineName : VACCINE_LABELS[r.vaccine]}</td>
+                      <td className="cell-muted">{r.doseNumber || '—'}</td>
+                      <td className="cell-muted">{r.nextDueDate ? formatDate(r.nextDueDate) : '—'}</td>
+                      <td>
+                        {canRecord && (
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-edit"
+                              onClick={() => openEdit(r)}
+                              aria-label={`Edit ${r.Student?.fullName}'s immunization record`}
+                              title="Edit"
+                            >
+                              <PencilIcon />
+                            </button>
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-delete"
+                              onClick={() => handleDelete(r)}
+                              aria-label={`Delete ${r.Student?.fullName}'s immunization record`}
+                              title="Delete"
+                            >
+                              <TrashIcon />
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {records.length === 0 && <tr><td colSpan={7} className="cell-muted">No immunization records.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal open={modalOpen} onClose={closeModal} title={editingId ? 'Edit immunization' : 'Record immunization'} xwide>
         <form className="modal-form modal-form-grid modal-form-grid-3" onSubmit={handleSubmit}>
@@ -522,12 +595,18 @@ export function HealthPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Health Management</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <HealthIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Health Management</h2>
+          <p className="dashboard-subhead">
+            Sick bay visits, medication given at school, and immunization records for students. Switch between the
+            three tabs below to record or review each one.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Sick bay visits, medication given at school, and immunization records for students.
-      </p>
 
       <div className="table-toolbar">
         {TABS.map((t) => (

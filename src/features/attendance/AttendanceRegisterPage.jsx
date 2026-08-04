@@ -4,6 +4,8 @@ import { fetchMyClasses, fetchRegister, saveRegister } from './api';
 import { fetchAcademicYears, fetchTerms, fetchClasses } from '../academic/api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { AttendanceIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -208,13 +210,19 @@ export function AttendanceRegisterPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Attendance Register</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <AttendanceIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Attendance Register</h2>
+          <p className="dashboard-subhead">
+            Mark each student present or absent for the selected day. Saved daily marks feed the attendance line
+            on report cards. A student is locked once saved for the day — only students not yet marked stay editable.
+            Saving sends each parent a same-day SMS with their child&apos;s status, present or absent.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Mark each student present or absent for the selected day. Saved daily marks feed the attendance line
-        on report cards. A student is locked once saved for the day — only students not yet marked stay editable.
-      </p>
 
       {noClasses ? (
         <p className="cell-muted">
@@ -222,147 +230,151 @@ export function AttendanceRegisterPage() {
           assigned before you can mark a register.
         </p>
       ) : (
-        <>
-          <div className="fee-amount-scope-row">
-            <div className="form-field">
-              <label>Academic year</label>
-              <p className="form-field-static">{currentAcademicYear?.name || '—'}</p>
+        <PageCard>
+          <PageCard.Header>
+            <div className="fee-amount-scope-row">
+              <div className="form-field">
+                <label>Academic year</label>
+                <p className="form-field-static">{currentAcademicYear?.name || '—'}</p>
+              </div>
+              <div className="form-field">
+                <label>Term</label>
+                <p className="form-field-static">{currentTerm?.name || '—'}</p>
+              </div>
+              <div className="form-field">
+                <label htmlFor="attendance-class">Class</label>
+                <select id="attendance-class" value={classId} onChange={(e) => setClassId(e.target.value)}>
+                  <option value="" disabled>Select class</option>
+                  {classOptions.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-field">
+                <label htmlFor="attendance-date">Date</label>
+                <input id="attendance-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </div>
+              <div className="form-field">
+                <label htmlFor="attendance-search">Search</label>
+                <input
+                  id="attendance-search"
+                  className="filter-search"
+                  placeholder="Search by student name"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
             </div>
-            <div className="form-field">
-              <label>Term</label>
-              <p className="form-field-static">{currentTerm?.name || '—'}</p>
-            </div>
-            <div className="form-field">
-              <label htmlFor="attendance-class">Class</label>
-              <select id="attendance-class" value={classId} onChange={(e) => setClassId(e.target.value)}>
-                <option value="" disabled>Select class</option>
-                {classOptions.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-field">
-              <label htmlFor="attendance-date">Date</label>
-              <input id="attendance-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </div>
-            <div className="form-field">
-              <label htmlFor="attendance-search">Search</label>
-              <input
-                id="attendance-search"
-                className="filter-search"
-                placeholder="Search by student name"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-          </div>
+          </PageCard.Header>
 
-          {!registerEnabled ? (
-            <p className="cell-muted">Select a term, class, and date to mark the register.</p>
-          ) : registerError ? (
-            <p className="cell-muted">{getErrorMessage(registerError, 'You cannot access this class.')}</p>
-          ) : registerLoading ? (
-            <p>Loading…</p>
-          ) : (
-            <div>
-              <div className="page-header-row">
-                <p className="cell-muted">{students.length} student{students.length === 1 ? '' : 's'} on roll</p>
-                <div className="row-actions">
-                  <button type="button" onClick={markAllPresent}>Mark all present</button>
-                  <button type="button" onClick={clearAll}>Clear all</button>
-                  <button type="button" onClick={handleSave} disabled={saveMutation.isPending}>
-                    {saveMutation.isPending ? 'Saving…' : 'Save register'}
-                  </button>
+          <PageCard.Body>
+            {!registerEnabled ? (
+              <p className="cell-muted">Select a term, class, and date to mark the register.</p>
+            ) : registerError ? (
+              <p className="cell-muted">{getErrorMessage(registerError, 'You cannot access this class.')}</p>
+            ) : registerLoading ? (
+              <p>Loading…</p>
+            ) : (
+              <div>
+                <div className="page-header-row">
+                  <p className="cell-muted">{students.length} student{students.length === 1 ? '' : 's'} on roll</p>
+                  <div className="row-actions">
+                    <button type="button" onClick={markAllPresent}>Mark all present</button>
+                    <button type="button" onClick={clearAll}>Clear all</button>
+                    <button type="button" onClick={handleSave} disabled={saveMutation.isPending}>
+                      {saveMutation.isPending ? 'Saving…' : 'Save register'}
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <div className="report-summary-grid">
-                <div className="report-stat">
-                  <span className="report-stat-label">Present</span>
-                  <span className="report-stat-value">{statusCounts.PRESENT}</span>
+                <div className="report-summary-grid">
+                  <div className="report-stat">
+                    <span className="report-stat-label">Present</span>
+                    <span className="report-stat-value">{statusCounts.PRESENT}</span>
+                  </div>
+                  <div className="report-stat">
+                    <span className="report-stat-label">Absent</span>
+                    <span className="report-stat-value">{statusCounts.ABSENT}</span>
+                  </div>
+                  <div className="report-stat">
+                    <span className="report-stat-label">Not yet marked</span>
+                    <span className="report-stat-value">{unmarkedCount}</span>
+                  </div>
                 </div>
-                <div className="report-stat">
-                  <span className="report-stat-label">Absent</span>
-                  <span className="report-stat-value">{statusCounts.ABSENT}</span>
-                </div>
-                <div className="report-stat">
-                  <span className="report-stat-label">Not yet marked</span>
-                  <span className="report-stat-value">{unmarkedCount}</span>
-                </div>
-              </div>
-              <div className="table-scroll">
-                <table className="fee-grid">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Student</th>
-                      <th>Student #</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredStudents.map((student, index) => (
-                      <tr
-                        key={student.id}
-                        className={drafts[student.id] ? `attendance-row-${drafts[student.id].toLowerCase()}` : ''}
-                      >
-                        <td className="cell-muted">{index + 1}</td>
-                        <td>
-                          {student.fullName}
-                          {isBirthday(student.dateOfBirth, date) && (
-                            <span className="badge birthday-badge" title="Birthday today">🎂 Birthday</span>
-                          )}
-                        </td>
-                        <td className="cell-muted">{student.studentNumber}</td>
-                        <td>
-                          {isLocked(student.id) ? (
-                            <div className="attendance-status-locked">
-                              <span className={`attendance-status-badge status-${statuses[student.id].toLowerCase()}`}>
-                                {STATUSES.find((s) => s.value === statuses[student.id])?.label}
-                              </span>
-                              <span className="cell-muted">Saved</span>
-                            </div>
-                          ) : (
-                            <div className="attendance-status-group" role="radiogroup" aria-label={`Attendance status for ${student.fullName}`}>
-                              {STATUSES.map((s) => (
-                                <label
-                                  key={s.value}
-                                  className={`attendance-status-option status-${s.value.toLowerCase()}${drafts[student.id] === s.value ? ' checked' : ''}`}
-                                >
-                                  <input
-                                    type="radio"
-                                    name={`attendance-status-${student.id}`}
-                                    checked={drafts[student.id] === s.value}
-                                    onChange={() => setStatus(student.id, s.value)}
-                                  />
-                                  {s.label}
-                                </label>
-                              ))}
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                    {filteredStudents.length === 0 && (
+                <div className="table-scroll">
+                  <table className="fee-grid">
+                    <thead>
                       <tr>
-                        <td colSpan={4} className="cell-muted">No students match this search.</td>
+                        <th>#</th>
+                        <th>Student</th>
+                        <th>Student #</th>
+                        <th>Status</th>
                       </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              <div className="page-header-row">
-                <p className="cell-muted">{students.length} student{students.length === 1 ? '' : 's'} on roll</p>
-                <div className="row-actions">
-                  <button type="button" onClick={markAllPresent}>Mark all present</button>
-                  <button type="button" onClick={clearAll}>Clear all</button>
-                  <button type="button" onClick={handleSave} disabled={saveMutation.isPending}>
-                    {saveMutation.isPending ? 'Saving…' : 'Save register'}
-                  </button>
+                    </thead>
+                    <tbody>
+                      {filteredStudents.map((student, index) => (
+                        <tr
+                          key={student.id}
+                          className={drafts[student.id] ? `attendance-row-${drafts[student.id].toLowerCase()}` : ''}
+                        >
+                          <td className="cell-muted">{index + 1}</td>
+                          <td>
+                            {student.fullName}
+                            {isBirthday(student.dateOfBirth, date) && (
+                              <span className="badge birthday-badge" title="Birthday today">🎂 Birthday</span>
+                            )}
+                          </td>
+                          <td className="cell-muted">{student.studentNumber}</td>
+                          <td>
+                            {isLocked(student.id) ? (
+                              <div className="attendance-status-locked">
+                                <span className={`attendance-status-badge status-${statuses[student.id].toLowerCase()}`}>
+                                  {STATUSES.find((s) => s.value === statuses[student.id])?.label}
+                                </span>
+                                <span className="cell-muted">Saved</span>
+                              </div>
+                            ) : (
+                              <div className="attendance-status-group" role="radiogroup" aria-label={`Attendance status for ${student.fullName}`}>
+                                {STATUSES.map((s) => (
+                                  <label
+                                    key={s.value}
+                                    className={`attendance-status-option status-${s.value.toLowerCase()}${drafts[student.id] === s.value ? ' checked' : ''}`}
+                                  >
+                                    <input
+                                      type="radio"
+                                      name={`attendance-status-${student.id}`}
+                                      checked={drafts[student.id] === s.value}
+                                      onChange={() => setStatus(student.id, s.value)}
+                                    />
+                                    {s.label}
+                                  </label>
+                                ))}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                      {filteredStudents.length === 0 && (
+                        <tr>
+                          <td colSpan={4} className="cell-muted">No students match this search.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="page-header-row">
+                  <p className="cell-muted">{students.length} student{students.length === 1 ? '' : 's'} on roll</p>
+                  <div className="row-actions">
+                    <button type="button" onClick={markAllPresent}>Mark all present</button>
+                    <button type="button" onClick={clearAll}>Clear all</button>
+                    <button type="button" onClick={handleSave} disabled={saveMutation.isPending}>
+                      {saveMutation.isPending ? 'Saving…' : 'Save register'}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-        </>
+            )}
+          </PageCard.Body>
+        </PageCard>
       )}
     </div>
   );

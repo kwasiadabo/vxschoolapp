@@ -29,33 +29,36 @@ function drawReportHeader(doc, {
 }) {
   const pageWidth = doc.internal.pageSize.getWidth();
   const marginX = 40;
+  const centerX = pageWidth / 2;
   const logoFormat = logoDataUrl ? imageFormatFromDataUrl(logoDataUrl) : null;
-  const textX = logoFormat ? marginX + 52 : marginX;
+  const logoWidth = 100;
+  const logoHeight = 64;
 
-  let y = 50;
+  let y = 28;
   if (logoFormat) {
     try {
-      doc.addImage(logoDataUrl, logoFormat, marginX, y - 28, 40, 40);
+      doc.addImage(logoDataUrl, logoFormat, centerX - logoWidth / 2, y, logoWidth, logoHeight);
     } catch {
       // Malformed/unsupported image — skip it rather than break the export.
     }
+    y += logoHeight + 8;
   }
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.setTextColor(15, 23, 42);
-  doc.text(schoolName || 'School', textX, y);
+  doc.text(schoolName || 'School', centerX, y, { align: 'center' });
 
   y += 22;
   doc.setFontSize(17);
-  doc.text(title, textX, y);
+  doc.text(title, centerX, y, { align: 'center' });
 
   y += 18;
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.setTextColor(100, 116, 139);
   scopeLines.filter(Boolean).forEach((line) => {
-    doc.text(line, textX, y);
+    doc.text(line, centerX, y, { align: 'center' });
     y += 13;
   });
 

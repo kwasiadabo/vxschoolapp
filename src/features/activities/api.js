@@ -38,3 +38,13 @@ export async function reopenRatings(payload) {
   const { data } = await apiClient.post('/api/v1/activities/ratings/reopen', payload);
   return data;
 }
+
+export async function fetchDailyLogGrid(params) {
+  const { data } = await apiClient.get('/api/v1/activities/daily-log', { params });
+  return data;
+}
+
+export async function saveDailyLogEntry(payload) {
+  const { data } = await apiClient.put('/api/v1/activities/daily-log', payload);
+  return data;
+}

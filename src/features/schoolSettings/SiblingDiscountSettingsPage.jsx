@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchSchoolSettings, updateSchoolSettings } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { PercentIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const emptyForm = { thirdChildDiscountPercent: '0', fourthChildAndAboveDiscountPercent: '0' };
 
@@ -46,53 +48,66 @@ export function SiblingDiscountSettingsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Sibling Discount</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <PercentIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Sibling Discount</h2>
+          <p className="dashboard-subhead">
+            Families with more than 2 active children enrolled get a discount on the term fees of their 3rd child, and
+            an additional discount from the 4th child onward. Child order is based on admission date — whoever enrolled
+            first counts as the 1st child. Only term fees are discounted; admission, books, uniform, and other one-off
+            fees are unaffected. Set both to 0 to turn this off. A student-specific discount set on their own profile
+            overrides this one — only one of the two ever applies.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Families with more than 2 active children enrolled get a discount on the term fees of their 3rd child, and
-        an additional discount from the 4th child onward. Child order is based on admission date — whoever enrolled
-        first counts as the 1st child. Only term fees are discounted; admission, books, uniform, and other one-off
-        fees are unaffected. Set both to 0 to turn this off.
-      </p>
 
-      <form className="modal-form" style={{ maxWidth: 480 }} onSubmit={handleSubmit}>
-        <div className="fee-amount-scope-row">
-          <div className="form-field">
-            <label htmlFor="third-child-discount">3rd child discount (%)</label>
-            <input
-              id="third-child-discount"
-              type="number"
-              min="0"
-              max="100"
-              step="0.01"
-              value={form.thirdChildDiscountPercent}
-              onChange={(e) => setForm((prev) => ({ ...prev, thirdChildDiscountPercent: e.target.value }))}
-            />
-          </div>
-          <div className="form-field">
-            <label htmlFor="fourth-child-discount">4th child &amp; above discount (%)</label>
-            <input
-              id="fourth-child-discount"
-              type="number"
-              min="0"
-              max="100"
-              step="0.01"
-              value={form.fourthChildAndAboveDiscountPercent}
-              onChange={(e) => setForm((prev) => ({ ...prev, fourthChildAndAboveDiscountPercent: e.target.value }))}
-            />
-          </div>
-        </div>
-        <p className="form-field-hint">
-          Applied automatically the next time bills are generated for a term — existing provisional bills are
-          updated too, but confirmed bills are not changed retroactively.
-        </p>
-        <div className="modal-actions">
-          <button type="submit" disabled={saveMutation.isPending}>
-            {saveMutation.isPending ? 'Saving…' : 'Save discount settings'}
-          </button>
-        </div>
-      </form>
+      <PageCard>
+        <form onSubmit={handleSubmit}>
+          <PageCard.Body style={{ maxWidth: 480 }} className="modal-form">
+            <div className="fee-amount-scope-row">
+              <div className="form-field">
+                <label htmlFor="third-child-discount">3rd child discount (%)</label>
+                <input
+                  id="third-child-discount"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  value={form.thirdChildDiscountPercent}
+                  onChange={(e) => setForm((prev) => ({ ...prev, thirdChildDiscountPercent: e.target.value }))}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="fourth-child-discount">4th child &amp; above discount (%)</label>
+                <input
+                  id="fourth-child-discount"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  value={form.fourthChildAndAboveDiscountPercent}
+                  onChange={(e) => setForm((prev) => ({ ...prev, fourthChildAndAboveDiscountPercent: e.target.value }))}
+                />
+              </div>
+            </div>
+            <p className="form-field-hint">
+              Applied automatically the next time bills are generated for a term — existing provisional bills are
+              updated too, but confirmed bills are not changed retroactively.
+            </p>
+          </PageCard.Body>
+
+          <PageCard.Footer>
+            <div className="modal-actions">
+              <button type="submit" disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? 'Saving…' : 'Save discount settings'}
+              </button>
+            </div>
+          </PageCard.Footer>
+        </form>
+      </PageCard>
     </div>
   );
 }

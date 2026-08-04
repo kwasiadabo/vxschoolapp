@@ -34,11 +34,11 @@ function parseLocalDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-// Formats any date-ish value as "2nd Jan 2026".
+// Formats any date-ish value as "2nd Jan, 2026".
 export function formatDate(value) {
   const date = parseLocalDate(value);
   if (!date) return '';
-  return `${ordinal(date.getDate())} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  return `${ordinal(date.getDate())} ${MONTHS[date.getMonth()]}, ${date.getFullYear()}`;
 }
 
 // Same as formatDate, but with a "—" fallback for a falsy/invalid value —

@@ -5,6 +5,7 @@ import {
   CATEGORY_LABELS, SEVERITY_LABELS, STATUS_LABELS, ACTION_TYPE_LABELS, ACTION_STATUS_LABELS,
 } from '../incidents/constants';
 import { formatDate } from '../../lib/formatDate';
+import { IssueIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -23,12 +24,19 @@ export function ChildIncidentsPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="page-header-row">
-        <h2>Incidents — {child?.fullName || ''}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <IssueIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Incidents — {child?.fullName || ''}</h2>
+          <p className="dashboard-subhead">
+            Incidents recorded involving {child?.fullName?.split(' ')[0] || 'your child'}, and any disciplinary action taken.
+            These are the same records the school keeps internally — nothing here is filtered or summarized
+            differently for parents.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Incidents recorded involving {child?.fullName?.split(' ')[0] || 'your child'}, and any disciplinary action taken.
-      </p>
 
       {isLoading ? (
         <p>Loading…</p>

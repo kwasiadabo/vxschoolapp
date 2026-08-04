@@ -8,6 +8,7 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { CashIcon } from '../../app/AppLayout';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyRange = { from: today(), to: today(), expenseItemId: 'all' };
@@ -77,13 +78,19 @@ export function PettyCashReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Petty Cash Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <CashIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Petty Cash Report</h2>
+          <p className="dashboard-subhead">
+            Generate a printable, downloadable PDF report of petty cash disbursements over a date range, optionally
+            scoped to one category. Voided vouchers are excluded — this reflects what was actually spent, useful for
+            reconciling the float&apos;s balance against its receipts.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate a printable, downloadable PDF report of petty cash disbursements over a date range, optionally
-        scoped to one category. Voided vouchers are excluded — this reflects what was actually spent.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

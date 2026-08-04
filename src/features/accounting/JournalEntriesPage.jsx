@@ -10,6 +10,7 @@ import { generateAccountingReportPdf } from './reportPdf';
 import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
+import { NotebookIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -167,17 +168,25 @@ export function JournalEntriesPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Journal Entries</h2>
-        <button type="button" onClick={() => setShowForm((v) => !v)}>
-          {showForm ? 'Cancel' : 'New manual entry'}
-        </button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <NotebookIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Journal Entries</h2>
+          <p className="dashboard-subhead">
+            The audit trail of every posted transaction in the general ledger — who recorded it, which accounts moved,
+            and by how much. Entries from bill/levy/admission payments, expenses, and payroll post here automatically —
+            use &quot;New manual entry&quot; only for adjustments with no natural home elsewhere. Every entry must
+            balance — total debits equal total credits — before it can be saved.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={() => setShowForm((v) => !v)}>
+            {showForm ? 'Cancel' : 'New manual entry'}
+          </button>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        The audit trail of every posted transaction in the general ledger — who recorded it, which accounts moved,
-        and by how much. Entries from bill/levy/admission payments, expenses, and payroll post here automatically —
-        use &quot;New manual entry&quot; only for adjustments with no natural home elsewhere.
-      </p>
 
       {showForm && (
         <form className="modal-form" onSubmit={handleSubmit}>

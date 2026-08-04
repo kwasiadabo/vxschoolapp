@@ -1,12 +1,15 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../store/AuthContext';
 import { SchoolMarkIcon } from '../features/auth/icons';
 import { fetchParentIssues } from '../features/parentPortal/api';
 import { fetchNotifications } from '../features/notifications/api';
+import { fetchAcademicYears, fetchTerms } from '../features/academic/api';
 import { ThemeToggle } from './ThemeToggle';
+import { SidebarCollapseIcon, getInitials, CalendarIcon } from './AppLayout';
 
-function HomeIcon() {
+export function HomeIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
@@ -76,6 +79,20 @@ function IssueIcon() {
       />
       <path d="M12 10v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="12" cy="17" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}
+
+function AnnouncementIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M3 10v4a1 1 0 0 0 1 1h2l4.5 4V5L6 9H4a1 1 0 0 0-1 1Zm14.5-3a5 5 0 0 1 0 10M15 9.5a2.5 2.5 0 0 1 0 5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -159,9 +176,9 @@ function ParentFooter({ user, brandLogo }) {
 }
 
 // A simpler shell than AppLayout — parents aren't school staff, so there's
-// no admin sidebar of management screens, just Home (announcements),
-// My Children, and Issues, which links out to each child's profile/report
-// card/bills/statement/attendance and to the parent's raised issues.
+// no admin sidebar of management screens, just Home (a tile launcher), My
+// Children (which links out to each child's profile/report card/bills/
+// statement/attendance), Announcements, Newsletters, Issues, and Notifications.
 //
 // Below 768px this renders as three pieces instead of the sidebar: a slim
 // top header (brand + theme + logout), the page content, and a fixed
@@ -172,6 +189,15 @@ function ParentFooter({ user, brandLogo }) {
 export function ParentLayout() {
   const { user, logout } = useAuth();
   const brandLogo = user?.schoolLogoUrl || null;
+
+  // Desktop icons-only collapse, persisted the same way as AppLayout's own
+  // (separate localStorage key so the two portals remember their own
+  // state independently). Irrelevant on mobile, where the sidebar is
+  // already hidden below 769px in favor of the top header + tab bar.
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('vx-parent-sidebar-collapsed') === '1');
+  useEffect(() => {
+    localStorage.setItem('vx-parent-sidebar-collapsed', collapsed ? '1' : '0');
+  }, [collapsed]);
 
   const { data: issues = [] } = useQuery({
     queryKey: ['parent-issues'],
@@ -186,6 +212,17 @@ export function ParentLayout() {
     refetchInterval: 60000,
   });
   const unreadNotificationCount = notifications.filter((n) => !n.isRead).length;
+
+  // Same isCurrent derivation AppLayout's own topbar and ParentHomePage's
+  // greeting already use, so every surface agrees on what "current" means.
+  const { data: academicYears = [] } = useQuery({ queryKey: ['academic-years'], queryFn: fetchAcademicYears });
+  const currentAcademicYear = academicYears.find((y) => y.isCurrent);
+  const { data: terms = [] } = useQuery({
+    queryKey: ['terms', currentAcademicYear?.id],
+    queryFn: () => fetchTerms(currentAcademicYear.id),
+    enabled: !!currentAcademicYear,
+  });
+  const currentTerm = terms.find((t) => t.isCurrent);
 
   return (
     <div className="app-shell parent-shell">
@@ -204,35 +241,48 @@ export function ParentLayout() {
         </div>
       </header>
 
-      <aside className="app-sidebar">
+      <aside className={`app-sidebar${collapsed ? ' collapsed' : ''}`}>
         <div className="app-brand">
           <span className="app-brand-mark">
             {brandLogo ? <img src={brandLogo} alt="" /> : <SchoolMarkIcon />}
           </span>
           <span className="app-brand-name">{user?.schoolName || 'Parent Portal'}</span>
+          <button
+            type="button"
+            className="app-sidebar-collapse-toggle"
+            onClick={() => setCollapsed((v) => !v)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            <SidebarCollapseIcon collapsed={collapsed} />
+          </button>
         </div>
 
         <nav className="app-nav">
-          <NavLink to="/parent/dashboard" end>
+          <NavLink to="/parent/dashboard" end title={collapsed ? 'Home' : undefined}>
             <HomeIcon />
-            Home
+            <span className="app-nav-label">Home</span>
           </NavLink>
-          <NavLink to="/parent/children">
+          <NavLink to="/parent/children" title={collapsed ? 'My Children' : undefined}>
             <ChildrenIcon />
-            My Children
+            <span className="app-nav-label">My Children</span>
           </NavLink>
-          <NavLink to="/parent/newsletters">
+          <NavLink to="/parent/announcements" title={collapsed ? 'Announcements' : undefined}>
+            <AnnouncementIcon />
+            <span className="app-nav-label">Announcements</span>
+          </NavLink>
+          <NavLink to="/parent/newsletters" title={collapsed ? 'Newsletters' : undefined}>
             <NewsletterIcon />
-            Newsletters
+            <span className="app-nav-label">Newsletters</span>
           </NavLink>
-          <NavLink to="/parent/issues">
+          <NavLink to="/parent/issues" title={collapsed ? 'Issues' : undefined}>
             <IssueIcon />
-            Issues
+            <span className="app-nav-label">Issues</span>
             {unreadCount > 0 && <span className="nav-badge">{unreadCount}</span>}
           </NavLink>
-          <NavLink to="/parent/notifications">
+          <NavLink to="/parent/notifications" title={collapsed ? 'Notifications' : undefined}>
             <NotificationIcon />
-            Notifications
+            <span className="app-nav-label">Notifications</span>
             {unreadNotificationCount > 0 && <span className="nav-badge">{unreadNotificationCount}</span>}
           </NavLink>
         </nav>
@@ -241,20 +291,47 @@ export function ParentLayout() {
           <span className="app-user-email">{user?.email}</span>
           <div className="app-sidebar-footer-row">
             <ThemeToggle />
-            <button type="button" onClick={logout}>
+            <button type="button" onClick={logout} title={collapsed ? 'Log out' : undefined}>
               <LogoutIcon />
-              Log out
+              <span className="app-nav-label">Log out</span>
             </button>
           </div>
         </div>
       </aside>
 
-      <main className="app-main">
-        <div className="parent-main">
-          <Outlet />
-          <ParentFooter user={user} brandLogo={brandLogo} />
-        </div>
-      </main>
+      <div className="app-content-column">
+        <header className="app-topbar">
+          {(currentTerm || currentAcademicYear) && (
+            <span className="app-topbar-period">
+              <CalendarIcon />
+              {currentTerm && (
+                <span className="app-topbar-period-item">
+                  <span className="app-topbar-period-label">Term</span>
+                  {currentTerm.name}
+                </span>
+              )}
+              {currentAcademicYear && (
+                <span className="app-topbar-period-item">
+                  <span className="app-topbar-period-label">Academic Year</span>
+                  {currentAcademicYear.name}
+                </span>
+              )}
+            </span>
+          )}
+          <div className="app-topbar-user">
+            <span className="app-topbar-avatar">{getInitials(user?.fullName, user?.email)}</span>
+            <span className="app-topbar-user-name">{user?.fullName || user?.email}</span>
+          </div>
+        </header>
+
+        <main className="app-main">
+          <div className="parent-main">
+            <Outlet />
+          </div>
+        </main>
+
+        <ParentFooter user={user} brandLogo={brandLogo} />
+      </div>
 
       <nav className="parent-tabbar">
         <NavLink to="/parent/dashboard" end className="parent-tabbar-item">

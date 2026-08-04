@@ -9,6 +9,8 @@ import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
 import { VoidBankTransactionModal } from './VoidBankTransactionModal';
+import { SwapIcon, CloseIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -110,16 +112,26 @@ export function BankTransactionsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Bank Deposits &amp; Withdrawals</h2>
-        <button type="button" onClick={handleExportCsv} disabled={transactions.length === 0}>Export CSV</button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <SwapIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Bank Deposits &amp; Withdrawals</h2>
+          <p className="dashboard-subhead">
+            Record money moving between a bank account and an external party — a cash deposit, a grant, a bank charge, or
+            any withdrawal not already captured by another module. To move money between the school&apos;s own accounts,
+            use Cash Transfer instead. Every transaction here posts straight to the general ledger and updates the
+            account&apos;s balance immediately.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={handleExportCsv} disabled={transactions.length === 0}>Export CSV</button>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Record money moving between a bank account and an external party — a cash deposit, a grant, a bank charge, or
-        any withdrawal not already captured by another module. To move money between the school&apos;s own accounts,
-        use Cash Transfer instead.
-      </p>
 
+      <PageCard>
+        <PageCard.Header>
       <form className="inline-form" onSubmit={handleSubmit}>
         <div className="form-field">
           <label htmlFor="bank-transaction-account">Bank account</label>
@@ -240,11 +252,13 @@ export function BankTransactionsPage() {
           Record {TYPE_LABELS[form.type].toLowerCase()}
         </button>
       </form>
+        </PageCard.Header>
 
+        <PageCard.Body flush>
       {isLoading ? (
-        <p>Loading…</p>
+        <p style={{ padding: '24px' }}>Loading…</p>
       ) : isError ? (
-        <p className="form-error">{getErrorMessage(error, 'Failed to load bank transactions.')}</p>
+        <p className="form-error" style={{ padding: '24px' }}>{getErrorMessage(error, 'Failed to load bank transactions.')}</p>
       ) : (
         <div className="table-scroll">
           <table>
@@ -270,9 +284,17 @@ export function BankTransactionsPage() {
                   <td className="cell-muted">{t.status === 'VOIDED' ? 'Voided' : 'Active'}</td>
                   <td>
                     {t.status === 'ACTIVE' && (
-                      <button type="button" className="row-actions-link" onClick={() => setVoidingTransaction(t)}>
-                        Void
-                      </button>
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-void"
+                          onClick={() => setVoidingTransaction(t)}
+                          aria-label={`Void transaction on ${formatDate(t.transactionDate)}`}
+                          title="Void"
+                        >
+                          <CloseIcon />
+                        </button>
+                      </div>
                     )}
                   </td>
                 </tr>
@@ -284,6 +306,8 @@ export function BankTransactionsPage() {
           </table>
         </div>
       )}
+        </PageCard.Body>
+      </PageCard>
 
       <VoidBankTransactionModal
         transaction={voidingTransaction}

@@ -8,10 +8,10 @@ function WarningIcon() {
       <path
         d="M12 3.5 22 20.5H2L12 3.5Z"
         stroke="currentColor"
-        strokeWidth="1.7"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path d="M12 10v4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M12 10v4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="12" cy="17.3" r="1" fill="currentColor" />
     </svg>
   );
@@ -20,11 +20,11 @@ function WarningIcon() {
 function QuestionIcon() {
   return (
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.6" />
       <path
         d="M9.5 9.8a2.5 2.5 0 1 1 3.7 2.2c-.9.5-1.2 1-1.2 2"
         stroke="currentColor"
-        strokeWidth="1.7"
+        strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

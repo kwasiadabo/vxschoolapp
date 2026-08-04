@@ -7,6 +7,7 @@ import { EditSchoolModal } from './EditSchoolModal';
 import { AlertIcon } from '../auth/icons';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { BuildingsIcon } from '../../app/AppLayout';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SCHOOL_CODE_PATTERN = /^[A-Z0-9]{2,3}$/;
@@ -225,7 +226,18 @@ export function SchoolsPage() {
 
   return (
     <div>
-      <h2>Schools</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <BuildingsIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Schools</h2>
+          <p className="dashboard-subhead">
+            Every school running on the platform — provision a new one below, or manage an existing
+            school&apos;s status: suspend, deactivate, block, or reactivate it.
+          </p>
+        </div>
+      </div>
 
       <div className="provision-card">
         <form className="provision-form" onSubmit={handleSubmit} noValidate>

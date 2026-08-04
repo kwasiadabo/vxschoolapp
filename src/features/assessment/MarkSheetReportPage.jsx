@@ -9,6 +9,7 @@ import { generateMarkSheetPdf, loadImageAsDataUrl } from './markSheetPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { MarkSheetIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -207,12 +208,19 @@ export function MarkSheetReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Mark Sheet</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <MarkSheetIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Mark Sheet</h2>
+          <p className="dashboard-subhead">
+            Generate a printable, downloadable mark sheet for a class and subject, ranked by total score. Pick the
+            academic year, term, class, and subject first — the sheet reflects whatever&apos;s currently entered for
+            that combination, confirmed or not.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate a printable, downloadable mark sheet for a class and subject, ranked by total score.
-      </p>
 
       {noAssignments ? (
         <p className="cell-muted">

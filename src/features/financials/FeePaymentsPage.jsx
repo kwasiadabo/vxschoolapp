@@ -12,6 +12,10 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { useAuth } from '../../store/AuthContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import {
+  CardIcon, EyeIcon, PencilIcon, HistoryIcon, TrashIcon,
+} from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -89,104 +93,145 @@ export function FeePaymentsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Fee Payments</h2>
-        <button type="button" onClick={() => setNewPaymentOpen(true)}>New payment</button>
-      </div>
-      <p className="dashboard-subhead">
-        Payments recorded for the selected period. A receipt is generated automatically and sent
-        to the student&apos;s parents by SMS and email.
-      </p>
-
-      <div className="fee-payments-toolbar">
-        <input
-          type="text"
-          className="fee-payments-search"
-          placeholder="Search by name, admission no., receipt no., or reference"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <div className="fee-payments-date-range">
-          <label htmlFor="fee-payments-from">From</label>
-          <input id="fee-payments-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-          <span className="fee-payments-date-sep">–</span>
-          <label htmlFor="fee-payments-to">To</label>
-          <input id="fee-payments-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-          <button type="button" onClick={handleToday}>Today</button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <CardIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Fee Payments</h2>
+          <p className="dashboard-subhead">
+            Payments recorded for the selected period. A receipt is generated automatically and sent
+            to the student&apos;s parents by SMS and email, with the full receipt attached to the email as a PDF.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={() => setNewPaymentOpen(true)}>New payment</button>
         </div>
       </div>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <>
-          <p className="cell-muted">
-            {(payments || []).length} payment{(payments || []).length === 1 ? '' : 's'} · {formatGHS(data?.totalPesewas || 0)} collected
-          </p>
+      <PageCard>
+        <PageCard.Header>
+          <div className="fee-payments-toolbar">
+            <input
+              type="text"
+              className="fee-payments-search"
+              placeholder="Search by name, admission no., receipt no., or reference"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <div className="fee-payments-date-range">
+              <label htmlFor="fee-payments-from">From</label>
+              <input id="fee-payments-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <span className="fee-payments-date-sep">–</span>
+              <label htmlFor="fee-payments-to">To</label>
+              <input id="fee-payments-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+              <button type="button" onClick={handleToday}>Today</button>
+            </div>
+          </div>
+        </PageCard.Header>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Date</th>
-                  <th>Student</th>
-                  <th>Amount</th>
-                  <th>Method</th>
-                  <th>Receipt</th>
-                  <th>Issued by</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredPayments.map((payment, index) => (
-                  <tr key={payment.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{formatDate(payment.paidDate)}</td>
-                    <td>
-                      {payment.Student?.fullName}{' '}
-                      <span className="cell-muted">({payment.Student?.studentNumber})</span>
-                    </td>
-                    <td>{formatGHS(payment.amountPesewas)}</td>
-                    <td>{PAYMENT_METHOD_LABELS[payment.method] || payment.method}</td>
-                    <td>
-                      {payment.receiptNumber}
-                      {payment.revisionCount > 0 && <span className="badge badge-edited">Edited</span>}
-                    </td>
-                    <td>{issuedByLabel(payment)}</td>
-                    <td>
-                      <div className="row-actions">
-                        <button type="button" onClick={() => setPreviewPaymentId(payment.id)}>View receipt</button>
-                        <button type="button" onClick={() => setEditingPayment(payment)}>Edit</button>
-                        {payment.revisionCount > 0 && (
-                          <button type="button" onClick={() => setHistoryPaymentId(payment.id)}>History</button>
-                        )}
-                        {canReverse && (
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Student</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Receipt</th>
+                    <th>Issued by</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredPayments.map((payment, index) => (
+                    <tr key={payment.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>{formatDate(payment.paidDate)}</td>
+                      <td>
+                        {payment.Student?.fullName}{' '}
+                        <span className="cell-muted">({payment.Student?.studentNumber})</span>
+                      </td>
+                      <td>{formatGHS(payment.amountPesewas)}</td>
+                      <td>{PAYMENT_METHOD_LABELS[payment.method] || payment.method}</td>
+                      <td>
+                        {payment.receiptNumber}
+                        {payment.revisionCount > 0 && <span className="badge badge-edited">Edited</span>}
+                      </td>
+                      <td>{issuedByLabel(payment)}</td>
+                      <td>
+                        <div className="row-actions">
                           <button
                             type="button"
-                            onClick={() => handleDelete(payment)}
-                            disabled={deleteMutation.isPending || payment.recordedBy?.id === user?.id}
-                            title={payment.recordedBy?.id === user?.id ? 'You recorded this payment — ask another authorized user to reverse it' : undefined}
+                            className="row-icon-btn row-icon-btn-view"
+                            onClick={() => setPreviewPaymentId(payment.id)}
+                            aria-label={`View ${payment.Student?.fullName}'s receipt`}
+                            title="View receipt"
                           >
-                            Reverse
+                            <EyeIcon />
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {filteredPayments.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="cell-muted">
-                      {(payments || []).length === 0 ? 'No payments recorded for this period.' : 'No payments match your search.'}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-edit"
+                            onClick={() => setEditingPayment(payment)}
+                            aria-label={`Edit ${payment.Student?.fullName}'s payment`}
+                            title="Edit"
+                          >
+                            <PencilIcon />
+                          </button>
+                          {payment.revisionCount > 0 && (
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-view"
+                              onClick={() => setHistoryPaymentId(payment.id)}
+                              aria-label={`View revision history for ${payment.Student?.fullName}'s payment`}
+                              title="History"
+                            >
+                              <HistoryIcon />
+                            </button>
+                          )}
+                          {canReverse && (
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-void"
+                              onClick={() => handleDelete(payment)}
+                              disabled={deleteMutation.isPending || payment.recordedBy?.id === user?.id}
+                              aria-label={`Reverse ${payment.Student?.fullName}'s payment`}
+                              title={payment.recordedBy?.id === user?.id ? 'You recorded this payment — ask another authorized user to reverse it' : 'Reverse'}
+                            >
+                              <TrashIcon />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredPayments.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="cell-muted">
+                        {(payments || []).length === 0 ? 'No payments recorded for this period.' : 'No payments match your search.'}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+
+        {!isLoading && (
+          <PageCard.Footer>
+            <p className="cell-muted">
+              {(payments || []).length} payment{(payments || []).length === 1 ? '' : 's'} · {formatGHS(data?.totalPesewas || 0)} collected
+            </p>
+          </PageCard.Footer>
+        )}
+      </PageCard>
 
       <NewPaymentModal
         open={newPaymentOpen}

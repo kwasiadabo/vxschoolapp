@@ -8,6 +8,7 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { LedgerIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -68,8 +69,17 @@ export function ChildBillingPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="page-header-row">
-        <h2>Financial Statement — {child?.fullName || ''}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <LedgerIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Financial Statement — {child?.fullName || ''}</h2>
+          <p className="dashboard-subhead">
+            Every bill, payment, and running balance on {child?.fullName || 'your child'}&apos;s account —
+            choose a date range to narrow it down.
+          </p>
+        </div>
       </div>
 
       <div className="fee-amount-scope-row">

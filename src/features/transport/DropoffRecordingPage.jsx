@@ -4,6 +4,7 @@ import { fetchVehicles, fetchDropoffRecord, recordStudentDropoff } from './api';
 import { describeNotifications } from '../financials/notifications';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { LocationArrowIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -84,14 +85,19 @@ export function DropoffRecordingPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Drop-off Recording</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <LocationArrowIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Drop-off Recording</h2>
+          <p className="dashboard-subhead">
+            Record each student as they're dropped off. Tap "Record drop-off" the moment it happens — your device's
+            location (if allowed) and the current time are captured automatically, and the parent is texted/emailed
+            right away. Best used from the vehicle itself, right as each student steps off.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Record each student as they're dropped off. Tap "Record drop-off" the moment it happens — your device's
-        location (if allowed) and the current time are captured automatically, and the parent is texted/emailed
-        right away.
-      </p>
 
       <div className="dropoff-recording-filters">
         <div className="form-field">

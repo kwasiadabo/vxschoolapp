@@ -7,6 +7,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { MONTHS, formatDateTime } from '../../lib/formatDate';
+import { DocumentChartIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const ICONS = { PRESENT: '✓', ABSENT: '✗' };
@@ -119,12 +120,18 @@ export function AttendanceReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Attendance Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <DocumentChartIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Attendance Report</h2>
+          <p className="dashboard-subhead">
+            Every recorded school day for a class and term, at a glance. Pick a class and term below to see each
+            student&apos;s day-by-day present/absent record, with a running total of each at the end of the row.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Every recorded school day for a class and term, at a glance.
-      </p>
 
       {noClasses ? (
         <p className="cell-muted">

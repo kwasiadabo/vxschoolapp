@@ -13,6 +13,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { CertificateIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -109,6 +110,7 @@ export function ReportCardPage() {
     : null;
 
   const logoUrl = user?.schoolLogoUrl || null;
+  const signatureUrl = user?.schoolHeadteacherSignatureUrl || null;
 
   useEffect(() => {
     const clearPrintClass = () => document.body.classList.remove('printing-document');
@@ -156,6 +158,7 @@ export function ReportCardPage() {
     setExporting(true);
     try {
       const logoDataUrl = await loadImageAsDataUrl(logoUrl);
+      const signatureDataUrl = await loadImageAsDataUrl(signatureUrl);
       const cardsToExport = mode === 'single' && selectedReportCard ? [selectedReportCard] : reportCards;
       const photoDataUrls = new Map();
       for (const rc of cardsToExport) {
@@ -168,6 +171,7 @@ export function ReportCardPage() {
         schoolAddress: user?.schoolAddress,
         schoolPhone: user?.schoolPhone,
         logoDataUrl,
+        signatureDataUrl,
         className: selectedClass?.name,
         termName: selectedTerm?.name,
         academicYearName: selectedAcademicYear?.name,
@@ -185,12 +189,18 @@ export function ReportCardPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Report Cards</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <CertificateIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Report Cards</h2>
+          <p className="dashboard-subhead">
+            Generate a printable, downloadable report card for a student, or the whole class at once. Publishing is
+            what makes it visible to parents — generating a preview here doesn&apos;t.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate a printable, downloadable report card for a student, or the whole class at once.
-      </p>
 
       {noClasses ? (
         <p className="cell-muted">
@@ -335,12 +345,16 @@ export function ReportCardPage() {
                     schoolLogoUrl={logoUrl}
                     schoolAddress={user?.schoolAddress}
                     schoolPhone={user?.schoolPhone}
+                    schoolEmail={user?.schoolEmail}
                     className={selectedClass?.name}
                     termName={selectedTerm?.name}
                     academicYearName={selectedAcademicYear?.name}
+                    termStartDate={selectedTerm?.startDate}
+                    termEndDate={selectedTerm?.endDate}
                     caWeight={gradingSettings?.caWeight}
                     examWeight={gradingSettings?.examWeight}
-                    promotedToClassName={promotedToClassName}
+                    gradeBands={gradingSettings?.gradeBands}
+                    headteacherSignatureUrl={signatureUrl}
                   />
                 ) : (
                   reportCards.map((rc) => (
@@ -351,12 +365,16 @@ export function ReportCardPage() {
                         schoolLogoUrl={logoUrl}
                         schoolAddress={user?.schoolAddress}
                         schoolPhone={user?.schoolPhone}
+                        schoolEmail={user?.schoolEmail}
                         className={selectedClass?.name}
                         termName={selectedTerm?.name}
                         academicYearName={selectedAcademicYear?.name}
+                        termStartDate={selectedTerm?.startDate}
+                        termEndDate={selectedTerm?.endDate}
                         caWeight={gradingSettings?.caWeight}
                         examWeight={gradingSettings?.examWeight}
-                        promotedToClassName={rc.promotedToClassId ? allClasses.find((c) => c.id === rc.promotedToClassId)?.name : null}
+                        gradeBands={gradingSettings?.gradeBands}
+                        headteacherSignatureUrl={signatureUrl}
                       />
                     </div>
                   ))

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { fetchChildren } from './api';
 import { formatDate } from '../../lib/formatDate';
 import { formatGHS } from '../../lib/formatCurrency';
+import { UsersIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -11,10 +12,18 @@ export function MyChildrenPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>My Children</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <UsersIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>My Children</h2>
+          <p className="dashboard-subhead">
+            Select a child to view their report card, bills, statement and attendance. Everything you see after this
+            is specific to that one child — switching between them never mixes up their records.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">Select a child to view their report card, bills, statement and attendance.</p>
 
       {isLoading ? (
         <p>Loading…</p>

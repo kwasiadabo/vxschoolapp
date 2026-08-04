@@ -4,6 +4,7 @@ import { fetchNotifications, markNotificationRead, markAllNotificationsRead } fr
 import { formatDateTime } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { NotificationIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -51,19 +52,28 @@ export function NotificationsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Notifications</h2>
-        <button
-          type="button"
-          onClick={() => readAllMutation.mutate()}
-          disabled={readAllMutation.isPending || unreadCount === 0}
-        >
-          Mark all read
-        </button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <NotificationIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Notifications</h2>
+          <p className="dashboard-subhead">
+            {unreadCount > 0 ? `${unreadCount} unread` : "You're all caught up."} These are your own in-app alerts —
+            register reminders, and anything else the system flags for your role — separate from the SMS/email sent to
+            parents. Opening one marks it read.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button
+            type="button"
+            onClick={() => readAllMutation.mutate()}
+            disabled={readAllMutation.isPending || unreadCount === 0}
+          >
+            Mark all read
+          </button>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        {unreadCount > 0 ? `${unreadCount} unread` : "You're all caught up."}
-      </p>
 
       {isLoading ? (
         <p>Loading…</p>

@@ -5,6 +5,7 @@ import { fetchParentIssue, addParentIssueMessage } from './api';
 import { formatDateTime } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { IssueIcon } from '../../app/AppLayout';
 
 const STATUS_LABELS = { OPEN: 'Open', RESOLVED: 'Resolved' };
 
@@ -39,12 +40,20 @@ export function ParentIssueThreadPage() {
     <div>
       <Link to="/parent/issues" className="back-link">← Back to Issues</Link>
 
-      <div className="page-header-row">
-        <div>
-          <h2>{issue.subject}</h2>
-          <p className="dashboard-subhead">{issue.Student ? `About ${issue.Student.fullName}` : 'General issue'}</p>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <IssueIcon />
         </div>
-        <span className={`badge badge-status-${issue.status.toLowerCase()}`}>{STATUS_LABELS[issue.status]}</span>
+        <div className="dashboard-hero-body">
+          <h2>{issue.subject}</h2>
+          <p className="dashboard-subhead">
+            {issue.Student ? `About ${issue.Student.fullName}` : 'General issue'} — reply below to keep the
+            conversation going; the school sees it right away.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <span className={`badge badge-status-${issue.status.toLowerCase()}`}>{STATUS_LABELS[issue.status]}</span>
+        </div>
       </div>
 
       <div className="issue-thread">

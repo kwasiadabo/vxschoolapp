@@ -15,6 +15,8 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { CoinsIcon, CloseIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -432,12 +434,19 @@ export function PettyCashPage() {
   if (!fund) {
     return (
       <div>
-        <div className="page-header-row">
-          <h2>Petty Cash</h2>
+        <div className="dashboard-hero">
+          <div className="dashboard-hero-icon" aria-hidden="true">
+            <CoinsIcon />
+          </div>
+          <div className="dashboard-hero-body">
+            <h2>Petty Cash</h2>
+            <p className="dashboard-subhead">
+              Set up the school's petty cash float — who holds it, and how much it should always be topped back up to.
+              A school only needs one fund; once it&apos;s set up, this becomes the disbursement and replenishment
+              page below.
+            </p>
+          </div>
         </div>
-        <p className="dashboard-subhead">
-          Set up the school's petty cash float — who holds it, and how much it should always be topped back up to.
-        </p>
         {isSchoolAdmin ? (
           <SetUpFundForm onCreated={invalidateAll} />
         ) : (
@@ -449,26 +458,34 @@ export function PettyCashPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Petty Cash</h2>
-        <div className="row-actions">
-          {canDisburse && <button type="button" onClick={() => setDisbursementModalOpen(true)}>New disbursement</button>}
-          {isSchoolAdmin && <button type="button" onClick={() => setTopUpModalOpen(true)}>Top up float</button>}
-          {isSchoolAdmin && (
-            <button
-              type="button"
-              onClick={() => setReplenishModalOpen(true)}
-              disabled={fund.unreimbursedTotalPesewas === 0}
-              title={fund.unreimbursedTotalPesewas === 0 ? 'Nothing to replenish yet' : undefined}
-            >
-              Replenish
-            </button>
-          )}
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <CoinsIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Petty Cash</h2>
+          <p className="dashboard-subhead">
+            {fund.name} · Custodian: {fund.custodian?.fullName || 'Unassigned'} — record disbursements as they happen
+            and replenish the float from a cash/bank account whenever it runs low.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <div className="row-actions">
+            {canDisburse && <button type="button" onClick={() => setDisbursementModalOpen(true)}>New disbursement</button>}
+            {isSchoolAdmin && <button type="button" onClick={() => setTopUpModalOpen(true)}>Top up float</button>}
+            {isSchoolAdmin && (
+              <button
+                type="button"
+                onClick={() => setReplenishModalOpen(true)}
+                disabled={fund.unreimbursedTotalPesewas === 0}
+                title={fund.unreimbursedTotalPesewas === 0 ? 'Nothing to replenish yet' : undefined}
+              >
+                Replenish
+              </button>
+            )}
+          </div>
         </div>
       </div>
-      <p className="dashboard-subhead">
-        {fund.name} · Custodian: {fund.custodian?.fullName || 'Unassigned'}
-      </p>
 
       <div className="report-summary-grid">
         <div className="report-stat">
@@ -485,91 +502,108 @@ export function PettyCashPage() {
         </div>
       </div>
 
-      <div className="page-header-row">
-        <h3>Vouchers</h3>
-      </div>
-      {vouchersLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Voucher #</th>
-                <th>Date</th>
-                <th>Paid to</th>
-                <th>Purpose</th>
-                <th>Category</th>
-                <th className="cell-amount">Amount</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {vouchers.map((voucher) => (
-                <tr key={voucher.id}>
-                  <td className="cell-muted">{voucher.voucherNumber}</td>
-                  <td>{formatDate(voucher.voucherDate)}</td>
-                  <td>{voucher.paidTo}</td>
-                  <td>{voucher.purpose}</td>
-                  <td className="cell-muted">{voucher.expenseItem?.name || 'Other'}</td>
-                  <td className="cell-amount">{formatGHS(voucher.amountPesewas)}</td>
-                  <td>
-                    {voucher.status === 'VOIDED' ? (
-                      <span className="chip chip-amber">Voided</span>
-                    ) : voucher.reimbursedAt ? (
-                      <span className="chip chip-green">Reimbursed</span>
-                    ) : (
-                      <span className="chip chip-blue">Unreimbursed</span>
-                    )}
-                  </td>
-                  <td className="row-actions">
-                    {isSchoolAdmin && voucher.status === 'ACTIVE' && !voucher.reimbursedAt && (
-                      <button type="button" onClick={() => handleVoid(voucher)} disabled={voidMutation.isPending}>Void</button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {vouchers.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="cell-muted">No disbursements recorded yet.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <PageCard>
+        <PageCard.Header>
+          <h3>Vouchers</h3>
+        </PageCard.Header>
+        <PageCard.Body flush>
+          {vouchersLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Voucher #</th>
+                    <th>Date</th>
+                    <th>Paid to</th>
+                    <th>Purpose</th>
+                    <th>Category</th>
+                    <th className="cell-amount">Amount</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {vouchers.map((voucher) => (
+                    <tr key={voucher.id}>
+                      <td className="cell-muted">{voucher.voucherNumber}</td>
+                      <td>{formatDate(voucher.voucherDate)}</td>
+                      <td>{voucher.paidTo}</td>
+                      <td>{voucher.purpose}</td>
+                      <td className="cell-muted">{voucher.expenseItem?.name || 'Other'}</td>
+                      <td className="cell-amount">{formatGHS(voucher.amountPesewas)}</td>
+                      <td>
+                        {voucher.status === 'VOIDED' ? (
+                          <span className="chip chip-amber">Voided</span>
+                        ) : voucher.reimbursedAt ? (
+                          <span className="chip chip-green">Reimbursed</span>
+                        ) : (
+                          <span className="chip chip-blue">Unreimbursed</span>
+                        )}
+                      </td>
+                      <td className="row-actions">
+                        {isSchoolAdmin && voucher.status === 'ACTIVE' && !voucher.reimbursedAt && (
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-void"
+                            onClick={() => handleVoid(voucher)}
+                            disabled={voidMutation.isPending}
+                            aria-label={`Void voucher ${voucher.voucherNumber}`}
+                            title="Void"
+                          >
+                            <CloseIcon />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {vouchers.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="cell-muted">No disbursements recorded yet.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
-      <div className="page-header-row">
-        <h3>Replenishment history</h3>
-      </div>
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Source account</th>
-              <th className="cell-amount">Amount</th>
-              <th>Reference</th>
-            </tr>
-          </thead>
-          <tbody>
-            {replenishments.map((r) => (
-              <tr key={r.id}>
-                <td>{formatDate(r.replenishmentDate)}</td>
-                <td>{r.sourceCashAccount?.name || '—'}</td>
-                <td className="cell-amount">{formatGHS(r.totalAmountPesewas)}</td>
-                <td className="cell-muted">{r.reference || '—'}</td>
-              </tr>
-            ))}
-            {replenishments.length === 0 && (
-              <tr>
-                <td colSpan={4} className="cell-muted">No replenishments recorded yet.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <PageCard>
+        <PageCard.Header>
+          <h3>Replenishment history</h3>
+        </PageCard.Header>
+        <PageCard.Body flush>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Source account</th>
+                  <th className="cell-amount">Amount</th>
+                  <th>Reference</th>
+                </tr>
+              </thead>
+              <tbody>
+                {replenishments.map((r) => (
+                  <tr key={r.id}>
+                    <td>{formatDate(r.replenishmentDate)}</td>
+                    <td>{r.sourceCashAccount?.name || '—'}</td>
+                    <td className="cell-amount">{formatGHS(r.totalAmountPesewas)}</td>
+                    <td className="cell-muted">{r.reference || '—'}</td>
+                  </tr>
+                ))}
+                {replenishments.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="cell-muted">No replenishments recorded yet.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </PageCard.Body>
+      </PageCard>
 
       <NewDisbursementModal
         open={disbursementModalOpen}

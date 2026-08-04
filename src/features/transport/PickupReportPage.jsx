@@ -4,6 +4,8 @@ import { fetchStudentPickupHistory, fetchStudentTransport } from './api';
 import { fetchStudents } from '../students/api';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { formatDate } from '../../lib/formatDate';
+import { ClipboardCheckIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { PICKED_UP: 'Picked up', MISSED: 'Missed' };
@@ -40,88 +42,100 @@ export function PickupReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Pickup Report</h2>
-      </div>
-      <p className="dashboard-subhead">
-        A student's recorded pickups and misses over a date range, drawn from the daily Pickup Records check-in.
-      </p>
-
-      <div className="fee-amount-scope-row">
-        <div className="form-field">
-          <label id="pickup-report-student-label">Student</label>
-          <SearchableSelect
-            options={studentOptions}
-            value={studentId}
-            onChange={setStudentId}
-            placeholder="Select student"
-            ariaLabelledBy="pickup-report-student-label"
-          />
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ClipboardCheckIcon />
         </div>
-        <div className="form-field">
-          <label htmlFor="pickup-report-from">From</label>
-          <input id="pickup-report-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </div>
-        <div className="form-field">
-          <label htmlFor="pickup-report-to">To</label>
-          <input id="pickup-report-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Pickup Report</h2>
+          <p className="dashboard-subhead">
+            A student's recorded pickups and misses over a date range, drawn from the daily Pickup Records check-in.
+            A run of misses in a row is usually the first sign something&apos;s wrong with a pickup arrangement.
+          </p>
         </div>
       </div>
 
-      {!studentId ? (
-        <p className="cell-muted">Select a student to see their pickup history.</p>
-      ) : isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <>
-          <div className="report-summary-grid">
-            <div className="report-stat">
-              <span className="report-stat-label">Picked up</span>
-              <span className="report-stat-value">{report.summary.pickedUpCount}</span>
+      <PageCard>
+        <PageCard.Header>
+          <div className="fee-amount-scope-row">
+            <div className="form-field">
+              <label id="pickup-report-student-label">Student</label>
+              <SearchableSelect
+                options={studentOptions}
+                value={studentId}
+                onChange={setStudentId}
+                placeholder="Select student"
+                ariaLabelledBy="pickup-report-student-label"
+              />
             </div>
-            <div className="report-stat">
-              <span className="report-stat-label">Missed</span>
-              <span className="report-stat-value">{report.summary.missedCount}</span>
+            <div className="form-field">
+              <label htmlFor="pickup-report-from">From</label>
+              <input id="pickup-report-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
             </div>
-            <div className="report-stat">
-              <span className="report-stat-label">Pickup rate</span>
-              <span className="report-stat-value">{report.summary.pickupRatePercent}%</span>
-            </div>
-            <div className="report-stat">
-              <span className="report-stat-label">Days recorded</span>
-              <span className="report-stat-value">{report.summary.totalCount}</span>
+            <div className="form-field">
+              <label htmlFor="pickup-report-to">To</label>
+              <input id="pickup-report-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
             </div>
           </div>
+        </PageCard.Header>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th><th>Date</th><th>Vehicle</th><th>Status</th><th>Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((record, index) => (
-                  <tr key={`${record.date}-${index}`}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{formatDate(record.date)}</td>
-                    <td className="cell-muted">{record.vehicleName || '—'}</td>
-                    <td>
-                      <span className={`badge ${STATUS_BADGE_CLASS[record.status]}`}>{STATUS_LABELS[record.status]}</span>
-                    </td>
-                    <td className="cell-muted">{record.notes || '—'}</td>
-                  </tr>
-                ))}
-                {records.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="cell-muted">No pickup records in this date range.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
+        <PageCard.Body>
+          {!studentId ? (
+            <p className="cell-muted">Select a student to see their pickup history.</p>
+          ) : isLoading ? (
+            <p>Loading…</p>
+          ) : (
+            <>
+              <div className="report-summary-grid">
+                <div className="report-stat">
+                  <span className="report-stat-label">Picked up</span>
+                  <span className="report-stat-value">{report.summary.pickedUpCount}</span>
+                </div>
+                <div className="report-stat">
+                  <span className="report-stat-label">Missed</span>
+                  <span className="report-stat-value">{report.summary.missedCount}</span>
+                </div>
+                <div className="report-stat">
+                  <span className="report-stat-label">Pickup rate</span>
+                  <span className="report-stat-value">{report.summary.pickupRatePercent}%</span>
+                </div>
+                <div className="report-stat">
+                  <span className="report-stat-label">Days recorded</span>
+                  <span className="report-stat-value">{report.summary.totalCount}</span>
+                </div>
+              </div>
+
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th><th>Date</th><th>Vehicle</th><th>Status</th><th>Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {records.map((record, index) => (
+                      <tr key={`${record.date}-${index}`}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>{formatDate(record.date)}</td>
+                        <td className="cell-muted">{record.vehicleName || '—'}</td>
+                        <td>
+                          <span className={`badge ${STATUS_BADGE_CLASS[record.status]}`}>{STATUS_LABELS[record.status]}</span>
+                        </td>
+                        <td className="cell-muted">{record.notes || '—'}</td>
+                      </tr>
+                    ))}
+                    {records.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="cell-muted">No pickup records in this date range.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

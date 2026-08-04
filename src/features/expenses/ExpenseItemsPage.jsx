@@ -6,6 +6,8 @@ import {
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { TagMinusIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -101,104 +103,132 @@ export function ExpenseItemsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Expense Item</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <TagMinusIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Expense Item</h2>
+          <p className="dashboard-subhead">
+            Define the expense items your school spends on — utilities, supplies, maintenance, and anything else staff
+            can request against. Each request on the Requests page must pick one of these items, so set them up here
+            first.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Define the expense items your school spends on — utilities, supplies, maintenance, and anything else staff
-        can request against.
-      </p>
 
-      <form className="inline-form" onSubmit={handleAdd}>
-        <div className="form-field">
-          <label htmlFor="expense-item-name">Add an expense item</label>
-          <input
-            id="expense-item-name"
-            placeholder="e.g. Electricity Bill, Stationery"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            disabled={createMutation.isPending}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="expense-item-category">Category</label>
-          <select
-            id="expense-item-category"
-            value={newCategory}
-            onChange={(e) => setNewCategory(e.target.value)}
-            disabled={createMutation.isPending}
-          >
-            {EXPENSE_CATEGORIES.map((c) => (
-              <option key={c} value={c}>{EXPENSE_CATEGORY_LABELS[c]}</option>
-            ))}
-          </select>
-        </div>
-        <button type="submit" disabled={createMutation.isPending || !newName.trim()}>
-          Add expense item
-        </button>
-      </form>
+      <PageCard>
+        <PageCard.Header>
+          <form className="inline-form" onSubmit={handleAdd}>
+            <div className="form-field">
+              <label htmlFor="expense-item-name">Add an expense item</label>
+              <input
+                id="expense-item-name"
+                placeholder="e.g. Electricity Bill, Stationery"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                disabled={createMutation.isPending}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="expense-item-category">Category</label>
+              <select
+                id="expense-item-category"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                disabled={createMutation.isPending}
+              >
+                {EXPENSE_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>{EXPENSE_CATEGORY_LABELS[c]}</option>
+                ))}
+              </select>
+            </div>
+            <button type="submit" disabled={createMutation.isPending || !newName.trim()}>
+              Add expense item
+            </button>
+          </form>
+        </PageCard.Header>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Name</th><th>Category</th><th></th></tr>
-            </thead>
-            <tbody>
-              {items.map((item, index) => (
-                <tr key={item.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  {editingId === item.id ? (
-                    <td colSpan={3}>
-                      <form className="inline-form" onSubmit={(e) => handleSaveEdit(e, item.id)}>
-                        <input
-                          value={editForm.name}
-                          onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
-                          disabled={updateMutation.isPending}
-                          autoFocus
-                        />
-                        <select
-                          value={editForm.category}
-                          onChange={(e) => setEditForm((prev) => ({ ...prev, category: e.target.value }))}
-                          disabled={updateMutation.isPending}
-                        >
-                          {EXPENSE_CATEGORIES.map((c) => (
-                            <option key={c} value={c}>{EXPENSE_CATEGORY_LABELS[c]}</option>
-                          ))}
-                        </select>
-                        <button type="submit" disabled={updateMutation.isPending || !editForm.name.trim()}>
-                          Save
-                        </button>
-                        <button type="button" onClick={handleCancelEdit} disabled={updateMutation.isPending}>
-                          Cancel
-                        </button>
-                      </form>
-                    </td>
-                  ) : (
-                    <>
-                      <td>{item.name}</td>
-                      <td><span className="fee-grid-category-badge">{EXPENSE_CATEGORY_LABELS[item.category]}</span></td>
-                      <td>
-                        <div className="row-actions">
-                          <button type="button" onClick={() => handleStartEdit(item)}>Edit</button>
-                          <button type="button" onClick={() => handleDelete(item)}>Remove</button>
-                        </div>
-                      </td>
-                    </>
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Name</th><th>Category</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {items.map((item, index) => (
+                    <tr key={item.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      {editingId === item.id ? (
+                        <td colSpan={3}>
+                          <form className="inline-form" onSubmit={(e) => handleSaveEdit(e, item.id)}>
+                            <input
+                              value={editForm.name}
+                              onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
+                              disabled={updateMutation.isPending}
+                              autoFocus
+                            />
+                            <select
+                              value={editForm.category}
+                              onChange={(e) => setEditForm((prev) => ({ ...prev, category: e.target.value }))}
+                              disabled={updateMutation.isPending}
+                            >
+                              {EXPENSE_CATEGORIES.map((c) => (
+                                <option key={c} value={c}>{EXPENSE_CATEGORY_LABELS[c]}</option>
+                              ))}
+                            </select>
+                            <button type="submit" disabled={updateMutation.isPending || !editForm.name.trim()}>
+                              Save
+                            </button>
+                            <button type="button" onClick={handleCancelEdit} disabled={updateMutation.isPending}>
+                              Cancel
+                            </button>
+                          </form>
+                        </td>
+                      ) : (
+                        <>
+                          <td>{item.name}</td>
+                          <td><span className="fee-grid-category-badge">{EXPENSE_CATEGORY_LABELS[item.category]}</span></td>
+                          <td>
+                            <div className="row-actions">
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-edit"
+                                onClick={() => handleStartEdit(item)}
+                                aria-label={`Edit ${item.name}`}
+                                title="Edit"
+                              >
+                                <PencilIcon />
+                              </button>
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-delete"
+                                onClick={() => handleDelete(item)}
+                                aria-label={`Remove ${item.name}`}
+                                title="Remove"
+                              >
+                                <TrashIcon />
+                              </button>
+                            </div>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                  {items.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="cell-muted">No expense items yet — add one above.</td>
+                    </tr>
                   )}
-                </tr>
-              ))}
-              {items.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="cell-muted">No expense items yet — add one above.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { ClassesIcon, TrashIcon } from '../../app/AppLayout';
 
 const emptyForm = { studentId: '', classId: '' };
 const emptyFilters = { search: '', classId: 'all' };
@@ -91,7 +92,18 @@ export function ClassAssignmentPage() {
 
   return (
     <div>
-      <h2>Class Assignment</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ClassesIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Class Assignment</h2>
+          <p className="dashboard-subhead">
+            Assign each active student to a class, and reassign them if they move classes mid-year — this is
+            what determines which class a student&apos;s attendance, scores, and fees are tied to.
+          </p>
+        </div>
+      </div>
 
       <form
         className="inline-form"
@@ -162,7 +174,15 @@ export function ClassAssignmentPage() {
                   <td>{a.Class?.name || '—'}</td>
                   <td>
                     <div className="row-actions">
-                      <button type="button" onClick={() => handleRemove(a)}>Remove</button>
+                      <button
+                        type="button"
+                        className="row-icon-btn row-icon-btn-delete"
+                        onClick={() => handleRemove(a)}
+                        aria-label={`Remove ${a.Student?.fullName || 'this student'} from ${a.Class?.name || 'class'}`}
+                        title="Remove"
+                      >
+                        <TrashIcon />
+                      </button>
                     </div>
                   </td>
                 </tr>

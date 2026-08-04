@@ -6,6 +6,7 @@ import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { TransferIcon, RepeatIcon } from '../../app/AppLayout';
 
 const STATUS_LABELS = {
   TRANSFERRED: 'Transferred',
@@ -84,7 +85,18 @@ export function TransferWithdrawalPage() {
 
   return (
     <div>
-      <h2>Transfer / Withdrawal</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <TransferIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Transfer / Withdrawal</h2>
+          <p className="dashboard-subhead">
+            Mark a student as transferred, withdrawn, or graduated, and reactivate one who returns. Inactive
+            students stay on record below but drop off active class rosters.
+          </p>
+        </div>
+      </div>
 
       <div className="table-toolbar">
         <input
@@ -143,7 +155,15 @@ export function TransferWithdrawalPage() {
                 <td className="cell-muted">{student.statusNote || '—'}</td>
                 <td>
                   <div className="row-actions">
-                    <button type="button" onClick={() => handleReactivate(student)}>Reactivate</button>
+                    <button
+                      type="button"
+                      className="row-icon-btn row-icon-btn-reactivate"
+                      onClick={() => handleReactivate(student)}
+                      aria-label={`Reactivate ${student.fullName}`}
+                      title="Reactivate"
+                    >
+                      <RepeatIcon />
+                    </button>
                   </div>
                 </td>
               </tr>

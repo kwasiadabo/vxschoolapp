@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation, useQueries, useQuery, useQueryClient,
+} from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
   fetchMyAssignments, fetchExamGrid, saveExamScore, confirmExamScores, reopenExamScores, fetchGradingSettings,
@@ -10,6 +12,8 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { ExamPaperIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -183,6 +187,37 @@ export function ExamScorePage() {
     return students.filter((s) => s.fullName.toLowerCase().includes(query));
   }, [students, search]);
 
+  // Academic Year Average column: every term's grid for this same
+  // class/subject, fetched in parallel — the selected term's query key
+  // matches gridQueryKey above, so react-query serves that one from cache
+  // instead of double-fetching it.
+  const termGridQueries = useQueries({
+    queries: terms.map((term) => ({
+      queryKey: ['assessment-exam-grid', classId, subjectId, term.id],
+      queryFn: () => fetchExamGrid({ classId, subjectId, termId: term.id }),
+      enabled: gridEnabled,
+      retry: false,
+    })),
+  });
+  const yearGridsLoading = gridEnabled && termGridQueries.some((q) => q.isLoading);
+
+  // Sum of each student's Total across every term on record this academic
+  // year, divided by the number of terms — a term with no saved score for
+  // that student contributes 0, not a skip, so this reads as "average per
+  // term this year," not "average of terms attempted."
+  const yearAverageByStudentId = useMemo(() => {
+    if (terms.length === 0) return EMPTY_OBJECT;
+    const map = {};
+    students.forEach((student) => {
+      const total = termGridQueries.reduce((sum, q) => {
+        const score = q.data?.examScores?.[student.id]?.totalScore;
+        return sum + (typeof score === 'number' ? score : 0);
+      }, 0);
+      map[student.id] = total / terms.length;
+    });
+    return map;
+  }, [students, termGridQueries, terms.length]);
+
   // Reseed on a scope switch or after a refetch — a fresh editing session,
   // same convention as the classwork/project grid.
   useEffect(() => {
@@ -334,55 +369,66 @@ export function ExamScorePage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Exam Scores</h2>
-      </div>
-      <p className="dashboard-subhead">
-        Enter each student&apos;s classwork mark and terminal exam mark. Choose how you&apos;re entering marks below —
-        a mark outside the selected mode&apos;s range is flagged so you can fix it, rather than being guessed at.
-      </p>
-
-      <div className="form-field">
-        <label id="entry-mode-label">Mark entry mode</label>
-        <div className="radio-option-group" role="radiogroup" aria-labelledby="entry-mode-label">
-          <label className={`radio-option${entryMode === 'RAW' ? ' active' : ''}`}>
-            <input
-              type="radio"
-              name="entry-mode"
-              value="RAW"
-              checked={entryMode === 'RAW'}
-              onChange={() => setEntryMode('RAW')}
-            />
-            <span className="radio-option-body">
-              <span className="radio-option-label">Raw marks</span>
-              <span className="radio-option-hint">
-                Out of 100, auto-scaled to {Math.round(caWeight * 100)}% / {Math.round(examWeight * 100)}%
-              </span>
-            </span>
-          </label>
-          <label className={`radio-option${entryMode === 'WEIGHTED' ? ' active' : ''}`}>
-            <input
-              type="radio"
-              name="entry-mode"
-              value="WEIGHTED"
-              checked={entryMode === 'WEIGHTED'}
-              onChange={() => setEntryMode('WEIGHTED')}
-            />
-            <span className="radio-option-body">
-              <span className="radio-option-label">Weighted marks</span>
-              <span className="radio-option-hint">
-                Out of {Math.round(caWeight * 100)} / {Math.round(examWeight * 100)}, entered directly
-              </span>
-            </span>
-          </label>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ExamPaperIcon />
         </div>
-        {classworkComputed && (
-          <p className="form-field-hint">
-            Classwork is computed automatically from the Classwork and Project score grids (see Grading Settings),
-            so this choice only affects how the exam mark is entered below.
+        <div className="dashboard-hero-body">
+          <h2>Exam Scores</h2>
+          <p className="dashboard-subhead">
+            Enter each student&apos;s classwork mark and terminal exam mark. Choose how you&apos;re entering marks below —
+            a mark outside the selected mode&apos;s range is flagged so you can fix it, rather than being guessed at.
+            Raw mode takes marks out of 100 and applies the term&apos;s weighting for you; weighted mode expects the
+            mark already scaled to its share of the total.
           </p>
-        )}
+        </div>
       </div>
+
+      <PageCard>
+        <PageCard.Body>
+          <div className="form-field">
+            <label id="entry-mode-label">Mark entry mode</label>
+            <div className="radio-option-group" role="radiogroup" aria-labelledby="entry-mode-label">
+              <label className={`radio-option${entryMode === 'RAW' ? ' active' : ''}`}>
+                <input
+                  type="radio"
+                  name="entry-mode"
+                  value="RAW"
+                  checked={entryMode === 'RAW'}
+                  onChange={() => setEntryMode('RAW')}
+                />
+                <span className="radio-option-body">
+                  <span className="radio-option-label">Raw marks</span>
+                  <span className="radio-option-hint">
+                    Out of 100, auto-scaled to {Math.round(caWeight * 100)}% / {Math.round(examWeight * 100)}%
+                  </span>
+                </span>
+              </label>
+              <label className={`radio-option${entryMode === 'WEIGHTED' ? ' active' : ''}`}>
+                <input
+                  type="radio"
+                  name="entry-mode"
+                  value="WEIGHTED"
+                  checked={entryMode === 'WEIGHTED'}
+                  onChange={() => setEntryMode('WEIGHTED')}
+                />
+                <span className="radio-option-body">
+                  <span className="radio-option-label">Weighted marks</span>
+                  <span className="radio-option-hint">
+                    Out of {Math.round(caWeight * 100)} / {Math.round(examWeight * 100)}, entered directly
+                  </span>
+                </span>
+              </label>
+            </div>
+            {classworkComputed && (
+              <p className="form-field-hint">
+                Classwork is computed automatically from the Classwork and Project score grids (see Grading Settings),
+                so this choice only affects how the exam mark is entered below.
+              </p>
+            )}
+          </div>
+        </PageCard.Body>
+      </PageCard>
 
       {noAssignments ? (
         <p className="cell-muted">
@@ -390,180 +436,188 @@ export function ExamScorePage() {
           to get assigned before you can record marks.
         </p>
       ) : (
-      <>
-      <div className="fee-amount-scope-row">
-        <div className="form-field">
-          <label>Academic year</label>
-          <p className="form-field-static">{currentAcademicYear?.name || '—'}</p>
-        </div>
-        <div className="form-field">
-          <label>Term</label>
-          <p className="form-field-static">{currentTerm?.name || '—'}</p>
-        </div>
-        <div className="form-field">
-          <label htmlFor="exam-class">Class</label>
-          <select id="exam-class" value={classId} onChange={(e) => setClassId(e.target.value)}>
-            <option value="" disabled>Select class</option>
-            {classOptions.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="exam-subject">Subject</label>
-          <select
-            id="exam-subject"
-            value={subjectId}
-            onChange={(e) => setSubjectId(e.target.value)}
-            disabled={!unrestricted && !classId}
-          >
-            <option value="" disabled>Select subject</option>
-            {subjectOptions.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="exam-search">Search</label>
-          <input
-            id="exam-search"
-            className="filter-search"
-            placeholder="Search by student name"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
-
-      {!gridEnabled ? (
-        <p className="cell-muted">Select a term, class, and subject to record exam scores.</p>
-      ) : gridError ? (
-        <p className="cell-muted">{getErrorMessage(gridError, 'You cannot access this class/subject.')}</p>
-      ) : gridLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div>
-          <div className="page-header-row">
-            <p className="cell-muted">
-              Teacher: {grid?.assignedTeacher?.fullName || 'Not yet assigned'}
-              {allConfirmed && <span className="fee-grid-category-badge">Confirmed</span>}
-            </p>
-            <div className="row-actions">
-              {allConfirmed ? (
-                isSchoolAdmin && (
-                  <button type="button" onClick={handleReopen} disabled={reopenMutation.isPending}>
-                    {reopenMutation.isPending ? 'Reopening…' : 'Reopen'}
-                  </button>
-                )
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleConfirm}
-                  disabled={confirmMutation.isPending || Object.keys(examScores).length === 0}
-                >
-                  {confirmMutation.isPending ? 'Confirming…' : 'Confirm & Lock'}
-                </button>
-              )}
-              <button type="button" onClick={handleGenerateMarkSheet}>Generate Mark Sheet</button>
+      <PageCard>
+        <PageCard.Header>
+          <div className="fee-amount-scope-row">
+            <div className="form-field">
+              <label>Academic year</label>
+              <p className="form-field-static">{currentAcademicYear?.name || '—'}</p>
+            </div>
+            <div className="form-field">
+              <label>Term</label>
+              <p className="form-field-static">{currentTerm?.name || '—'}</p>
+            </div>
+            <div className="form-field">
+              <label htmlFor="exam-class">Class</label>
+              <select id="exam-class" value={classId} onChange={(e) => setClassId(e.target.value)}>
+                <option value="" disabled>Select class</option>
+                {classOptions.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="exam-subject">Subject</label>
+              <select
+                id="exam-subject"
+                value={subjectId}
+                onChange={(e) => setSubjectId(e.target.value)}
+                disabled={!unrestricted && !classId}
+              >
+                <option value="" disabled>Select subject</option>
+                {subjectOptions.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="exam-search">Search</label>
+              <input
+                id="exam-search"
+                className="filter-search"
+                placeholder="Search by student name"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
             </div>
           </div>
-          <div className="table-scroll">
-            <table className="fee-grid">
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>{classworkComputed ? 'Classwork (computed)' : `Classwork (/${classworkMax})`}</th>
-                  <th>Exam (/{examMax})</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredStudents.map((student) => {
-                  const examDraft = examDrafts[student.id];
-                  const examNum = examDraft === undefined || examDraft === '' ? null : Number(examDraft);
-                  const examInvalid = examNum !== null && (Number.isNaN(examNum) || examNum > examMax);
-                  const rowConfirmed = examScores[student.id]?.status === 'CONFIRMED';
+        </PageCard.Header>
 
-                  const computedValue = classworkComputed ? getComputedClasswork(student.id) : null;
-                  const componentAverages = computedClasswork[student.id];
-                  const classworkAvgLabel = componentAverages?.classworkAverage != null
-                    ? componentAverages.classworkAverage.toFixed(0) : '—';
-                  const projectAvgLabel = componentAverages?.projectAverage != null
-                    ? componentAverages.projectAverage.toFixed(0) : '—';
-                  const classworkDraft = classworkDrafts[student.id];
-                  const classworkNum = classworkComputed
-                    ? computedValue
-                    : (classworkDraft === undefined || classworkDraft === '' ? null : Number(classworkDraft));
-                  const classworkInvalid = !classworkComputed
-                    && classworkNum !== null && (Number.isNaN(classworkNum) || classworkNum > classworkMax);
-                  const total = classworkNum !== null && examNum !== null && !classworkInvalid && !examInvalid
-                    ? (classworkComputed ? classworkNum * caWeight : scaleForMode(classworkNum, entryMode, caWeight))
-                      + scaleForMode(examNum, entryMode, examWeight)
-                    : null;
-
-                  return (
-                    <tr key={student.id}>
-                      <td>{student.fullName}</td>
-                      <td>
-                        {classworkComputed ? (
-                          <div>
-                            {computedValue === null ? (
-                              <span className="cell-muted">—</span>
-                            ) : (
-                              <>
-                                {computedValue.toFixed(1)}
-                                <div className="cell-muted" style={{ fontSize: '0.8em' }}>
-                                  CW {classworkAvgLabel} · PW {projectAvgLabel}
-                                </div>
-                              </>
-                            )}
-                          </div>
-                        ) : (
-                          <input
-                            type="number"
-                            min="0"
-                            max={classworkMax}
-                            step="0.01"
-                            className="fee-grid-input"
-                            aria-invalid={classworkInvalid}
-                            disabled={rowConfirmed}
-                            value={classworkDraft ?? ''}
-                            onChange={(e) => setClassworkDrafts((prev) => ({ ...prev, [student.id]: e.target.value }))}
-                            onBlur={() => handleScoreBlur(student.id)}
-                          />
-                        )}
-                      </td>
-                      <td>
-                        <input
-                          type="number"
-                          min="0"
-                          max={examMax}
-                          step="0.01"
-                          className="fee-grid-input"
-                          aria-invalid={examInvalid}
-                          disabled={rowConfirmed}
-                          value={examDraft ?? ''}
-                          onChange={(e) => setExamDrafts((prev) => ({ ...prev, [student.id]: e.target.value }))}
-                          onBlur={() => handleScoreBlur(student.id)}
-                        />
-                      </td>
-                      <td className="cell-muted">
-                        {classworkInvalid || examInvalid ? 'Fix mark above' : (total === null ? '—' : total.toFixed(1))}
-                      </td>
+        <PageCard.Body>
+          {!gridEnabled ? (
+            <p className="cell-muted">Select a term, class, and subject to record exam scores.</p>
+          ) : gridError ? (
+            <p className="cell-muted">{getErrorMessage(gridError, 'You cannot access this class/subject.')}</p>
+          ) : gridLoading ? (
+            <p>Loading…</p>
+          ) : (
+            <div>
+              <div className="page-header-row">
+                <p className="cell-muted">
+                  Teacher: {grid?.assignedTeacher?.fullName || 'Not yet assigned'}
+                  {allConfirmed && <span className="fee-grid-category-badge">Confirmed</span>}
+                </p>
+                <div className="row-actions">
+                  {allConfirmed ? (
+                    isSchoolAdmin && (
+                      <button type="button" onClick={handleReopen} disabled={reopenMutation.isPending}>
+                        {reopenMutation.isPending ? 'Reopening…' : 'Reopen'}
+                      </button>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleConfirm}
+                      disabled={confirmMutation.isPending || Object.keys(examScores).length === 0}
+                    >
+                      {confirmMutation.isPending ? 'Confirming…' : 'Confirm & Lock'}
+                    </button>
+                  )}
+                  <button type="button" onClick={handleGenerateMarkSheet}>Generate Mark Sheet</button>
+                </div>
+              </div>
+              <div className="table-scroll">
+                <table className="fee-grid">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>{classworkComputed ? 'Classwork (computed)' : `Classwork (/${classworkMax})`}</th>
+                      <th>Exam (/{examMax})</th>
+                      <th>Total</th>
+                      <th>Academic Year Avg</th>
                     </tr>
-                  );
-                })}
-                {filteredStudents.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="cell-muted">No students match this search.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-      </>
+                  </thead>
+                  <tbody>
+                    {filteredStudents.map((student) => {
+                      const examDraft = examDrafts[student.id];
+                      const examNum = examDraft === undefined || examDraft === '' ? null : Number(examDraft);
+                      const examInvalid = examNum !== null && (Number.isNaN(examNum) || examNum > examMax);
+                      const rowConfirmed = examScores[student.id]?.status === 'CONFIRMED';
+
+                      const computedValue = classworkComputed ? getComputedClasswork(student.id) : null;
+                      const componentAverages = computedClasswork[student.id];
+                      const classworkAvgLabel = componentAverages?.classworkAverage != null
+                        ? componentAverages.classworkAverage.toFixed(0) : '—';
+                      const projectAvgLabel = componentAverages?.projectAverage != null
+                        ? componentAverages.projectAverage.toFixed(0) : '—';
+                      const classworkDraft = classworkDrafts[student.id];
+                      const classworkNum = classworkComputed
+                        ? computedValue
+                        : (classworkDraft === undefined || classworkDraft === '' ? null : Number(classworkDraft));
+                      const classworkInvalid = !classworkComputed
+                        && classworkNum !== null && (Number.isNaN(classworkNum) || classworkNum > classworkMax);
+                      const total = classworkNum !== null && examNum !== null && !classworkInvalid && !examInvalid
+                        ? (classworkComputed ? classworkNum * caWeight : scaleForMode(classworkNum, entryMode, caWeight))
+                          + scaleForMode(examNum, entryMode, examWeight)
+                        : null;
+
+                      return (
+                        <tr key={student.id}>
+                          <td>{student.fullName}</td>
+                          <td>
+                            {classworkComputed ? (
+                              <div>
+                                {computedValue === null ? (
+                                  <span className="cell-muted">—</span>
+                                ) : (
+                                  <>
+                                    {computedValue.toFixed(1)}
+                                    <div className="cell-muted" style={{ fontSize: '0.8em' }}>
+                                      CW {classworkAvgLabel} · PW {projectAvgLabel}
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            ) : (
+                              <input
+                                type="number"
+                                min="0"
+                                max={classworkMax}
+                                step="0.01"
+                                className="fee-grid-input"
+                                aria-invalid={classworkInvalid}
+                                disabled={rowConfirmed}
+                                value={classworkDraft ?? ''}
+                                onChange={(e) => setClassworkDrafts((prev) => ({ ...prev, [student.id]: e.target.value }))}
+                                onBlur={() => handleScoreBlur(student.id)}
+                              />
+                            )}
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              min="0"
+                              max={examMax}
+                              step="0.01"
+                              className="fee-grid-input"
+                              aria-invalid={examInvalid}
+                              disabled={rowConfirmed}
+                              value={examDraft ?? ''}
+                              onChange={(e) => setExamDrafts((prev) => ({ ...prev, [student.id]: e.target.value }))}
+                              onBlur={() => handleScoreBlur(student.id)}
+                            />
+                          </td>
+                          <td className="cell-muted">
+                            {classworkInvalid || examInvalid ? 'Fix mark above' : (total === null ? '—' : total.toFixed(1))}
+                          </td>
+                          <td className="cell-muted">
+                            {yearGridsLoading ? '…' : yearAverageByStudentId[student.id]?.toFixed(1) ?? '—'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {filteredStudents.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="cell-muted">No students match this search.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
       )}
     </div>
   );

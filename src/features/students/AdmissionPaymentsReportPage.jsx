@@ -9,6 +9,7 @@ import { printReport, useClearPrintClassAfterPrint } from '../accounting/usePrin
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { AdmissionReceiptIcon } from '../../app/AppLayout';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const startOfYear = () => `${new Date().getFullYear()}-01-01`;
@@ -67,13 +68,19 @@ export function AdmissionPaymentsReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Admission Fee Payments Report</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <AdmissionReceiptIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Admission Fee Payments Report</h2>
+          <p className="dashboard-subhead">
+            Generate a printable, downloadable PDF report of admission fee payments collected over a date range,
+            optionally scoped to a level or class. Useful for tracking new-intake revenue separately from regular
+            term fee collections.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Generate a printable, downloadable PDF report of admission fee payments collected over a date range,
-        optionally scoped to a level or class.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

@@ -1,28 +1,42 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  createStaffMember, fetchStaff, updateStaffMember,
-  fetchUnlinkedUsers, createStaffLogin, resetStaffLoginPassword, linkStaffToUser,
-} from './api';
+import { createStaffMember, fetchStaff, updateStaffMember } from './api';
 import { formatDate } from '../../lib/formatDate';
 import { Modal } from '../../components/Modal';
-import { MultiSelect } from '../../components/MultiSelect';
-import { SearchableSelect } from '../../components/SearchableSelect';
 import { useToast } from '../../store/ToastContext';
-import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { StaffIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
-const ASSIGNABLE_ROLES = ['SCHOOL_ADMIN', 'ADMINISTRATOR', 'HEAD_TEACHER', 'TEACHER', 'ACCOUNTANT', 'DRIVER'];
-const ROLE_LABELS = {
-  SCHOOL_ADMIN: 'System Admin',
-  ADMINISTRATOR: 'Administrator',
-  HEAD_TEACHER: 'Headmaster',
-  TEACHER: 'Teacher',
-  ACCOUNTANT: 'Accountant',
-  DRIVER: 'Driver',
-};
-const ROLE_OPTIONS = ASSIGNABLE_ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] }));
+function EyeIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M15.7 4.3 19.7 8.3M4 20l.9-4L16.2 4.7a1.5 1.5 0 0 1 2.1 0l1 1a1.5 1.5 0 0 1 0 2.1L8 19l-4 1Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 const POSITIONS = [
   'Headteacher',
@@ -300,7 +314,6 @@ function StaffForm({ form, onChange, disabled }) {
 
 export function StaffPage() {
   const toast = useToast();
-  const confirm = useConfirm();
   const [modalMode, setModalMode] = useState(null); // null | 'create' | 'edit'
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -309,84 +322,8 @@ export function StaffPage() {
 
   const { data: staff = [], isLoading } = useQuery({
     queryKey: ['staff'],
-    queryFn: fetchStaff,
+    queryFn: () => fetchStaff(),
   });
-
-  const { data: unlinkedUsers = [] } = useQuery({
-    queryKey: ['staff-unlinked-users'],
-    queryFn: fetchUnlinkedUsers,
-  });
-
-  const [loginModal, setLoginModal] = useState(null); // null | { staffId, mode: 'create' | 'link' }
-  const [loginRoles, setLoginRoles] = useState([]);
-  const [linkUserId, setLinkUserId] = useState('');
-
-  const closeLoginModal = () => {
-    setLoginModal(null);
-    setLoginRoles([]);
-    setLinkUserId('');
-  };
-
-  const invalidateLogins = () => {
-    invalidate();
-    queryClient.invalidateQueries({ queryKey: ['staff-unlinked-users'] });
-  };
-
-  const createLoginMutation = useMutation({
-    mutationFn: ({ staffId, roles }) => createStaffLogin(staffId, roles),
-    onSuccess: (created) => {
-      invalidateLogins();
-      closeLoginModal();
-      toast.success(
-        `Login created for ${created.email}. Temporary password: "${created.defaultPassword}" — they'll be asked to change it at first login.`,
-        { duration: 12000 },
-      );
-    },
-    onError: (err) => toast.error(getErrorMessage(err, 'Failed to create login.')),
-  });
-
-  const linkUserMutation = useMutation({
-    mutationFn: ({ staffId, userId }) => linkStaffToUser(staffId, userId),
-    onSuccess: () => {
-      invalidateLogins();
-      closeLoginModal();
-      toast.success('Account linked.');
-    },
-    onError: (err) => toast.error(getErrorMessage(err, 'Failed to link account.')),
-  });
-
-  const resetLoginMutation = useMutation({
-    mutationFn: resetStaffLoginPassword,
-    onSuccess: (result) => {
-      toast.success(
-        `Password reset. Temporary password: "${result.defaultPassword}" — they'll be asked to change it at first login.`,
-        { duration: 12000 },
-      );
-    },
-    onError: (err) => toast.error(getErrorMessage(err, 'Failed to reset password.')),
-  });
-
-  const handleResetLogin = async (member) => {
-    const ok = await confirm({
-      title: 'Reset this login password?',
-      message: `Reset the password for ${member.fullName}'s login to the default password?`,
-      confirmLabel: 'Reset password',
-    });
-    if (!ok) return;
-    resetLoginMutation.mutate(member.id);
-  };
-
-  const handleCreateLoginSubmit = (e) => {
-    e.preventDefault();
-    if (loginRoles.length === 0) return;
-    createLoginMutation.mutate({ staffId: loginModal.staffId, roles: loginRoles });
-  };
-
-  const handleLinkUserSubmit = (e) => {
-    e.preventDefault();
-    if (!linkUserId) return;
-    linkUserMutation.mutate({ staffId: loginModal.staffId, userId: linkUserId });
-  };
 
   const filteredStaff = useMemo(() => {
     const query = filters.search.trim().toLowerCase();
@@ -472,63 +409,74 @@ export function StaffPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Staff</h2>
-        <button type="button" onClick={openCreateModal}>Add staff</button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <StaffIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Staff</h2>
+          <p className="dashboard-subhead">
+            Every staff member at the school, teaching and non-teaching — add new hires, update their details, and
+            manage their login access from here.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={openCreateModal}>Add staff</button>
+        </div>
       </div>
 
-      <div className="table-toolbar">
-        <input
-          className="table-search"
-          placeholder="Search by name or phone"
-          value={filters.search}
-          onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-        />
-        <label className="form-field-inline-label">
-          Hired from
-          <input
-            type="date"
-            value={filters.hiredFrom}
-            onChange={(e) => setFilters({ ...filters, hiredFrom: e.target.value })}
-          />
-        </label>
-        <label className="form-field-inline-label">
-          Hired to
-          <input
-            type="date"
-            value={filters.hiredTo}
-            onChange={(e) => setFilters({ ...filters, hiredTo: e.target.value })}
-          />
-        </label>
-        <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
-          <option value="all">All statuses</option>
-          {Object.entries(STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
-        {hasActiveFilters && (
-          <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
-        )}
-      </div>
+      <PageCard>
+        <PageCard.Header>
+          <div className="table-toolbar">
+            <input
+              className="table-search"
+              placeholder="Search by name or phone"
+              value={filters.search}
+              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            />
+            <label className="form-field-inline-label">
+              Hired from
+              <input
+                type="date"
+                value={filters.hiredFrom}
+                onChange={(e) => setFilters({ ...filters, hiredFrom: e.target.value })}
+              />
+            </label>
+            <label className="form-field-inline-label">
+              Hired to
+              <input
+                type="date"
+                value={filters.hiredTo}
+                onChange={(e) => setFilters({ ...filters, hiredTo: e.target.value })}
+              />
+            </label>
+            <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+              <option value="all">All statuses</option>
+              {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+            {hasActiveFilters && (
+              <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
+            )}
+          </div>
+        </PageCard.Header>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
             <thead>
               <tr>
                 <th>#</th>
                 <th>Name</th>
                 <th>Phone</th>
-                <th>Email</th>
-                <th>DoB</th>
                 <th>Date hired</th>
                 <th>Position</th>
                 <th>Type</th>
-                <th>Qualification</th>
                 <th>Status</th>
-                <th>Login</th>
                 <th></th>
               </tr>
             </thead>
@@ -538,58 +486,48 @@ export function StaffPage() {
                   <td className="cell-muted">{index + 1}</td>
                   <td>{member.fullName}</td>
                   <td className="cell-muted">{member.phone || '—'}</td>
-                  <td className="cell-muted">{member.email || '—'}</td>
-                  <td className="cell-muted">{formatDate(member.dateOfBirth)}</td>
                   <td className="cell-muted">{formatDate(member.dateHired)}</td>
                   <td>{member.position}</td>
                   <td>{STAFF_TYPE_LABELS[member.staffType] || member.staffType}</td>
-                  <td>{member.qualification}</td>
                   <td>
                     <span className={`badge badge-status-${member.status.toLowerCase()}`}>
                       {STATUS_LABELS[member.status] || member.status}
                     </span>
                   </td>
                   <td>
-                    {member.User ? (
-                      <div className="row-actions">
-                        <span className="cell-muted">{member.User.email}</span>
-                        <button type="button" onClick={() => handleResetLogin(member)}>Reset password</button>
-                      </div>
-                    ) : (
-                      <div className="row-actions">
-                        <button
-                          type="button"
-                          onClick={() => setLoginModal({ staffId: member.id, mode: 'create' })}
-                          disabled={!member.email}
-                          title={!member.email ? 'Add an email for this staff member first' : undefined}
-                        >
-                          Create login
-                        </button>
-                        {unlinkedUsers.length > 0 && (
-                          <button type="button" onClick={() => setLoginModal({ staffId: member.id, mode: 'link' })}>
-                            Link existing account
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </td>
-                  <td>
                     <div className="row-actions">
-                      <Link to={`/admin/staff/${member.id}`} className="row-actions-link">View</Link>
-                      <button type="button" onClick={() => openEditModal(member)}>Edit</button>
+                      <Link
+                        to={`/admin/staff/${member.id}`}
+                        className="row-icon-btn row-icon-btn-view"
+                        aria-label={`View ${member.fullName}`}
+                        title="View"
+                      >
+                        <EyeIcon />
+                      </Link>
+                      <button
+                        type="button"
+                        className="row-icon-btn row-icon-btn-edit"
+                        onClick={() => openEditModal(member)}
+                        aria-label={`Edit ${member.fullName}`}
+                        title="Edit"
+                      >
+                        <PencilIcon />
+                      </button>
                     </div>
                   </td>
                 </tr>
               ))}
               {filteredStaff.length === 0 && (
                 <tr>
-                  <td colSpan={12} className="cell-muted">No staff match these filters.</td>
+                  <td colSpan={8} className="cell-muted">No staff match these filters.</td>
                 </tr>
               )}
             </tbody>
           </table>
-        </div>
-      )}
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal
         open={modalMode !== null}
@@ -606,58 +544,6 @@ export function StaffPage() {
             </button>
           </div>
         </form>
-      </Modal>
-
-      <Modal
-        open={loginModal !== null}
-        onClose={closeLoginModal}
-        title={loginModal?.mode === 'link' ? 'Link existing account' : 'Create login'}
-      >
-        {loginModal?.mode === 'link' ? (
-          <form className="modal-form" onSubmit={handleLinkUserSubmit}>
-            <div className="form-field">
-              <label id="link-user-label">Account</label>
-              <SearchableSelect
-                options={unlinkedUsers.map((u) => ({
-                  value: u.id,
-                  label: `${u.fullName || u.email} (${u.email})`,
-                }))}
-                value={linkUserId}
-                onChange={setLinkUserId}
-                placeholder="Select an account"
-                disabled={linkUserMutation.isPending}
-                ariaLabelledBy="link-user-label"
-              />
-              <p className="form-field-hint">Only accounts not already linked to a staff member or a parent are listed.</p>
-            </div>
-            <div className="modal-actions">
-              <button type="button" onClick={closeLoginModal} disabled={linkUserMutation.isPending}>Cancel</button>
-              <button type="submit" disabled={linkUserMutation.isPending || !linkUserId}>
-                {linkUserMutation.isPending ? 'Linking…' : 'Link account'}
-              </button>
-            </div>
-          </form>
-        ) : (
-          <form className="modal-form" onSubmit={handleCreateLoginSubmit}>
-            <div className="form-field">
-              <label id="login-roles-label">Roles</label>
-              <MultiSelect
-                options={ROLE_OPTIONS}
-                values={loginRoles}
-                onChange={setLoginRoles}
-                placeholder="Select roles"
-                disabled={createLoginMutation.isPending}
-                ariaLabelledBy="login-roles-label"
-              />
-            </div>
-            <div className="modal-actions">
-              <button type="button" onClick={closeLoginModal} disabled={createLoginMutation.isPending}>Cancel</button>
-              <button type="submit" disabled={createLoginMutation.isPending || loginRoles.length === 0}>
-                {createLoginMutation.isPending ? 'Creating…' : 'Create login'}
-              </button>
-            </div>
-          </form>
-        )}
       </Modal>
     </div>
   );

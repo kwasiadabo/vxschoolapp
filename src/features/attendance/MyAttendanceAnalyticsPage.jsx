@@ -8,6 +8,7 @@ import { fetchMyAttendanceAnalytics, fetchMyClasses } from './api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
+import { UserCheckIcon } from '../../app/AppLayout';
 
 // Same validated categorical/chrome palette as every other analytics page —
 // one system across the app, not a new one per page.
@@ -145,13 +146,19 @@ export function MyAttendanceAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>My Attendance Analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <UserCheckIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>My Attendance Analytics</h2>
+          <p className="dashboard-subhead">
+            Attendance rates for the classes you&apos;re the class teacher for, across all of them or narrowed to a
+            single one — trends by day, weekday, and class. Only classes you teach are ever shown here, unlike the
+            school-wide analytics.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Attendance rates for the classes you&apos;re the class teacher for, across all of them or narrowed to a
-        single one — trends by day, weekday, and class.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

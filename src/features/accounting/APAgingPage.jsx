@@ -9,6 +9,7 @@ import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
+import { ClockDocIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const EMPTY_TOTALS = {};
@@ -70,12 +71,19 @@ export function APAgingPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Accounts Payable Aging</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ClockDocIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Accounts Payable Aging</h2>
+          <p className="dashboard-subhead">
+            Every expense approved but not yet paid, aged from its expense date — the amount the school currently owes.
+            Grouped into aging buckets so overdue amounts stand out, with the full itemized list underneath; export it to
+            CSV or download it as a PDF.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Every expense approved but not yet paid, aged from its expense date — the amount the school currently owes.
-      </p>
 
       {isLoading ? <p>Loading…</p> : isError ? (
         <p className="form-error">{getErrorMessage(error, 'Failed to load AP aging.')}</p>

@@ -5,6 +5,7 @@ import { fetchLevels, fetchClasses } from '../academic/api';
 import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { PencilIcon } from '../../app/AppLayout';
 
 const emptyParentFilters = { levelId: 'all', classId: 'all' };
 
@@ -123,12 +124,19 @@ export function ComposePage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Compose Message</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <PencilIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Compose Message</h2>
+          <p className="dashboard-subhead">
+            Send an SMS and/or email to parents or teachers. Switch the tab below to change audience, then narrow
+            parents by level/class or teachers by staff type before sending — a preview shows exactly who&apos;ll
+            receive it.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Send an SMS and/or email to parents or teachers.
-      </p>
 
       <div className="tabs">
         <button type="button" className={`tab-button${audience === 'PARENTS' ? ' active' : ''}`} onClick={() => setAudience('PARENTS')}>

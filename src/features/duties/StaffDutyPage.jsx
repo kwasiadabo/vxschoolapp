@@ -4,6 +4,7 @@ import { createStaffDuty, deleteStaffDuty, fetchStaffDuties, updateStaffDuty } f
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { DutyIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
 
 const emptyForm = { name: '', description: '' };
 
@@ -82,7 +83,18 @@ export function StaffDutyPage() {
 
   return (
     <div>
-      <h2>Staff Duty</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <DutyIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Staff Duty</h2>
+          <p className="dashboard-subhead">
+            The list of duties staff can be assigned to — gate duty, supervision, and the like. Add a duty here
+            before assigning it on the Duty Roster.
+          </p>
+        </div>
+      </div>
 
       <form
         className="inline-form"
@@ -171,8 +183,24 @@ export function StaffDutyPage() {
                       <td className="cell-muted">{duty.description || '—'}</td>
                       <td>
                         <div className="row-actions">
-                          <button type="button" onClick={() => startEditing(duty)}>Edit</button>
-                          <button type="button" onClick={() => handleDelete(duty)}>Delete</button>
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-edit"
+                            onClick={() => startEditing(duty)}
+                            aria-label={`Edit ${duty.name}`}
+                            title="Edit"
+                          >
+                            <PencilIcon />
+                          </button>
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-delete"
+                            onClick={() => handleDelete(duty)}
+                            aria-label={`Delete ${duty.name}`}
+                            title="Delete"
+                          >
+                            <TrashIcon />
+                          </button>
                         </div>
                       </td>
                     </>

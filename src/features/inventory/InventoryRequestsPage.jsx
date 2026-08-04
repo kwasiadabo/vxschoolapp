@@ -12,6 +12,10 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import {
+  InventoryIcon, PencilIcon, CloseIcon, CheckIcon, SwapIcon,
+} from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { PENDING: 'Pending', APPROVED: 'Approved', REJECTED: 'Rejected' };
@@ -100,116 +104,183 @@ export function InventoryRequestsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Inventory Requests</h2>
-        {canRequest && <button type="button" onClick={handleNewRequest}>New request</button>}
-      </div>
-      <p className="dashboard-subhead">
-        Every consumable request, from submission through approval and issue. A request only leaves the store once a
-        school admin or head teacher approves it and it&apos;s issued — nobody can approve their own request.
-      </p>
-
-      <div className="fee-amount-scope-row">
-        <div className="form-field">
-          <label htmlFor="inventory-requests-search">Search</label>
-          <input
-            id="inventory-requests-search"
-            className="filter-search"
-            placeholder="Search by item or purpose"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <InventoryIcon />
         </div>
-        <div className="form-field">
-          <label htmlFor="inventory-requests-status">Status</label>
-          <select id="inventory-requests-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="all">All statuses</option>
-            <option value="PENDING">Pending</option>
-            <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
-          </select>
+        <div className="dashboard-hero-body">
+          <h2>Inventory Requests</h2>
+          <p className="dashboard-subhead">
+            Every consumable request, from submission through approval and issue. A request only leaves the store once a
+            school admin or head teacher approves it and it&apos;s issued — nobody can approve their own request.
+            Approving and issuing are two separate steps, so an approved request can still be waiting for stock to be
+            handed over.
+          </p>
         </div>
+        {canRequest && (
+          <div className="dashboard-hero-actions">
+            <button type="button" onClick={handleNewRequest}>New request</button>
+          </div>
+        )}
       </div>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Date</th>
-                <th>Item</th>
-                <th>Qty</th>
-                <th>Purpose</th>
-                <th>Requested by</th>
-                <th>Status</th>
-                <th>Details</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRequests.map((request, index) => {
-                const isOwn = request.requestedBy?.id === user?.id;
-                const canActOnThis = request.requestedBy?.id !== user?.id;
-                return (
-                  <tr key={request.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{formatDate(request.createdAt)}</td>
-                    <td>{request.InventoryItem?.name || '—'}</td>
-                    <td>{request.quantity} {request.InventoryItem?.unit}</td>
-                    <td>{request.purpose}</td>
-                    <td className="cell-muted">{request.requestedBy?.fullName || request.requestedBy?.email}</td>
-                    <td>
-                      <span className={`badge ${STATUS_BADGE_CLASS[request.status]}`}>
-                        {STATUS_LABELS[request.status]}
-                      </span>
-                    </td>
-                    <td className="cell-muted">
-                      {request.status === 'APPROVED' && request.fulfilmentStatus === 'ISSUED' && (
-                        <>Issued {formatDate(request.issuedAt)} by {request.issuedBy?.fullName || request.issuedBy?.email}</>
-                      )}
-                      {request.status === 'APPROVED' && request.fulfilmentStatus === 'UNFULFILLED' && 'Awaiting issue'}
-                      {request.status === 'REJECTED' && `"${request.rejectionReason}"`}
-                    </td>
-                    <td>
-                      <div className="row-actions">
-                        {request.status === 'PENDING' && (isOwn || isSchoolAdmin) && (
-                          <>
-                            <button type="button" onClick={() => handleEdit(request)}>Edit</button>
-                            <button type="button" onClick={() => handleDelete(request)} disabled={isSaving}>Cancel</button>
-                          </>
-                        )}
-                        {request.status === 'PENDING' && canApprove && canActOnThis && (
-                          <>
-                            <button type="button" onClick={() => setApprovingRequest(request)}>Approve</button>
-                            <button type="button" onClick={() => setRejectingRequest(request)}>Reject</button>
-                          </>
-                        )}
-                        {request.status === 'PENDING' && canApprove && !canActOnThis && (
-                          <span className="cell-muted">Awaiting another approver</span>
-                        )}
-                        {request.status === 'APPROVED' && request.fulfilmentStatus === 'UNFULFILLED' && canApprove && (
-                          <button type="button" onClick={() => setIssuingRequest(request)}>Issue</button>
-                        )}
-                        {request.status === 'APPROVED' && request.fulfilmentStatus === 'UNFULFILLED' && isSchoolAdmin && (
-                          <button type="button" onClick={() => handleDelete(request)} disabled={isSaving}>Void</button>
-                        )}
-                      </div>
-                    </td>
+      <PageCard>
+        <PageCard.Header>
+          <div className="fee-amount-scope-row">
+            <div className="form-field">
+              <label htmlFor="inventory-requests-search">Search</label>
+              <input
+                id="inventory-requests-search"
+                className="filter-search"
+                placeholder="Search by item or purpose"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="inventory-requests-status">Status</label>
+              <select id="inventory-requests-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                <option value="all">All statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Purpose</th>
+                    <th>Requested by</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                    <th></th>
                   </tr>
-                );
-              })}
-              {filteredRequests.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="cell-muted">No inventory requests match this filter.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+                </thead>
+                <tbody>
+                  {filteredRequests.map((request, index) => {
+                    const isOwn = request.requestedBy?.id === user?.id;
+                    const canActOnThis = request.requestedBy?.id !== user?.id;
+                    return (
+                      <tr key={request.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>{formatDate(request.createdAt)}</td>
+                        <td>{request.InventoryItem?.name || '—'}</td>
+                        <td>{request.quantity} {request.InventoryItem?.unit}</td>
+                        <td>{request.purpose}</td>
+                        <td className="cell-muted">{request.requestedBy?.fullName || request.requestedBy?.email}</td>
+                        <td>
+                          <span className={`badge ${STATUS_BADGE_CLASS[request.status]}`}>
+                            {STATUS_LABELS[request.status]}
+                          </span>
+                        </td>
+                        <td className="cell-muted">
+                          {request.status === 'APPROVED' && request.fulfilmentStatus === 'ISSUED' && (
+                            <>Issued {formatDate(request.issuedAt)} by {request.issuedBy?.fullName || request.issuedBy?.email}</>
+                          )}
+                          {request.status === 'APPROVED' && request.fulfilmentStatus === 'UNFULFILLED' && 'Awaiting issue'}
+                          {request.status === 'REJECTED' && `"${request.rejectionReason}"`}
+                        </td>
+                        <td>
+                          <div className="row-actions">
+                            {request.status === 'PENDING' && (isOwn || isSchoolAdmin) && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-edit"
+                                  onClick={() => handleEdit(request)}
+                                  aria-label={`Edit request for ${request.InventoryItem?.name}`}
+                                  title="Edit"
+                                >
+                                  <PencilIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-cancel"
+                                  onClick={() => handleDelete(request)}
+                                  disabled={isSaving}
+                                  aria-label={`Cancel request for ${request.InventoryItem?.name}`}
+                                  title="Cancel"
+                                >
+                                  <CloseIcon />
+                                </button>
+                              </>
+                            )}
+                            {request.status === 'PENDING' && canApprove && canActOnThis && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-approve"
+                                  onClick={() => setApprovingRequest(request)}
+                                  aria-label={`Approve request for ${request.InventoryItem?.name}`}
+                                  title="Approve"
+                                >
+                                  <CheckIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-reject"
+                                  onClick={() => setRejectingRequest(request)}
+                                  aria-label={`Reject request for ${request.InventoryItem?.name}`}
+                                  title="Reject"
+                                >
+                                  <CloseIcon />
+                                </button>
+                              </>
+                            )}
+                            {request.status === 'PENDING' && canApprove && !canActOnThis && (
+                              <span className="cell-muted">Awaiting another approver</span>
+                            )}
+                            {request.status === 'APPROVED' && request.fulfilmentStatus === 'UNFULFILLED' && canApprove && (
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-transfer"
+                                onClick={() => setIssuingRequest(request)}
+                                aria-label={`Issue ${request.InventoryItem?.name}`}
+                                title="Issue"
+                              >
+                                <SwapIcon />
+                              </button>
+                            )}
+                            {request.status === 'APPROVED' && request.fulfilmentStatus === 'UNFULFILLED' && isSchoolAdmin && (
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-void"
+                                onClick={() => handleDelete(request)}
+                                disabled={isSaving}
+                                aria-label={`Void request for ${request.InventoryItem?.name}`}
+                                title="Void"
+                              >
+                                <CloseIcon />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {filteredRequests.length === 0 && (
+                    <tr>
+                      <td colSpan={9} className="cell-muted">No inventory requests match this filter.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <InventoryRequestFormModal
         open={formOpen}

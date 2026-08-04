@@ -10,6 +10,8 @@ import { useTheme } from '../../store/ThemeContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { formatDate } from '../../lib/formatDate';
+import { AnalyticsIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 // Same validated palette + theme wiring reused verbatim across every
 // analytics page in this app (DashboardPage.jsx, PaymentAnalyticsPage.jsx,
@@ -113,15 +115,23 @@ export function AnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Platform Analytics</h2>
-        <button type="button" onClick={() => sweepMutation.mutate()} disabled={sweepMutation.isPending}>
-          {sweepMutation.isPending ? 'Running…' : 'Run reminder sweep now'}
-        </button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <AnalyticsIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Platform Analytics</h2>
+          <p className="dashboard-subhead">
+            Revenue, tenant health, and usage across every school on the platform. See revenue by plan tier and by
+            month, plus how many new schools are onboarding each month.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={() => sweepMutation.mutate()} disabled={sweepMutation.isPending}>
+            {sweepMutation.isPending ? 'Running…' : 'Run reminder sweep now'}
+          </button>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Revenue, tenant health, and usage across every school on the platform.
-      </p>
 
       {isLoading ? (
         <p>Loading…</p>
@@ -220,73 +230,91 @@ export function AnalyticsPage() {
             </div>
           </div>
 
-          <h3 style={{ marginTop: '2rem' }}>Expiring soon (within 14 days)</h3>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr><th>Name</th><th>Code</th><th>Plan</th><th>Expires</th><th>Days left</th></tr>
-              </thead>
-              <tbody>
-                {(tenantHealth?.expiringSoon || []).map((school) => (
-                  <tr key={school.id}>
-                    <td>{school.name}</td>
-                    <td>{school.code}</td>
-                    <td>{planLabel(school.planCode)}</td>
-                    <td className="cell-muted">{formatDate(school.subscriptionExpiresAt)}</td>
-                    <td>{daysLeft(school.subscriptionExpiresAt)}</td>
-                  </tr>
-                ))}
-                {(!tenantHealth?.expiringSoon || tenantHealth.expiringSoon.length === 0) && (
-                  <tr><td colSpan={5} className="cell-muted">No subscriptions expiring soon.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <PageCard style={{ marginTop: '2rem' }}>
+            <PageCard.Header>
+              <h3>Expiring soon (within 14 days)</h3>
+            </PageCard.Header>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>Name</th><th>Code</th><th>Plan</th><th>Expires</th><th>Days left</th></tr>
+                  </thead>
+                  <tbody>
+                    {(tenantHealth?.expiringSoon || []).map((school) => (
+                      <tr key={school.id}>
+                        <td>{school.name}</td>
+                        <td>{school.code}</td>
+                        <td>{planLabel(school.planCode)}</td>
+                        <td className="cell-muted">{formatDate(school.subscriptionExpiresAt)}</td>
+                        <td>{daysLeft(school.subscriptionExpiresAt)}</td>
+                      </tr>
+                    ))}
+                    {(!tenantHealth?.expiringSoon || tenantHealth.expiringSoon.length === 0) && (
+                      <tr><td colSpan={5} className="cell-muted">No subscriptions expiring soon.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
 
-          <h3 style={{ marginTop: '2rem' }}>SMS usage per school</h3>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr><th>Name</th><th>Code</th><th>Plan</th><th>Used</th><th>Allowance</th></tr>
-              </thead>
-              <tbody>
-                {(usage?.perSchoolUsage || []).map((school) => (
-                  <tr key={school.id}>
-                    <td>{school.name}</td>
-                    <td>{school.code}</td>
-                    <td>{planLabel(school.planCode)}</td>
-                    <td>{school.smsUsedThisCycle}</td>
-                    <td className="cell-muted">{school.smsAllowance ?? '—'}</td>
-                  </tr>
-                ))}
-                {(!usage?.perSchoolUsage || usage.perSchoolUsage.length === 0) && (
-                  <tr><td colSpan={5} className="cell-muted">No schools yet.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <PageCard>
+            <PageCard.Header>
+              <h3>SMS usage per school</h3>
+            </PageCard.Header>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>Name</th><th>Code</th><th>Plan</th><th>Used</th><th>Allowance</th></tr>
+                  </thead>
+                  <tbody>
+                    {(usage?.perSchoolUsage || []).map((school) => (
+                      <tr key={school.id}>
+                        <td>{school.name}</td>
+                        <td>{school.code}</td>
+                        <td>{planLabel(school.planCode)}</td>
+                        <td>{school.smsUsedThisCycle}</td>
+                        <td className="cell-muted">{school.smsAllowance ?? '—'}</td>
+                      </tr>
+                    ))}
+                    {(!usage?.perSchoolUsage || usage.perSchoolUsage.length === 0) && (
+                      <tr><td colSpan={5} className="cell-muted">No schools yet.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
 
-          <h3 style={{ marginTop: '2rem' }}>Recent payments</h3>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr><th>School</th><th>Plan</th><th>Amount</th><th>Paid</th></tr>
-              </thead>
-              <tbody>
-                {(revenue?.recentPayments || []).map((payment) => (
-                  <tr key={payment.id}>
-                    <td>{payment.School?.name || '—'}</td>
-                    <td>{planLabel(payment.planCode)}</td>
-                    <td>{formatGHSWhole(toGHS(payment.amountPesewas))}</td>
-                    <td className="cell-muted">{formatDate(payment.paidAt)}</td>
-                  </tr>
-                ))}
-                {(!revenue?.recentPayments || revenue.recentPayments.length === 0) && (
-                  <tr><td colSpan={4} className="cell-muted">No payments recorded yet.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <PageCard>
+            <PageCard.Header>
+              <h3>Recent payments</h3>
+            </PageCard.Header>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>School</th><th>Plan</th><th>Amount</th><th>Paid</th></tr>
+                  </thead>
+                  <tbody>
+                    {(revenue?.recentPayments || []).map((payment) => (
+                      <tr key={payment.id}>
+                        <td>{payment.School?.name || '—'}</td>
+                        <td>{planLabel(payment.planCode)}</td>
+                        <td>{formatGHSWhole(toGHS(payment.amountPesewas))}</td>
+                        <td className="cell-muted">{formatDate(payment.paidAt)}</td>
+                      </tr>
+                    ))}
+                    {(!revenue?.recentPayments || revenue.recentPayments.length === 0) && (
+                      <tr><td colSpan={4} className="cell-muted">No payments recorded yet.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
         </>
       )}
     </div>

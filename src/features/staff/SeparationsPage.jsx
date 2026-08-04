@@ -6,6 +6,7 @@ import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { PersonExitIcon, RepeatIcon } from '../../app/AppLayout';
 
 const SEPARATION_TYPE_LABELS = {
   RESIGNATION: 'Resignation',
@@ -85,7 +86,19 @@ export function SeparationsPage() {
 
   return (
     <div>
-      <h2>Separations</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <PersonExitIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Separations</h2>
+          <p className="dashboard-subhead">
+            Record a staff member&apos;s resignation, termination, retirement, or end of contract, and
+            reactivate anyone who returns. Separated staff keep their history but drop off active rosters and
+            payroll.
+          </p>
+        </div>
+      </div>
 
       <div className="table-toolbar">
         <input
@@ -112,7 +125,15 @@ export function SeparationsPage() {
                   <td className="cell-muted">{member.position}</td>
                   <td>
                     <div className="row-actions">
-                      <button type="button" onClick={() => openSeparationModal(member)}>Separate</button>
+                      <button
+                        type="button"
+                        className="row-icon-btn row-icon-btn-withdraw"
+                        onClick={() => openSeparationModal(member)}
+                        aria-label={`Separate ${member.fullName}`}
+                        title="Separate"
+                      >
+                        <PersonExitIcon />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -146,7 +167,15 @@ export function SeparationsPage() {
                 </td>
                 <td>
                   <div className="row-actions">
-                    <button type="button" onClick={() => handleReactivate(member)}>Reactivate</button>
+                    <button
+                      type="button"
+                      className="row-icon-btn row-icon-btn-reactivate"
+                      onClick={() => handleReactivate(member)}
+                      aria-label={`Reactivate ${member.fullName}`}
+                      title="Reactivate"
+                    >
+                      <RepeatIcon />
+                    </button>
                   </div>
                 </td>
               </tr>

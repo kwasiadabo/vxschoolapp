@@ -5,6 +5,11 @@ export async function generateBills(payload) {
   return data;
 }
 
+export async function previewBillGeneration(payload) {
+  const { data } = await apiClient.post('/api/v1/bills/preview', payload);
+  return data;
+}
+
 export async function fetchBills(params = {}) {
   const { data } = await apiClient.get('/api/v1/bills', { params });
   return data;

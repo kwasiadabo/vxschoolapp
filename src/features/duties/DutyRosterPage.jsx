@@ -7,6 +7,8 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { RosterIcon, TrashIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const emptyForm = { date: '', dutyId: '', staffId: '' };
 const emptyFilters = { search: '', dutyId: 'all', dateFrom: '', dateTo: '' };
@@ -144,211 +146,237 @@ export function DutyRosterPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Duty Roster</h2>
-        <div className="tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={view === 'list'}
-            className={`tab-button${view === 'list' ? ' active' : ''}`}
-            onClick={() => setView('list')}
-          >
-            List
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={view === 'calendar'}
-            className={`tab-button${view === 'calendar' ? ' active' : ''}`}
-            onClick={() => setView('calendar')}
-          >
-            Calendar
-          </button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <RosterIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Duty Roster</h2>
+          <p className="dashboard-subhead">
+            Assign staff to duties on specific dates, in list or calendar view. Set up the duties themselves
+            (gate duty, supervision, and so on) on the Staff Duty page first.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <div className="tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'list'}
+              className={`tab-button${view === 'list' ? ' active' : ''}`}
+              onClick={() => setView('list')}
+            >
+              List
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'calendar'}
+              className={`tab-button${view === 'calendar' ? ' active' : ''}`}
+              onClick={() => setView('calendar')}
+            >
+              Calendar
+            </button>
+          </div>
         </div>
       </div>
 
       {view === 'list' ? (
-        <>
-          <form
-            className="inline-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              createMutation.mutate(form);
-            }}
-          >
-            <div className="form-field">
-              <label htmlFor="roster-date">Date</label>
-              <input
-                id="roster-date"
-                type="date"
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-                required
-              />
-            </div>
-            <div className="form-field">
-              <label id="roster-duty-label">Duty</label>
-              <SearchableSelect
-                options={dutyOptions}
-                value={form.dutyId}
-                onChange={(dutyId) => setForm({ ...form, dutyId })}
-                placeholder="Select duty"
-                disabled={createMutation.isPending}
-                ariaLabelledBy="roster-duty-label"
-              />
-            </div>
-            <div className="form-field">
-              <label id="roster-staff-label">Staff</label>
-              <SearchableSelect
-                options={staffOptions}
-                value={form.staffId}
-                onChange={(staffId) => setForm({ ...form, staffId })}
-                placeholder="Select staff"
-                disabled={createMutation.isPending}
-                ariaLabelledBy="roster-staff-label"
-              />
-            </div>
-            <button
-              type="submit"
-              className="btn-whatsapp"
-              disabled={createMutation.isPending || !form.date || !form.dutyId || !form.staffId}
+        <PageCard>
+          <PageCard.Header>
+            <form
+              className="inline-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                createMutation.mutate(form);
+              }}
             >
-              Assign
-            </button>
-          </form>
-
-          <div className="table-toolbar">
-            <input
-              className="table-search"
-              placeholder="Search by staff name"
-              value={filters.search}
-              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-            />
-            <select
-              value={filters.dutyId}
-              onChange={(e) => setFilters({ ...filters, dutyId: e.target.value })}
-            >
-              <option value="all">All duties</option>
-              {duties.map((duty) => (
-                <option key={duty.id} value={duty.id}>{duty.name}</option>
-              ))}
-            </select>
-            <label className="form-field-inline-label">
-              From
-              <input
-                type="date"
-                value={filters.dateFrom}
-                onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })}
-              />
-            </label>
-            <label className="form-field-inline-label">
-              To
-              <input
-                type="date"
-                value={filters.dateTo}
-                onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })}
-              />
-            </label>
-            {hasActiveFilters && (
-              <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
-            )}
-          </div>
-
-          {isLoading ? (
-            <p>Loading…</p>
-          ) : (
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr><th>#</th><th>Date</th><th>Duty</th><th>Staff</th><th></th></tr>
-                </thead>
-                <tbody>
-                  {filteredRoster.map((entry, index) => (
-                    <tr key={entry.id}>
-                      <td className="cell-muted">{index + 1}</td>
-                      <td className="cell-muted">{formatDate(entry.date)}</td>
-                      <td>{entry.duty?.name || '—'}</td>
-                      <td>{entry.Staff?.fullName || '—'}</td>
-                      <td>
-                        <div className="row-actions">
-                          <button type="button" className="btn-whatsapp" onClick={() => handleRemove(entry)}>Remove</button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                  {filteredRoster.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="cell-muted">No roster entries match these filters.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </>
-      ) : (
-        <>
-          <div className="calendar-toolbar">
-            <div className="calendar-nav">
-              <button type="button" onClick={goToPrevMonth} aria-label="Previous month">‹</button>
-              <h3 className="calendar-label">{calendarLabel}</h3>
-              <button type="button" onClick={goToNextMonth} aria-label="Next month">›</button>
-            </div>
-            <button type="button" onClick={goToToday}>Today</button>
-            <select
-              value={filters.dutyId}
-              onChange={(e) => setFilters({ ...filters, dutyId: e.target.value })}
-            >
-              <option value="all">All duties</option>
-              {duties.map((duty) => (
-                <option key={duty.id} value={duty.id}>{duty.name}</option>
-              ))}
-            </select>
-            <input
-              className="table-search"
-              placeholder="Search by staff name"
-              value={filters.search}
-              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-            />
-          </div>
-
-          {isLoading ? (
-            <p>Loading…</p>
-          ) : (
-            <div className="calendar-scroll">
-              <div className="calendar-grid">
-                {WEEKDAY_LABELS.map((label) => (
-                  <div className="calendar-weekday" key={label}>{label}</div>
-                ))}
-                {calendarDays.map((cell) => (
-                  <div
-                    key={cell.iso}
-                    className={[
-                      'calendar-day',
-                      !cell.isCurrentMonth && 'calendar-day-outside',
-                      cell.isToday && 'calendar-day-today',
-                    ].filter(Boolean).join(' ')}
-                  >
-                    <span className="calendar-day-number">{cell.day}</span>
-                    <div className="calendar-day-entries">
-                      {(entriesByDate[cell.iso] || []).map((entry) => (
-                        <div
-                          className="calendar-entry"
-                          key={entry.id}
-                          title={`${entry.duty?.name || ''} — ${entry.Staff?.fullName || ''}`}
-                        >
-                          <span className="calendar-entry-duty">{entry.duty?.name || '—'}</span>
-                          <span className="calendar-entry-staff">{entry.Staff?.fullName || '—'}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+              <div className="form-field">
+                <label htmlFor="roster-date">Date</label>
+                <input
+                  id="roster-date"
+                  type="date"
+                  value={form.date}
+                  onChange={(e) => setForm({ ...form, date: e.target.value })}
+                  required
+                />
               </div>
+              <div className="form-field">
+                <label id="roster-duty-label">Duty</label>
+                <SearchableSelect
+                  options={dutyOptions}
+                  value={form.dutyId}
+                  onChange={(dutyId) => setForm({ ...form, dutyId })}
+                  placeholder="Select duty"
+                  disabled={createMutation.isPending}
+                  ariaLabelledBy="roster-duty-label"
+                />
+              </div>
+              <div className="form-field wide-select">
+                <label id="roster-staff-label">Staff</label>
+                <SearchableSelect
+                  options={staffOptions}
+                  value={form.staffId}
+                  onChange={(staffId) => setForm({ ...form, staffId })}
+                  placeholder="Select staff"
+                  disabled={createMutation.isPending}
+                  ariaLabelledBy="roster-staff-label"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={createMutation.isPending || !form.date || !form.dutyId || !form.staffId}
+              >
+                Assign
+              </button>
+            </form>
+
+            <div className="table-toolbar">
+              <input
+                className="table-search"
+                placeholder="Search by staff name"
+                value={filters.search}
+                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+              />
+              <select
+                value={filters.dutyId}
+                onChange={(e) => setFilters({ ...filters, dutyId: e.target.value })}
+              >
+                <option value="all">All duties</option>
+                {duties.map((duty) => (
+                  <option key={duty.id} value={duty.id}>{duty.name}</option>
+                ))}
+              </select>
+              <label className="form-field-inline-label">
+                From
+                <input
+                  type="date"
+                  value={filters.dateFrom}
+                  onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })}
+                />
+              </label>
+              <label className="form-field-inline-label">
+                To
+                <input
+                  type="date"
+                  value={filters.dateTo}
+                  onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })}
+                />
+              </label>
+              {hasActiveFilters && (
+                <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
+              )}
             </div>
-          )}
-        </>
+          </PageCard.Header>
+
+          <PageCard.Body flush>
+            {isLoading ? (
+              <p style={{ padding: '24px' }}>Loading…</p>
+            ) : (
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>#</th><th>Date</th><th>Duty</th><th>Staff</th><th></th></tr>
+                  </thead>
+                  <tbody>
+                    {filteredRoster.map((entry, index) => (
+                      <tr key={entry.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td className="cell-muted">{formatDate(entry.date)}</td>
+                        <td>{entry.duty?.name || '—'}</td>
+                        <td>{entry.Staff?.fullName || '—'}</td>
+                        <td>
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-delete"
+                              onClick={() => handleRemove(entry)}
+                              aria-label={`Remove ${entry.Staff?.fullName || 'staff member'}`}
+                              title="Remove"
+                            >
+                              <TrashIcon />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {filteredRoster.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="cell-muted">No roster entries match these filters.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </PageCard.Body>
+        </PageCard>
+      ) : (
+        <PageCard>
+          <PageCard.Header>
+            <div className="calendar-toolbar">
+              <div className="calendar-nav">
+                <button type="button" onClick={goToPrevMonth} aria-label="Previous month">‹</button>
+                <h3 className="calendar-label">{calendarLabel}</h3>
+                <button type="button" onClick={goToNextMonth} aria-label="Next month">›</button>
+              </div>
+              <button type="button" onClick={goToToday}>Today</button>
+              <select
+                value={filters.dutyId}
+                onChange={(e) => setFilters({ ...filters, dutyId: e.target.value })}
+              >
+                <option value="all">All duties</option>
+                {duties.map((duty) => (
+                  <option key={duty.id} value={duty.id}>{duty.name}</option>
+                ))}
+              </select>
+              <input
+                className="table-search"
+                placeholder="Search by staff name"
+                value={filters.search}
+                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+              />
+            </div>
+          </PageCard.Header>
+
+          <PageCard.Body>
+            {isLoading ? (
+              <p>Loading…</p>
+            ) : (
+              <div className="calendar-scroll">
+                <div className="calendar-grid">
+                  {WEEKDAY_LABELS.map((label) => (
+                    <div className="calendar-weekday" key={label}>{label}</div>
+                  ))}
+                  {calendarDays.map((cell) => (
+                    <div
+                      key={cell.iso}
+                      className={[
+                        'calendar-day',
+                        !cell.isCurrentMonth && 'calendar-day-outside',
+                        cell.isToday && 'calendar-day-today',
+                      ].filter(Boolean).join(' ')}
+                    >
+                      <span className="calendar-day-number">{cell.day}</span>
+                      <div className="calendar-day-entries">
+                        {(entriesByDate[cell.iso] || []).map((entry) => (
+                          <div
+                            className="calendar-entry"
+                            key={entry.id}
+                            title={`${entry.duty?.name || ''} — ${entry.Staff?.fullName || ''}`}
+                          >
+                            <span className="calendar-entry-duty">{entry.duty?.name || '—'}</span>
+                            <span className="calendar-entry-staff">{entry.Staff?.fullName || '—'}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </PageCard.Body>
+        </PageCard>
       )}
     </div>
   );

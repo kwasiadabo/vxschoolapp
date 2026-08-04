@@ -5,27 +5,31 @@ import { SchoolMarkIcon } from '../auth/icons';
 
 const HERO_IMAGE_SRC = '/images/hero-school-children.jpg';
 
+// Each card gets its own hue from the app's existing token family (green,
+// gold, violet, sky) — deliberately more varied than the rest of the app's
+// one-accent rule, since this page's whole point is to read as warm and
+// alive rather than a product-chrome screen.
 const FEATURES = [
   {
     title: 'Multi-tenant by design',
     description:
       'Every school’s data is fully isolated, managed from one platform login for your administration team.',
     icon: TenantIcon,
-    tone: 'blue',
+    tone: 'green',
   },
   {
     title: 'Academic structure built in',
     description:
       'Academic years, terms, and levels — Pre-school through JHS — modeled the way Ghanaian schools actually run.',
     icon: CalendarIcon,
-    tone: 'cyan',
+    tone: 'gold',
   },
   {
     title: 'Role-based access',
     description:
       'Platform admins, school admins, and staff each see exactly what they need — nothing more.',
     icon: ShieldIcon,
-    tone: 'navy',
+    tone: 'violet',
   },
   {
     title: 'Built for Ghana’s schools',
@@ -36,24 +40,24 @@ const FEATURES = [
   },
 ];
 
-// A light-to-deep blue progression across the three steps — doubles as a
-// visual metaphor for moving further into the journey, and keeps the
-// sequence strictly on-brand instead of the old blue/amber/green mix.
+// A light-to-deep green progression across the three steps — doubles as a
+// visual metaphor for moving further into the journey, and matches this
+// page's deep-green accent (see .landing-marketing in index.css).
 const STEPS = [
   {
     title: 'Set up your school',
     description: 'Tell us about your school and create your administrator account — takes a few minutes.',
-    color: '#47bfff',
+    color: '#34d399',
   },
   {
     title: 'Choose a plan & pay',
     description: 'Select a subscription plan and complete payment to activate your school.',
-    color: '#2563eb',
+    color: '#059669',
   },
   {
     title: 'Manage day to day',
     description: 'Administrators sign in to manage records, staff access, and academic operations.',
-    color: '#1e3a8a',
+    color: '#065f46',
   },
 ];
 
@@ -153,7 +157,7 @@ export function LandingPage() {
   const year = new Date().getFullYear();
 
   return (
-    <div className="landing">
+    <div className="landing landing-marketing">
       <a href="#main" className="skip-link">
         Skip to main content
       </a>

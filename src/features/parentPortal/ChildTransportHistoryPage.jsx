@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { fetchChildren, fetchChildTransportHistory } from './api';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
+import { HistoryIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const PICKUP_LABELS = { PICKED_UP: 'Picked up', MISSED: 'Missed' };
 
@@ -33,10 +35,18 @@ export function ChildTransportHistoryPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}/transport`} className="back-link">← Back to Transport</Link>
-      <div className="page-header-row">
-        <h2>Pickup &amp; Drop-off History — {child?.fullName || ''}</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <HistoryIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Pickup &amp; Drop-off History — {child?.fullName || ''}</h2>
+          <p className="dashboard-subhead">
+            Every recorded pickup and drop-off for this period. Choose a date range below — a missed pickup shows up
+            here too, not just the successful ones, so this is the complete picture.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">Every recorded pickup and drop-off for this period.</p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
@@ -63,57 +73,71 @@ export function ChildTransportHistoryPage() {
         <p>Loading…</p>
       ) : (
         <>
-          <h3>Pickups</h3>
-          <p className="dashboard-subhead">
-            {history.pickups.summary.pickedUpCount} picked up · {history.pickups.summary.missedCount} missed
-            {' '}({history.pickups.summary.pickupRatePercent}% pickup rate)
-          </p>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr><th>Date</th><th>Status</th><th>Vehicle</th><th>Notes</th></tr>
-              </thead>
-              <tbody>
-                {history.pickups.records.map((record) => (
-                  <tr key={record.date}>
-                    <td>{formatDate(record.date)}</td>
-                    <td>
-                      <span className={`badge ${record.status === 'PICKED_UP' ? 'badge-status-active' : 'badge-status-withdrawn'}`}>
-                        {PICKUP_LABELS[record.status] || record.status}
-                      </span>
-                    </td>
-                    <td>{record.vehicleName || '—'}</td>
-                    <td className="cell-muted">{record.notes || '—'}</td>
-                  </tr>
-                ))}
-                {history.pickups.records.length === 0 && (
-                  <tr><td colSpan={4} className="cell-muted">No pickups recorded for this period.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <PageCard>
+            <PageCard.Header>
+              <div>
+                <h3>Pickups</h3>
+                <p className="dashboard-subhead">
+                  {history.pickups.summary.pickedUpCount} picked up · {history.pickups.summary.missedCount} missed
+                  {' '}({history.pickups.summary.pickupRatePercent}% pickup rate)
+                </p>
+              </div>
+            </PageCard.Header>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>Date</th><th>Status</th><th>Vehicle</th><th>Notes</th></tr>
+                  </thead>
+                  <tbody>
+                    {history.pickups.records.map((record) => (
+                      <tr key={record.date}>
+                        <td>{formatDate(record.date)}</td>
+                        <td>
+                          <span className={`badge ${record.status === 'PICKED_UP' ? 'badge-status-active' : 'badge-status-withdrawn'}`}>
+                            {PICKUP_LABELS[record.status] || record.status}
+                          </span>
+                        </td>
+                        <td>{record.vehicleName || '—'}</td>
+                        <td className="cell-muted">{record.notes || '—'}</td>
+                      </tr>
+                    ))}
+                    {history.pickups.records.length === 0 && (
+                      <tr><td colSpan={4} className="cell-muted">No pickups recorded for this period.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
 
-          <h3 style={{ marginTop: '2rem' }}>Drop-offs</h3>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr><th>Date</th><th>Time</th><th>Vehicle</th><th>Notes</th></tr>
-              </thead>
-              <tbody>
-                {history.dropoffs.records.map((record) => (
-                  <tr key={record.date}>
-                    <td>{formatDate(record.date)}</td>
-                    <td>{formatDateTime(record.droppedOffAt)}</td>
-                    <td>{record.vehicleName || '—'}</td>
-                    <td className="cell-muted">{record.notes || '—'}</td>
-                  </tr>
-                ))}
-                {history.dropoffs.records.length === 0 && (
-                  <tr><td colSpan={4} className="cell-muted">No drop-offs recorded for this period.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <PageCard>
+            <PageCard.Header>
+              <h3>Drop-offs</h3>
+            </PageCard.Header>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>Date</th><th>Time</th><th>Vehicle</th><th>Notes</th></tr>
+                  </thead>
+                  <tbody>
+                    {history.dropoffs.records.map((record) => (
+                      <tr key={record.date}>
+                        <td>{formatDate(record.date)}</td>
+                        <td>{formatDateTime(record.droppedOffAt)}</td>
+                        <td>{record.vehicleName || '—'}</td>
+                        <td className="cell-muted">{record.notes || '—'}</td>
+                      </tr>
+                    ))}
+                    {history.dropoffs.records.length === 0 && (
+                      <tr><td colSpan={4} className="cell-muted">No drop-offs recorded for this period.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
         </>
       )}
     </div>

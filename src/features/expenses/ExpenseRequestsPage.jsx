@@ -14,6 +14,10 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import {
+  ExpensesIcon, PencilIcon, CloseIcon, CheckIcon, CashIcon,
+} from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { PENDING: 'Pending', APPROVED: 'Approved', REJECTED: 'Rejected' };
@@ -99,120 +103,186 @@ export function ExpenseRequestsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Expense Requests</h2>
-        {canRequest && <button type="button" onClick={handleNewRequest}>New request</button>}
-      </div>
-      <p className="dashboard-subhead">
-        Every expense request, from submission through approval or rejection. A request only becomes a recorded
-        expense once a school admin or head teacher approves it — nobody can approve their own request.
-      </p>
-
-      <div className="fee-amount-scope-row">
-        <div className="form-field">
-          <label htmlFor="expense-requests-search">Search</label>
-          <input
-            id="expense-requests-search"
-            className="filter-search"
-            placeholder="Search by item or description"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ExpensesIcon />
         </div>
-        <div className="form-field">
-          <label htmlFor="expense-requests-status">Status</label>
-          <select id="expense-requests-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="all">All statuses</option>
-            <option value="PENDING">Pending</option>
-            <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
-          </select>
+        <div className="dashboard-hero-body">
+          <h2>Expense Requests</h2>
+          <p className="dashboard-subhead">
+            Every expense request, from submission through approval or rejection. A request only becomes a recorded
+            expense once a school admin or head teacher approves it — nobody can approve their own request. Filter by
+            status to see what&apos;s still pending, and approving posts the amount to the general ledger right away.
+          </p>
         </div>
+        {canRequest && (
+          <div className="dashboard-hero-actions">
+            <button type="button" onClick={handleNewRequest}>New request</button>
+          </div>
+        )}
       </div>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Date</th>
-                <th>Item</th>
-                <th>Description</th>
-                <th className="cell-amount">Amount</th>
-                <th>Requested by</th>
-                <th>Status</th>
-                <th>Details</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRequests.map((request, index) => {
-                const isOwn = request.requestedBy?.id === user?.id;
-                const canActOnThis = request.requestedBy?.id !== user?.id;
-                return (
-                  <tr key={request.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{formatDate(request.expenseDate)}</td>
-                    <td>{request.ExpenseItem?.name || '—'}</td>
-                    <td>{request.description}</td>
-                    <td className="cell-amount">{formatGHS(request.amountPesewas)}</td>
-                    <td className="cell-muted">{request.requestedBy?.fullName || request.requestedBy?.email}</td>
-                    <td>
-                      <span className={`badge ${STATUS_BADGE_CLASS[request.status]}`}>
-                        {STATUS_LABELS[request.status]}
-                      </span>
-                    </td>
-                    <td className="cell-muted">
-                      {request.status === 'APPROVED' && request.paymentStatus === 'PAID' && (
-                        <>
-                          {PAYMENT_METHOD_LABELS[request.paymentMethod] || request.paymentMethod}
-                          {request.paymentReference ? ` · ${request.paymentReference}` : ''}
-                          {' · '}{formatDate(request.paidDate)}
-                        </>
-                      )}
-                      {request.status === 'APPROVED' && request.paymentStatus === 'UNPAID' && 'Awaiting payment'}
-                      {request.status === 'REJECTED' && `"${request.rejectionReason}"`}
-                    </td>
-                    <td>
-                      <div className="row-actions">
-                        {request.status === 'PENDING' && (isOwn || isSchoolAdmin) && (
-                          <>
-                            <button type="button" onClick={() => handleEdit(request)}>Edit</button>
-                            <button type="button" onClick={() => handleDelete(request)} disabled={isSaving}>Cancel</button>
-                          </>
-                        )}
-                        {request.status === 'PENDING' && canApprove && canActOnThis && (
-                          <>
-                            <button type="button" onClick={() => setApprovingRequest(request)}>Approve</button>
-                            <button type="button" onClick={() => setRejectingRequest(request)}>Reject</button>
-                          </>
-                        )}
-                        {request.status === 'PENDING' && canApprove && !canActOnThis && (
-                          <span className="cell-muted">Awaiting another approver</span>
-                        )}
-                        {request.status === 'APPROVED' && request.paymentStatus === 'UNPAID' && canApprove && (
-                          <button type="button" onClick={() => setPayingRequest(request)}>Mark paid</button>
-                        )}
-                        {request.status === 'APPROVED' && isSchoolAdmin && (
-                          <button type="button" onClick={() => handleDelete(request)} disabled={isSaving}>Void</button>
-                        )}
-                      </div>
-                    </td>
+      <PageCard>
+        <PageCard.Header>
+          <div className="fee-amount-scope-row">
+            <div className="form-field">
+              <label htmlFor="expense-requests-search">Search</label>
+              <input
+                id="expense-requests-search"
+                className="filter-search"
+                placeholder="Search by item or description"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="expense-requests-status">Status</label>
+              <select id="expense-requests-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                <option value="all">All statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Item</th>
+                    <th>Description</th>
+                    <th className="cell-amount">Amount</th>
+                    <th>Requested by</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                    <th></th>
                   </tr>
-                );
-              })}
-              {filteredRequests.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="cell-muted">No expense requests match this filter.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+                </thead>
+                <tbody>
+                  {filteredRequests.map((request, index) => {
+                    const isOwn = request.requestedBy?.id === user?.id;
+                    const canActOnThis = request.requestedBy?.id !== user?.id;
+                    return (
+                      <tr key={request.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>{formatDate(request.expenseDate)}</td>
+                        <td>{request.ExpenseItem?.name || '—'}</td>
+                        <td>{request.description}</td>
+                        <td className="cell-amount">{formatGHS(request.amountPesewas)}</td>
+                        <td className="cell-muted">{request.requestedBy?.fullName || request.requestedBy?.email}</td>
+                        <td>
+                          <span className={`badge ${STATUS_BADGE_CLASS[request.status]}`}>
+                            {STATUS_LABELS[request.status]}
+                          </span>
+                        </td>
+                        <td className="cell-muted">
+                          {request.status === 'APPROVED' && request.paymentStatus === 'PAID' && (
+                            <>
+                              {PAYMENT_METHOD_LABELS[request.paymentMethod] || request.paymentMethod}
+                              {request.paymentReference ? ` · ${request.paymentReference}` : ''}
+                              {' · '}{formatDate(request.paidDate)}
+                            </>
+                          )}
+                          {request.status === 'APPROVED' && request.paymentStatus === 'UNPAID' && 'Awaiting payment'}
+                          {request.status === 'REJECTED' && `"${request.rejectionReason}"`}
+                        </td>
+                        <td>
+                          <div className="row-actions">
+                            {request.status === 'PENDING' && (isOwn || isSchoolAdmin) && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-edit"
+                                  onClick={() => handleEdit(request)}
+                                  aria-label={`Edit request for ${request.description}`}
+                                  title="Edit"
+                                >
+                                  <PencilIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-cancel"
+                                  onClick={() => handleDelete(request)}
+                                  disabled={isSaving}
+                                  aria-label={`Cancel request for ${request.description}`}
+                                  title="Cancel"
+                                >
+                                  <CloseIcon />
+                                </button>
+                              </>
+                            )}
+                            {request.status === 'PENDING' && canApprove && canActOnThis && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-approve"
+                                  onClick={() => setApprovingRequest(request)}
+                                  aria-label={`Approve request for ${request.description}`}
+                                  title="Approve"
+                                >
+                                  <CheckIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-reject"
+                                  onClick={() => setRejectingRequest(request)}
+                                  aria-label={`Reject request for ${request.description}`}
+                                  title="Reject"
+                                >
+                                  <CloseIcon />
+                                </button>
+                              </>
+                            )}
+                            {request.status === 'PENDING' && canApprove && !canActOnThis && (
+                              <span className="cell-muted">Awaiting another approver</span>
+                            )}
+                            {request.status === 'APPROVED' && request.paymentStatus === 'UNPAID' && canApprove && (
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-approve"
+                                onClick={() => setPayingRequest(request)}
+                                aria-label={`Mark ${request.description} as paid`}
+                                title="Mark paid"
+                              >
+                                <CashIcon />
+                              </button>
+                            )}
+                            {request.status === 'APPROVED' && isSchoolAdmin && (
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-void"
+                                onClick={() => handleDelete(request)}
+                                disabled={isSaving}
+                                aria-label={`Void expense for ${request.description}`}
+                                title="Void"
+                              >
+                                <CloseIcon />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {filteredRequests.length === 0 && (
+                    <tr>
+                      <td colSpan={9} className="cell-muted">No expense requests match this filter.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <ExpenseRequestFormModal
         open={formOpen}

@@ -7,6 +7,8 @@ import {
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { RouteIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const emptyRouteForm = { vehicleId: '', name: '', notes: '' };
@@ -167,213 +169,258 @@ export function RoutesPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Routes</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <RouteIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Routes</h2>
+          <p className="dashboard-subhead">
+            Each vehicle can have one or more routes, and each route is an ordered list of pickup points with a scheduled
+            time. This is what the pickup-alert SMS (on the Vehicles page) reads a student's stop from. Keep the
+            sequence in actual driving order — that&apos;s also the order the roster displays.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Each vehicle can have one or more routes, and each route is an ordered list of pickup points with a scheduled
-        time. This is what the pickup-alert SMS (on the Vehicles page) reads a student's stop from.
-      </p>
 
-      <form className="inline-form" onSubmit={handleAddRoute}>
-        <div className="form-field">
-          <label htmlFor="route-vehicle">Vehicle</label>
-          <select
-            id="route-vehicle"
-            value={routeForm.vehicleId}
-            onChange={(e) => setRouteForm({ ...routeForm, vehicleId: e.target.value })}
-            disabled={createRouteMutation.isPending}
-          >
-            <option value="">Select vehicle</option>
-            {vehicles.map((v) => (
-              <option key={v.id} value={v.id}>{v.name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="route-name">Route name</label>
-          <input
-            id="route-name"
-            placeholder="e.g. Route 1 - East Legon / Spintex"
-            value={routeForm.name}
-            onChange={(e) => setRouteForm({ ...routeForm, name: e.target.value })}
-            disabled={createRouteMutation.isPending}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="route-notes">Notes (optional)</label>
-          <input
-            id="route-notes"
-            value={routeForm.notes}
-            onChange={(e) => setRouteForm({ ...routeForm, notes: e.target.value })}
-            disabled={createRouteMutation.isPending}
-          />
-        </div>
-        <button type="submit" disabled={createRouteMutation.isPending || !routeForm.vehicleId || !routeForm.name.trim()}>
-          Add route
-        </button>
-      </form>
-
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Route</th><th>Vehicle</th><th>Stops</th><th>Notes</th><th></th></tr>
-            </thead>
-            <tbody>
-              {routes.map((route, index) => (
-                <tr key={route.id} className={route.id === selectedRouteId ? 'row-selected' : ''}>
-                  <td className="cell-muted">{index + 1}</td>
-                  {editingRouteId === route.id ? (
-                    <td colSpan={5}>
-                      <form className="inline-form" onSubmit={(e) => handleSaveEditRoute(e, route.id)}>
-                        <input
-                          value={editRouteForm.name}
-                          onChange={(e) => setEditRouteForm((prev) => ({ ...prev, name: e.target.value }))}
-                          disabled={updateRouteMutation.isPending}
-                          autoFocus
-                        />
-                        <input
-                          value={editRouteForm.notes}
-                          onChange={(e) => setEditRouteForm((prev) => ({ ...prev, notes: e.target.value }))}
-                          disabled={updateRouteMutation.isPending}
-                        />
-                        <button type="submit" disabled={updateRouteMutation.isPending || !editRouteForm.name.trim()}>Save</button>
-                        <button type="button" onClick={() => setEditingRouteId(null)} disabled={updateRouteMutation.isPending}>Cancel</button>
-                      </form>
-                    </td>
-                  ) : (
-                    <>
-                      <td>
-                        <button type="button" className="link-button" onClick={() => setSelectedRouteId(route.id)}>{route.name}</button>
-                      </td>
-                      <td className="cell-muted">{route.Vehicle?.name || '—'}</td>
-                      <td className="cell-muted">{route.PickupPoints?.length || 0}</td>
-                      <td className="cell-muted">{route.notes || '—'}</td>
-                      <td>
-                        <div className="row-actions">
-                          <button type="button" onClick={() => handleStartEditRoute(route)}>Edit</button>
-                          <button type="button" onClick={() => handleDeleteRoute(route)}>Remove</button>
-                        </div>
-                      </td>
-                    </>
-                  )}
-                </tr>
-              ))}
-              {routes.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="cell-muted">No routes yet — add one above.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {selectedRoute && (
-        <>
-          <div className="page-header-row">
-            <h3>Pickup points — {selectedRoute.name}</h3>
-          </div>
-
-          <form className="inline-form" onSubmit={handleAddPoint}>
+      <PageCard>
+        <PageCard.Header>
+          <form className="inline-form" onSubmit={handleAddRoute}>
             <div className="form-field">
-              <label htmlFor="point-name">Add a pickup point</label>
+              <label htmlFor="route-vehicle">Vehicle</label>
+              <select
+                id="route-vehicle"
+                value={routeForm.vehicleId}
+                onChange={(e) => setRouteForm({ ...routeForm, vehicleId: e.target.value })}
+                disabled={createRouteMutation.isPending}
+              >
+                <option value="">Select vehicle</option>
+                {vehicles.map((v) => (
+                  <option key={v.id} value={v.id}>{v.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="route-name">Route name</label>
               <input
-                id="point-name"
-                placeholder="e.g. Spintex Junction"
-                value={pointForm.name}
-                onChange={(e) => setPointForm({ ...pointForm, name: e.target.value })}
-                disabled={createPointMutation.isPending}
+                id="route-name"
+                placeholder="e.g. Route 1 - East Legon / Spintex"
+                value={routeForm.name}
+                onChange={(e) => setRouteForm({ ...routeForm, name: e.target.value })}
+                disabled={createRouteMutation.isPending}
               />
             </div>
             <div className="form-field">
-              <label htmlFor="point-time">Time</label>
+              <label htmlFor="route-notes">Notes (optional)</label>
               <input
-                id="point-time"
-                type="time"
-                value={pointForm.scheduledTime}
-                onChange={(e) => setPointForm({ ...pointForm, scheduledTime: e.target.value })}
-                disabled={createPointMutation.isPending}
+                id="route-notes"
+                value={routeForm.notes}
+                onChange={(e) => setRouteForm({ ...routeForm, notes: e.target.value })}
+                disabled={createRouteMutation.isPending}
               />
             </div>
-            <div className="form-field">
-              <label htmlFor="point-order">Order</label>
-              <input
-                id="point-order"
-                type="number"
-                step="1"
-                value={pointForm.sequenceOrder}
-                onChange={(e) => setPointForm({ ...pointForm, sequenceOrder: e.target.value })}
-                disabled={createPointMutation.isPending}
-              />
-            </div>
-            <button type="submit" disabled={createPointMutation.isPending || !pointForm.name.trim() || !pointForm.scheduledTime}>
-              Add pickup point
+            <button type="submit" disabled={createRouteMutation.isPending || !routeForm.vehicleId || !routeForm.name.trim()}>
+              Add route
             </button>
           </form>
+        </PageCard.Header>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr><th>#</th><th>Stop</th><th>Time</th><th>Order</th><th></th></tr>
-              </thead>
-              <tbody>
-                {pickupPoints.map((point, index) => (
-                  <tr key={point.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    {editingPointId === point.id ? (
-                      <td colSpan={4}>
-                        <form className="inline-form" onSubmit={(e) => handleSaveEditPoint(e, point.id)}>
-                          <input
-                            value={editPointForm.name}
-                            onChange={(e) => setEditPointForm((prev) => ({ ...prev, name: e.target.value }))}
-                            disabled={updatePointMutation.isPending}
-                            autoFocus
-                          />
-                          <input
-                            type="time"
-                            value={editPointForm.scheduledTime}
-                            onChange={(e) => setEditPointForm((prev) => ({ ...prev, scheduledTime: e.target.value }))}
-                            disabled={updatePointMutation.isPending}
-                          />
-                          <input
-                            type="number"
-                            step="1"
-                            value={editPointForm.sequenceOrder}
-                            onChange={(e) => setEditPointForm((prev) => ({ ...prev, sequenceOrder: e.target.value }))}
-                            disabled={updatePointMutation.isPending}
-                          />
-                          <button type="submit" disabled={updatePointMutation.isPending || !editPointForm.name.trim()}>Save</button>
-                          <button type="button" onClick={() => setEditingPointId(null)} disabled={updatePointMutation.isPending}>Cancel</button>
-                        </form>
-                      </td>
-                    ) : (
-                      <>
-                        <td>{point.name}</td>
-                        <td className="cell-muted">{point.scheduledTime}</td>
-                        <td className="cell-muted">{point.sequenceOrder}</td>
-                        <td>
-                          <div className="row-actions">
-                            <button type="button" onClick={() => handleStartEditPoint(point)}>Edit</button>
-                            <button type="button" onClick={() => handleDeletePoint(point)}>Remove</button>
-                          </div>
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Route</th><th>Vehicle</th><th>Stops</th><th>Notes</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {routes.map((route, index) => (
+                    <tr key={route.id} className={route.id === selectedRouteId ? 'row-selected' : ''}>
+                      <td className="cell-muted">{index + 1}</td>
+                      {editingRouteId === route.id ? (
+                        <td colSpan={5}>
+                          <form className="inline-form" onSubmit={(e) => handleSaveEditRoute(e, route.id)}>
+                            <input
+                              value={editRouteForm.name}
+                              onChange={(e) => setEditRouteForm((prev) => ({ ...prev, name: e.target.value }))}
+                              disabled={updateRouteMutation.isPending}
+                              autoFocus
+                            />
+                            <input
+                              value={editRouteForm.notes}
+                              onChange={(e) => setEditRouteForm((prev) => ({ ...prev, notes: e.target.value }))}
+                              disabled={updateRouteMutation.isPending}
+                            />
+                            <button type="submit" disabled={updateRouteMutation.isPending || !editRouteForm.name.trim()}>Save</button>
+                            <button type="button" onClick={() => setEditingRouteId(null)} disabled={updateRouteMutation.isPending}>Cancel</button>
+                          </form>
                         </td>
-                      </>
-                    )}
-                  </tr>
-                ))}
-                {pickupPoints.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="cell-muted">No pickup points yet — add one above.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>
+                      ) : (
+                        <>
+                          <td>
+                            <button type="button" className="link-button" onClick={() => setSelectedRouteId(route.id)}>{route.name}</button>
+                          </td>
+                          <td className="cell-muted">{route.Vehicle?.name || '—'}</td>
+                          <td className="cell-muted">{route.PickupPoints?.length || 0}</td>
+                          <td className="cell-muted">{route.notes || '—'}</td>
+                          <td>
+                            <div className="row-actions">
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-edit"
+                                onClick={() => handleStartEditRoute(route)}
+                                aria-label={`Edit ${route.name}`}
+                                title="Edit"
+                              >
+                                <PencilIcon />
+                              </button>
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-delete"
+                                onClick={() => handleDeleteRoute(route)}
+                                aria-label={`Remove ${route.name}`}
+                                title="Remove"
+                              >
+                                <TrashIcon />
+                              </button>
+                            </div>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                  {routes.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="cell-muted">No routes yet — add one above.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
+
+      {selectedRoute && (
+        <PageCard>
+          <PageCard.Header>
+            <h3>Pickup points — {selectedRoute.name}</h3>
+            <form className="inline-form" onSubmit={handleAddPoint}>
+              <div className="form-field">
+                <label htmlFor="point-name">Add a pickup point</label>
+                <input
+                  id="point-name"
+                  placeholder="e.g. Spintex Junction"
+                  value={pointForm.name}
+                  onChange={(e) => setPointForm({ ...pointForm, name: e.target.value })}
+                  disabled={createPointMutation.isPending}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="point-time">Time</label>
+                <input
+                  id="point-time"
+                  type="time"
+                  value={pointForm.scheduledTime}
+                  onChange={(e) => setPointForm({ ...pointForm, scheduledTime: e.target.value })}
+                  disabled={createPointMutation.isPending}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="point-order">Order</label>
+                <input
+                  id="point-order"
+                  type="number"
+                  step="1"
+                  value={pointForm.sequenceOrder}
+                  onChange={(e) => setPointForm({ ...pointForm, sequenceOrder: e.target.value })}
+                  disabled={createPointMutation.isPending}
+                />
+              </div>
+              <button type="submit" disabled={createPointMutation.isPending || !pointForm.name.trim() || !pointForm.scheduledTime}>
+                Add pickup point
+              </button>
+            </form>
+          </PageCard.Header>
+
+          <PageCard.Body flush>
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Stop</th><th>Time</th><th>Order</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {pickupPoints.map((point, index) => (
+                    <tr key={point.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      {editingPointId === point.id ? (
+                        <td colSpan={4}>
+                          <form className="inline-form" onSubmit={(e) => handleSaveEditPoint(e, point.id)}>
+                            <input
+                              value={editPointForm.name}
+                              onChange={(e) => setEditPointForm((prev) => ({ ...prev, name: e.target.value }))}
+                              disabled={updatePointMutation.isPending}
+                              autoFocus
+                            />
+                            <input
+                              type="time"
+                              value={editPointForm.scheduledTime}
+                              onChange={(e) => setEditPointForm((prev) => ({ ...prev, scheduledTime: e.target.value }))}
+                              disabled={updatePointMutation.isPending}
+                            />
+                            <input
+                              type="number"
+                              step="1"
+                              value={editPointForm.sequenceOrder}
+                              onChange={(e) => setEditPointForm((prev) => ({ ...prev, sequenceOrder: e.target.value }))}
+                              disabled={updatePointMutation.isPending}
+                            />
+                            <button type="submit" disabled={updatePointMutation.isPending || !editPointForm.name.trim()}>Save</button>
+                            <button type="button" onClick={() => setEditingPointId(null)} disabled={updatePointMutation.isPending}>Cancel</button>
+                          </form>
+                        </td>
+                      ) : (
+                        <>
+                          <td>{point.name}</td>
+                          <td className="cell-muted">{point.scheduledTime}</td>
+                          <td className="cell-muted">{point.sequenceOrder}</td>
+                          <td>
+                            <div className="row-actions">
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-edit"
+                                onClick={() => handleStartEditPoint(point)}
+                                aria-label={`Edit ${point.name}`}
+                                title="Edit"
+                              >
+                                <PencilIcon />
+                              </button>
+                              <button
+                                type="button"
+                                className="row-icon-btn row-icon-btn-delete"
+                                onClick={() => handleDeletePoint(point)}
+                                aria-label={`Remove ${point.name}`}
+                                title="Remove"
+                              >
+                                <TrashIcon />
+                              </button>
+                            </div>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                  {pickupPoints.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="cell-muted">No pickup points yet — add one above.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </PageCard.Body>
+        </PageCard>
       )}
     </div>
   );

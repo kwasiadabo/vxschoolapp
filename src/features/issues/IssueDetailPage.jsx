@@ -5,6 +5,7 @@ import { fetchIssue, addIssueMessage, updateIssueStatus } from './api';
 import { formatDateTime } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { IssueIcon } from '../../app/AppLayout';
 
 const STATUS_LABELS = { OPEN: 'Open', RESOLVED: 'Resolved' };
 
@@ -52,16 +53,21 @@ export function IssueDetailPage() {
     <div>
       <Link to="/admin/issues" className="back-link">← Back to Issues</Link>
 
-      <div className="page-header-row">
-        <div>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <IssueIcon />
+        </div>
+        <div className="dashboard-hero-body">
           <h2>{issue.subject}</h2>
           <p className="dashboard-subhead">
             {issue.Parent?.fullName || 'Unknown parent'}
             {issue.Parent?.phone ? ` · ${issue.Parent.phone}` : ''}
             {issue.Student ? ` · About ${issue.Student.fullName}` : ' · General issue'}
+            {' '}— reply below to continue the thread; marking it resolved hides it from the Open tab but keeps
+            the full conversation on record.
           </p>
         </div>
-        <div className="row-actions">
+        <div className="dashboard-hero-actions">
           <span className={`badge badge-status-${issue.status.toLowerCase()}`}>{STATUS_LABELS[issue.status]}</span>
           {issue.status === 'OPEN' ? (
             <button type="button" onClick={() => statusMutation.mutate('RESOLVED')} disabled={statusMutation.isPending}>

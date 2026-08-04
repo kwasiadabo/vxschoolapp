@@ -6,6 +6,10 @@ import { formatGHS } from '../../lib/formatCurrency';
 
 const EMPTY_ARRAY = [];
 
+// Pre-school (Nursery/KG) only — Primary/JHS children don't have creche
+// activities, same category check as activities/service.js.
+const EARLY_YEARS_CATEGORIES = ['NURSERY', 'KG'];
+
 const STATUS_LABELS = {
   ACTIVE: 'Active',
   TRANSFERRED: 'Transferred',
@@ -99,6 +103,12 @@ export function WardProfilePage() {
             <span className="ward-profile-action-title">Attendance</span>
             <span className="ward-profile-action-desc">Present &amp; absent days</span>
           </Link>
+          {EARLY_YEARS_CATEGORIES.includes(child.levelCategory) && (
+            <Link to={`/parent/children/${child.id}/activities`} className="ward-profile-action">
+              <span className="ward-profile-action-title">Daily Activities</span>
+              <span className="ward-profile-action-desc">Creche activities &amp; teacher notes</span>
+            </Link>
+          )}
           <Link to={`/parent/children/${child.id}/transport`} className="ward-profile-action">
             <span className="ward-profile-action-title">Transport</span>
             <span className="ward-profile-action-desc">Bus, pickup point &amp; fee balance</span>

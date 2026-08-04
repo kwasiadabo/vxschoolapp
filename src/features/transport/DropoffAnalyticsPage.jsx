@@ -5,6 +5,7 @@ import {
 } from 'recharts';
 import { fetchDropoffAnalytics, fetchVehicles } from './api';
 import { useTheme } from '../../store/ThemeContext';
+import { PieChartIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -92,14 +93,20 @@ export function DropoffAnalyticsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Drop-off Analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <PieChartIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Drop-off Analytics</h2>
+          <p className="dashboard-subhead">
+            Busiest and quietest drop-off locations, and drop-off timing, across the fleet for the selected period.
+            Locations are clusters of the actual GPS recorded at drop-off, each named after whichever pickup point most
+            of its own students are assigned to — shown as "Unnamed location" when none of them have one set. Useful
+            for spotting a stop that&apos;s consistently running late.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Busiest and quietest drop-off locations, and drop-off timing, across the fleet for the selected period.
-        Locations are clusters of the actual GPS recorded at drop-off, each named after whichever pickup point most
-        of its own students are assigned to — shown as "Unnamed location" when none of them have one set.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

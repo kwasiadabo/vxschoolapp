@@ -11,6 +11,8 @@ import { StudentForm, emptyStudentForm, studentFormFromRecord } from './StudentF
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { EnrollmentIcon, PencilIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const STATUS_LABELS = {
   ACTIVE: 'Active',
@@ -111,90 +113,115 @@ export function EnrollmentPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Enrollment</h2>
-        <button type="button" onClick={() => setShowReportPreview(true)}>Print / Download</button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <EnrollmentIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Enrollment</h2>
+          <p className="dashboard-subhead">
+            Every enrolled student — edit their details, review their admission stage, and print or download
+            the enrollment report for a date range.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={() => setShowReportPreview(true)}>Print / Download</button>
+        </div>
       </div>
 
-      <div className="table-toolbar">
-        <input
-          className="table-search"
-          placeholder="Search by name or student #"
-          value={filters.search}
-          onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-        />
-        <div className="form-field">
-          <label htmlFor="enrollment-from">Admission date from</label>
-          <input
-            id="enrollment-from"
-            type="date"
-            value={filters.from}
-            onChange={(e) => setFilters({ ...filters, from: e.target.value })}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="enrollment-to">to</label>
-          <input
-            id="enrollment-to"
-            type="date"
-            value={filters.to}
-            onChange={(e) => setFilters({ ...filters, to: e.target.value })}
-          />
-        </div>
-        <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
-      </div>
+      <PageCard>
+        <PageCard.Header>
+          <div className="table-toolbar">
+            <input
+              className="table-search"
+              placeholder="Search by name or student #"
+              value={filters.search}
+              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            />
+            <div className="form-field">
+              <label htmlFor="enrollment-from">Admission date from</label>
+              <input
+                id="enrollment-from"
+                type="date"
+                value={filters.from}
+                onChange={(e) => setFilters({ ...filters, from: e.target.value })}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="enrollment-to">to</label>
+              <input
+                id="enrollment-to"
+                type="date"
+                value={filters.to}
+                onChange={(e) => setFilters({ ...filters, to: e.target.value })}
+              />
+            </div>
+            <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
+          </div>
+        </PageCard.Header>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th></th>
-                <th>Student #</th>
-                <th>Name</th>
-                <th>Gender</th>
-                <th>DoB</th>
-                <th>Admission date</th>
-                <th>Admission stage</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredStudents.map((student, index) => (
-                <tr key={student.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>
-                    <span className="avatar avatar-sm">
-                      {student.photoUrl ? <img src={student.photoUrl} alt="" /> : student.firstName.charAt(0)}
-                    </span>
-                  </td>
-                  <td className="cell-muted">{student.studentNumber}</td>
-                  <td>{student.fullName}</td>
-                  <td>{student.gender === 'MALE' ? 'Male' : 'Female'}</td>
-                  <td className="cell-muted">{formatDate(student.dateOfBirth)}</td>
-                  <td className="cell-muted">{formatDate(student.admissionDate)}</td>
-                  <td><span className={`badge badge-stage-${student.admissionStage.toLowerCase()}`}>{ADMISSION_STAGE_LABELS[student.admissionStage]}</span></td>
-                  <td><span className={`badge badge-status-${student.status.toLowerCase()}`}>{STATUS_LABELS[student.status]}</span></td>
-                  <td>
-                    <div className="row-actions">
-                      <button type="button" onClick={() => openEditModal(student)}>Edit</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredStudents.length === 0 && (
-                <tr>
-                  <td colSpan={10} className="cell-muted">No students match this search.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th></th>
+                    <th>Student #</th>
+                    <th>Name</th>
+                    <th>Gender</th>
+                    <th>DoB</th>
+                    <th>Admission date</th>
+                    <th>Admission stage</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredStudents.map((student, index) => (
+                    <tr key={student.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>
+                        <span className="avatar avatar-sm">
+                          {student.photoUrl ? <img src={student.photoUrl} alt="" /> : student.firstName.charAt(0)}
+                        </span>
+                      </td>
+                      <td className="cell-muted">{student.studentNumber}</td>
+                      <td>{student.fullName}</td>
+                      <td>{student.gender === 'MALE' ? 'Male' : 'Female'}</td>
+                      <td className="cell-muted">{formatDate(student.dateOfBirth)}</td>
+                      <td className="cell-muted">{formatDate(student.admissionDate)}</td>
+                      <td><span className={`badge badge-stage-${student.admissionStage.toLowerCase()}`}>{ADMISSION_STAGE_LABELS[student.admissionStage]}</span></td>
+                      <td><span className={`badge badge-status-${student.status.toLowerCase()}`}>{STATUS_LABELS[student.status]}</span></td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-edit"
+                            onClick={() => openEditModal(student)}
+                            aria-label={`Edit ${student.fullName}`}
+                            title="Edit"
+                          >
+                            <PencilIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredStudents.length === 0 && (
+                    <tr>
+                      <td colSpan={10} className="cell-muted">No students match this search.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal
         open={modalMode !== null}

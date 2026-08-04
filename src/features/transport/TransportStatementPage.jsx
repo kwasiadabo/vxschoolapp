@@ -5,6 +5,8 @@ import { fetchStudents } from '../students/api';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { formatDate } from '../../lib/formatDate';
 import { formatGHS } from '../../lib/formatCurrency';
+import { LedgerIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const startOfYear = () => `${new Date().getFullYear()}-01-01`;
@@ -69,117 +71,129 @@ export function TransportStatementPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Transport Statement</h2>
-      </div>
-      <p className="dashboard-subhead">
-        A student's transport invoices against payments over a date range, with a running balance.
-      </p>
-
-      <div className="fee-amount-scope-row">
-        <div className="form-field statement-report-student-field">
-          <label htmlFor="transport-statement-student">Student</label>
-          <SearchableSelect
-            options={studentOptions}
-            value={studentId}
-            onChange={setStudentId}
-            placeholder="Select a student…"
-            ariaLabelledBy="transport-statement-student"
-          />
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <LedgerIcon />
         </div>
-        <div className="form-field">
-          <label htmlFor="transport-statement-from">From</label>
-          <input
-            id="transport-statement-from"
-            type="date"
-            value={range.from}
-            onChange={(e) => setRange({ ...range, from: e.target.value })}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="transport-statement-to">To</label>
-          <input
-            id="transport-statement-to"
-            type="date"
-            value={range.to}
-            onChange={(e) => setRange({ ...range, to: e.target.value })}
-          />
+        <div className="dashboard-hero-body">
+          <h2>Transport Statement</h2>
+          <p className="dashboard-subhead">
+            A student's transport invoices against payments over a date range, with a running balance. Same idea as
+            the school-fees statement, just scoped to transport invoices and payments only.
+          </p>
         </div>
       </div>
 
-      {!studentId && <p className="cell-muted">Select a student to generate their statement.</p>}
-
-      {studentId && (isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <>
-          <div className="report-preview-toolbar">
-            <p className="cell-muted">{range.from} – {range.to}</p>
-            <div className="row-actions">
-              <button type="button" onClick={printReport}>Print</button>
+      <PageCard>
+        <PageCard.Header>
+          <div className="fee-amount-scope-row">
+            <div className="form-field statement-report-student-field">
+              <label htmlFor="transport-statement-student">Student</label>
+              <SearchableSelect
+                options={studentOptions}
+                value={studentId}
+                onChange={setStudentId}
+                placeholder="Select a student…"
+                ariaLabelledBy="transport-statement-student"
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="transport-statement-from">From</label>
+              <input
+                id="transport-statement-from"
+                type="date"
+                value={range.from}
+                onChange={(e) => setRange({ ...range, from: e.target.value })}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="transport-statement-to">To</label>
+              <input
+                id="transport-statement-to"
+                type="date"
+                value={range.to}
+                onChange={(e) => setRange({ ...range, to: e.target.value })}
+              />
             </div>
           </div>
+        </PageCard.Header>
 
-          <div className="report-summary-grid">
-            <div className="report-stat">
-              <span className="report-stat-label">Balance brought forward</span>
-              <span className="report-stat-value">{formatGHS(data?.openingBalancePesewas || 0)}</span>
-            </div>
-            <div className="report-stat">
-              <span className="report-stat-label">Invoiced this period</span>
-              <span className="report-stat-value">{formatGHS(data?.totalInvoicedPesewas || 0)}</span>
-            </div>
-            <div className="report-stat">
-              <span className="report-stat-label">Paid this period</span>
-              <span className="report-stat-value">{formatGHS(data?.totalPaidPesewas || 0)}</span>
-            </div>
-            <div className="report-stat">
-              <span className="report-stat-label">Balance carried forward</span>
-              <span className="report-stat-value">{formatGHS(data?.closingBalancePesewas || 0)}</span>
-            </div>
-          </div>
+        <PageCard.Body>
+          {!studentId ? (
+            <p className="cell-muted">Select a student to generate their statement.</p>
+          ) : isLoading ? (
+            <p>Loading…</p>
+          ) : (
+            <>
+              <div className="report-preview-toolbar">
+                <p className="cell-muted">{range.from} – {range.to}</p>
+                <div className="row-actions">
+                  <button type="button" onClick={printReport}>Print</button>
+                </div>
+              </div>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Date</th>
-                  <th>Description</th>
-                  <th className="cell-amount">Invoice (Dr)</th>
-                  <th className="cell-amount">Payment (Cr)</th>
-                  <th className="cell-amount">Balance</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td></td>
-                  <td>{formatDate(range.from)}</td>
-                  <td>Balance brought forward</td>
-                  <td className="cell-amount">—</td>
-                  <td className="cell-amount">—</td>
-                  <td className="cell-amount">{formatGHS(data?.openingBalancePesewas || 0)}</td>
-                </tr>
-                {entries.map((entry, index) => (
-                  <tr key={`${entry.date}-${entry.description}-${index}`}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{formatDate(entry.date)}</td>
-                    <td>{entry.description}</td>
-                    <td className="cell-amount">{entry.debitPesewas ? formatGHS(entry.debitPesewas) : '—'}</td>
-                    <td className="cell-amount">{entry.creditPesewas ? formatGHS(entry.creditPesewas) : '—'}</td>
-                    <td className="cell-amount">{formatGHS(entry.balancePesewas)}</td>
-                  </tr>
-                ))}
-                {entries.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="cell-muted">No invoices or payments in this period.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>
-      ))}
+              <div className="report-summary-grid">
+                <div className="report-stat">
+                  <span className="report-stat-label">Balance brought forward</span>
+                  <span className="report-stat-value">{formatGHS(data?.openingBalancePesewas || 0)}</span>
+                </div>
+                <div className="report-stat">
+                  <span className="report-stat-label">Invoiced this period</span>
+                  <span className="report-stat-value">{formatGHS(data?.totalInvoicedPesewas || 0)}</span>
+                </div>
+                <div className="report-stat">
+                  <span className="report-stat-label">Paid this period</span>
+                  <span className="report-stat-value">{formatGHS(data?.totalPaidPesewas || 0)}</span>
+                </div>
+                <div className="report-stat">
+                  <span className="report-stat-label">Balance carried forward</span>
+                  <span className="report-stat-value">{formatGHS(data?.closingBalancePesewas || 0)}</span>
+                </div>
+              </div>
+
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Date</th>
+                      <th>Description</th>
+                      <th className="cell-amount">Invoice (Dr)</th>
+                      <th className="cell-amount">Payment (Cr)</th>
+                      <th className="cell-amount">Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td></td>
+                      <td>{formatDate(range.from)}</td>
+                      <td>Balance brought forward</td>
+                      <td className="cell-amount">—</td>
+                      <td className="cell-amount">—</td>
+                      <td className="cell-amount">{formatGHS(data?.openingBalancePesewas || 0)}</td>
+                    </tr>
+                    {entries.map((entry, index) => (
+                      <tr key={`${entry.date}-${entry.description}-${index}`}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>{formatDate(entry.date)}</td>
+                        <td>{entry.description}</td>
+                        <td className="cell-amount">{entry.debitPesewas ? formatGHS(entry.debitPesewas) : '—'}</td>
+                        <td className="cell-amount">{entry.creditPesewas ? formatGHS(entry.creditPesewas) : '—'}</td>
+                        <td className="cell-amount">{formatGHS(entry.balancePesewas)}</td>
+                      </tr>
+                    ))}
+                    {entries.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="cell-muted">No invoices or payments in this period.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </PageCard.Body>
+      </PageCard>
     </div>
   );
 }

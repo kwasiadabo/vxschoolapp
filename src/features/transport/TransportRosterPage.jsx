@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchStudentTransport, fetchVehicles } from './api';
+import { RosterIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -40,14 +42,22 @@ export function TransportRosterPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Transport Roster</h2>
-        <button type="button" onClick={() => window.print()}>Print</button>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <RosterIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Transport Roster</h2>
+          <p className="dashboard-subhead">
+            Who's currently riding each bus, in pickup order. This is a read-only view of the active subscriptions — to
+            assign or withdraw a student, use <strong>Transport → Subscriptions</strong>. An awaiting-payment
+            subscription won&apos;t appear here until it&apos;s paid.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={() => window.print()}>Print</button>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Who's currently riding each bus, in pickup order. This is a read-only view of the active subscriptions — to
-        assign or withdraw a student, use <strong>Transport → Subscriptions</strong>.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
@@ -67,35 +77,37 @@ export function TransportRosterPage() {
         <p className="cell-muted">No students are currently subscribed to transport.</p>
       ) : (
         groups.map(({ vehicle, students }) => (
-          <div key={vehicle.id} style={{ marginBottom: '2rem' }}>
-            <div className="page-header-row">
+          <PageCard key={vehicle.id}>
+            <PageCard.Header>
               <h3>{vehicle.name}</h3>
               <span className="cell-muted">
                 {vehicle.driver?.fullName || 'No driver assigned'} · {students.length}/{vehicle.capacity} seats
               </span>
-            </div>
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>#</th><th>Student</th><th>Student #</th><th>Pickup point</th><th>Time</th><th>Notes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {students.map((record, index) => (
-                    <tr key={record.id}>
-                      <td className="cell-muted">{index + 1}</td>
-                      <td>{record.Student?.fullName || '—'}</td>
-                      <td className="cell-muted">{record.Student?.studentNumber || '—'}</td>
-                      <td className="cell-muted">{record.PickupPoint?.name || '—'}</td>
-                      <td className="cell-muted">{record.PickupPoint?.scheduledTime || '—'}</td>
-                      <td className="cell-muted">{record.notes || '—'}</td>
+            </PageCard.Header>
+            <PageCard.Body flush>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th><th>Student</th><th>Student #</th><th>Pickup point</th><th>Time</th><th>Notes</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                  </thead>
+                  <tbody>
+                    {students.map((record, index) => (
+                      <tr key={record.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        <td>{record.Student?.fullName || '—'}</td>
+                        <td className="cell-muted">{record.Student?.studentNumber || '—'}</td>
+                        <td className="cell-muted">{record.PickupPoint?.name || '—'}</td>
+                        <td className="cell-muted">{record.PickupPoint?.scheduledTime || '—'}</td>
+                        <td className="cell-muted">{record.notes || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </PageCard.Body>
+          </PageCard>
         ))
       )}
     </div>

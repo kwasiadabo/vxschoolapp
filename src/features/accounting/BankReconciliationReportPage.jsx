@@ -10,6 +10,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
+import { ScaleIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -102,14 +103,21 @@ export function BankReconciliationReportPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Bank Reconciliation Report</h2>
-      </div>
-      <p className="dashboard-subhead">
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <ScaleIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2 className="report-page-title">Bank Reconciliation Report</h2>
+          <p className="dashboard-subhead">
         {report.cashAccount.name}{report.cashAccount.bankName ? ` · ${report.cashAccount.bankName}` : ''}
         {' '}· Statement date {formatDate(report.statementDate)}
         {' '}· {report.reconciliation.status === 'COMPLETED' ? 'Completed' : 'In progress'}
-      </p>
+        {' '}— statement balance, adjusted bank balance, and balance per books below, plus every deposit in transit
+        and outstanding withdrawal still keeping them apart.
+          </p>
+        </div>
+      </div>
 
       <div className="dashboard-grid">
         <div className="dashboard-card">

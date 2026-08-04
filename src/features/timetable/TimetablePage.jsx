@@ -4,6 +4,7 @@ import { fetchClassTimetable, saveClassTimetable } from './api';
 import { fetchClasses, fetchAcademicYears, fetchTerms } from '../academic/api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { GridIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const DAYS = [
@@ -14,12 +15,7 @@ const DAYS = [
   { value: 'FRIDAY', label: 'Friday' },
 ];
 
-// A small fixed rotation over the app's existing Notion-style chip palette
-// (see index.css's .chip-blue/amber/green/violet) — cycled by each
-// subject's position in the class's teacher-assignment list, so the same
-// subject always lands on the same color for a given class between reloads,
-// without needing a color field on Subject itself.
-const CHIP_COLORS = ['chip-blue', 'chip-amber', 'chip-green', 'chip-violet'];
+const FALLBACK_COLOR = '#2a78d6';
 
 function cellKey(dayOfWeek, periodId) {
   return `${dayOfWeek}:${periodId}`;
@@ -71,11 +67,13 @@ export function TimetablePage() {
 
   // Re-seed the draft grid from the server whenever a different class's
   // timetable loads — edits are local until Save, same shape as
-  // AttendanceRegisterPage's `drafts` state.
+  // AttendanceRegisterPage's `drafts` state. Each cell now carries both the
+  // subject and whichever teacher (subject teacher or class teacher) is
+  // actually on record for that slot.
   useEffect(() => {
     const next = {};
     slots.forEach((slot) => {
-      next[cellKey(slot.dayOfWeek, slot.periodId)] = slot.subjectId;
+      next[cellKey(slot.dayOfWeek, slot.periodId)] = { subjectId: slot.subjectId, staffId: slot.staffId };
     });
     setDrafts(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -92,19 +90,36 @@ export function TimetablePage() {
     onError: (err) => toast.error(getErrorMessage(err, 'Failed to save timetable.')),
   });
 
-  const setCell = (dayOfWeek, periodId, subjectId) => {
-    setDrafts((prev) => ({ ...prev, [cellKey(dayOfWeek, periodId)]: subjectId }));
-  };
-
-  const teacherBySubjectId = useMemo(() => {
+  const subjectTeacherBySubjectId = useMemo(() => {
     const map = new Map();
-    subjectTeachers.forEach((st) => map.set(st.subjectId, st.Staff?.fullName));
+    subjectTeachers.forEach((st) => map.set(st.subjectId, st));
     return map;
   }, [subjectTeachers]);
 
-  const chipColorBySubjectId = useMemo(() => {
+  // Every class teacher is a valid teacher-of-record for any slot (e.g. a
+  // class teacher personally covering a period), in addition to that
+  // subject's own designated subject teacher — mirrors the backend's
+  // save-time validation in modules/timetable/service.js.
+  const classTeacherOptions = useMemo(
+    () => classTeachers.map((ct) => ({ staffId: ct.staffId, fullName: ct.Staff?.fullName })).filter((o) => o.fullName),
+    [classTeachers],
+  );
+
+  const teacherOptionsForSubject = (subjectId) => {
+    const subjectTeacher = subjectTeacherBySubjectId.get(subjectId);
+    const options = [];
+    if (subjectTeacher?.Staff?.fullName) {
+      options.push({ staffId: subjectTeacher.staffId, fullName: subjectTeacher.Staff.fullName, isSubjectTeacher: true });
+    }
+    classTeacherOptions.forEach((ct) => {
+      if (!options.some((o) => o.staffId === ct.staffId)) options.push({ ...ct, isSubjectTeacher: false });
+    });
+    return options;
+  };
+
+  const colorBySubjectId = useMemo(() => {
     const map = new Map();
-    subjectTeachers.forEach((st, index) => map.set(st.subjectId, CHIP_COLORS[index % CHIP_COLORS.length]));
+    subjectTeachers.forEach((st) => map.set(st.subjectId, st.Subject?.color || FALLBACK_COLOR));
     return map;
   }, [subjectTeachers]);
 
@@ -114,14 +129,35 @@ export function TimetablePage() {
     return map;
   }, [slots]);
 
+  const setCellSubject = (dayOfWeek, periodId, subjectId) => {
+    const key = cellKey(dayOfWeek, periodId);
+    if (!subjectId) {
+      setDrafts((prev) => ({ ...prev, [key]: null }));
+      return;
+    }
+    // Defaults to the subject's own teacher — the picker below lets it be
+    // overridden to one of the class teachers instead.
+    const defaultStaffId = subjectTeacherBySubjectId.get(subjectId)?.staffId || null;
+    setDrafts((prev) => ({ ...prev, [key]: { subjectId, staffId: defaultStaffId } }));
+  };
+
+  const setCellTeacher = (dayOfWeek, periodId, staffId) => {
+    const key = cellKey(dayOfWeek, periodId);
+    setDrafts((prev) => ({ ...prev, [key]: { ...prev[key], staffId } }));
+  };
+
   const handleSave = () => {
     const entries = periods
       .filter((p) => !p.isBreak)
-      .flatMap((period) => DAYS.map((day) => ({
-        dayOfWeek: day.value,
-        periodId: period.id,
-        subjectId: drafts[cellKey(day.value, period.id)] || null,
-      })))
+      .flatMap((period) => DAYS.map((day) => {
+        const cell = drafts[cellKey(day.value, period.id)];
+        return {
+          dayOfWeek: day.value,
+          periodId: period.id,
+          subjectId: cell?.subjectId || null,
+          staffId: cell?.staffId || null,
+        };
+      }))
       .filter((entry) => entry.subjectId);
 
     saveMutation.mutate({ classId, entries });
@@ -131,43 +167,52 @@ export function TimetablePage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Timetable</h2>
-        <div className="row-actions">
-          {showContent && (
-            <div className="tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={view === 'grid'}
-                className={`tab-button${view === 'grid' ? ' active' : ''}`}
-                onClick={() => setView('grid')}
-              >
-                Grid
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <GridIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Timetable</h2>
+          <p className="dashboard-subhead">
+            Build a class's weekly schedule from the subjects and teachers already set up in Teacher Assignments. Each
+            period defaults to that subject's own teacher, but can be handed to one of the class's class teachers
+            instead. Saving replaces the whole week for this class at once, and a teacher already booked into another
+            class at the same day and period is blocked. Set up the bell schedule under Timetable Periods first if you
+            haven&apos;t already.
+          </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <div className="row-actions">
+            {showContent && (
+              <div className="tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={view === 'grid'}
+                  className={`tab-button${view === 'grid' ? ' active' : ''}`}
+                  onClick={() => setView('grid')}
+                >
+                  Grid
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={view === 'calendar'}
+                  className={`tab-button${view === 'calendar' ? ' active' : ''}`}
+                  onClick={() => setView('calendar')}
+                >
+                  Calendar
+                </button>
+              </div>
+            )}
+            {showContent && view === 'grid' && (
+              <button type="button" onClick={handleSave} disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? 'Saving…' : 'Save timetable'}
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={view === 'calendar'}
-                className={`tab-button${view === 'calendar' ? ' active' : ''}`}
-                onClick={() => setView('calendar')}
-              >
-                Calendar
-              </button>
-            </div>
-          )}
-          {showContent && view === 'grid' && (
-            <button type="button" onClick={handleSave} disabled={saveMutation.isPending}>
-              {saveMutation.isPending ? 'Saving…' : 'Save timetable'}
-            </button>
-          )}
+            )}
+          </div>
         </div>
       </div>
-      <p className="dashboard-subhead">
-        Build a class's weekly schedule from the subjects and teachers already set up in Teacher Assignments. Saving
-        replaces the whole week for this class at once, and a teacher already booked into another class at the same
-        day and period is blocked.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
@@ -230,21 +275,47 @@ export function TimetablePage() {
                   ) : (
                     DAYS.map((day) => {
                       const key = cellKey(day.value, period.id);
-                      const value = drafts[key] || '';
+                      const cell = drafts[key] || {};
+                      const teacherOptions = cell.subjectId ? teacherOptionsForSubject(cell.subjectId) : EMPTY_ARRAY;
+                      const color = cell.subjectId ? colorBySubjectId.get(cell.subjectId) : null;
                       return (
-                        <td key={key}>
+                        <td
+                          key={key}
+                          className="timetable-grid-cell"
+                          style={color ? { '--cell-color': color } : undefined}
+                        >
                           <select
-                            value={value}
-                            onChange={(e) => setCell(day.value, period.id, e.target.value)}
+                            value={cell.subjectId || ''}
+                            onChange={(e) => setCellSubject(day.value, period.id, e.target.value)}
                             disabled={saveMutation.isPending}
                           >
                             <option value="">— Free —</option>
                             {subjectTeachers.map((st) => (
                               <option key={st.subjectId} value={st.subjectId}>
-                                {st.Subject?.name} ({teacherBySubjectId.get(st.subjectId)})
+                                {st.Subject?.name} ({st.Staff?.fullName})
                               </option>
                             ))}
                           </select>
+                          {cell.subjectId && (
+                            teacherOptions.length > 1 ? (
+                              <select
+                                className="timetable-teacher-select"
+                                value={cell.staffId || ''}
+                                onChange={(e) => setCellTeacher(day.value, period.id, e.target.value)}
+                                disabled={saveMutation.isPending}
+                              >
+                                {teacherOptions.map((opt) => (
+                                  <option key={opt.staffId} value={opt.staffId}>
+                                    {opt.fullName}{opt.isSubjectTeacher ? '' : ' (class teacher)'}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <p className="timetable-teacher-static cell-muted">
+                                {teacherOptions[0]?.fullName}
+                              </p>
+                            )
+                          )}
                         </td>
                       );
                     })
@@ -275,7 +346,10 @@ export function TimetablePage() {
                     return (
                       <div className="timetable-slot-cell" key={day.value}>
                         {slot && (
-                          <span className={`chip ${chipColorBySubjectId.get(slot.subjectId) || 'chip-blue'}`}>
+                          <span
+                            className="chip timetable-subject-chip"
+                            style={{ '--chip-color': slot.Subject?.color || FALLBACK_COLOR }}
+                          >
                             <span className="timetable-entry-subject">{slot.Subject?.name}</span>
                             <span className="timetable-entry-staff">{slot.Staff?.fullName}</span>
                           </span>

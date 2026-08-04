@@ -12,6 +12,10 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { useAuth } from '../../store/AuthContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import {
+  CardIcon, EyeIcon, PencilIcon, HistoryIcon, CloseIcon,
+} from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 function issuedByLabel(payment) {
   const person = payment.lastEditedBy || payment.recordedBy;
@@ -79,100 +83,142 @@ export function TransportPaymentsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Transport Payments</h2>
-        <button type="button" onClick={() => setNewPaymentOpen(true)}>New payment</button>
-      </div>
-      <p className="dashboard-subhead">
-        Payments recorded against transport invoices. A receipt is generated automatically and sent to the
-        student&apos;s parents by SMS and email. A first payment that fully settles a new subscription&apos;s invoice
-        confirms it and adds the student to the roster — see Transport → Billing to generate invoices and track
-        outstanding balances.
-      </p>
-
-      <input
-        type="text"
-        className="filter-search"
-        placeholder="Search by name, student number, receipt no., or reference"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <>
-          <p className="cell-muted">
-            {(payments || []).length} payment{(payments || []).length === 1 ? '' : 's'} · {formatGHS(data?.totalPesewas || 0)} collected
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <CardIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Transport Payments</h2>
+          <p className="dashboard-subhead">
+            Payments recorded against transport invoices. A receipt is generated automatically and sent to the
+            student&apos;s parents by SMS and email. A first payment that fully settles a new subscription&apos;s invoice
+            confirms it and adds the student to the roster — see Transport → Billing to generate invoices and track
+            outstanding balances. A partial payment leaves the subscription awaiting payment until the rest is
+            settled.
           </p>
+        </div>
+        <div className="dashboard-hero-actions">
+          <button type="button" onClick={() => setNewPaymentOpen(true)}>New payment</button>
+        </div>
+      </div>
 
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Date</th>
-                  <th>Student</th>
-                  <th>Vehicle</th>
-                  <th>Period</th>
-                  <th className="cell-amount">Amount</th>
-                  <th>Method</th>
-                  <th>Receipt</th>
-                  <th>Issued by</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredPayments.map((payment, index) => (
-                  <tr key={payment.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    <td>{formatDate(payment.paidDate)}</td>
-                    <td>
-                      {payment.Student?.fullName}{' '}
-                      <span className="cell-muted">({payment.Student?.studentNumber})</span>
-                    </td>
-                    <td className="cell-muted">{payment.TransportInvoice?.Vehicle?.name || '—'}</td>
-                    <td className="cell-muted">{payment.TransportInvoice?.periodLabel || '—'}</td>
-                    <td className="cell-amount">{formatGHS(payment.amountPesewas)}</td>
-                    <td>{PAYMENT_METHOD_LABELS[payment.method] || payment.method}</td>
-                    <td>
-                      {payment.receiptNumber}
-                      {payment.revisionCount > 0 && <span className="badge badge-edited">Edited</span>}
-                    </td>
-                    <td>{issuedByLabel(payment)}</td>
-                    <td>
-                      <div className="row-actions">
-                        <button type="button" onClick={() => setPreviewPaymentId(payment.id)}>View receipt</button>
-                        <button type="button" onClick={() => setEditingPayment(payment)}>Edit</button>
-                        {payment.revisionCount > 0 && (
-                          <button type="button" onClick={() => setHistoryPaymentId(payment.id)}>History</button>
-                        )}
-                        {canReverse && (
+      <PageCard>
+        <PageCard.Header>
+          <input
+            type="text"
+            className="filter-search"
+            placeholder="Search by name, student number, receipt no., or reference"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Student</th>
+                    <th>Vehicle</th>
+                    <th>Period</th>
+                    <th className="cell-amount">Amount</th>
+                    <th>Method</th>
+                    <th>Receipt</th>
+                    <th>Issued by</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredPayments.map((payment, index) => (
+                    <tr key={payment.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>{formatDate(payment.paidDate)}</td>
+                      <td>
+                        {payment.Student?.fullName}{' '}
+                        <span className="cell-muted">({payment.Student?.studentNumber})</span>
+                      </td>
+                      <td className="cell-muted">{payment.TransportInvoice?.Vehicle?.name || '—'}</td>
+                      <td className="cell-muted">{payment.TransportInvoice?.periodLabel || '—'}</td>
+                      <td className="cell-amount">{formatGHS(payment.amountPesewas)}</td>
+                      <td>{PAYMENT_METHOD_LABELS[payment.method] || payment.method}</td>
+                      <td>
+                        {payment.receiptNumber}
+                        {payment.revisionCount > 0 && <span className="badge badge-edited">Edited</span>}
+                      </td>
+                      <td>{issuedByLabel(payment)}</td>
+                      <td>
+                        <div className="row-actions">
                           <button
                             type="button"
-                            onClick={() => handleDelete(payment)}
-                            disabled={deleteMutation.isPending || payment.recordedBy?.id === user?.id}
-                            title={payment.recordedBy?.id === user?.id ? 'You recorded this payment — ask another authorized user to reverse it' : undefined}
+                            className="row-icon-btn row-icon-btn-view"
+                            onClick={() => setPreviewPaymentId(payment.id)}
+                            aria-label={`View receipt for ${payment.Student?.fullName}`}
+                            title="View receipt"
                           >
-                            Reverse
+                            <EyeIcon />
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {filteredPayments.length === 0 && (
-                  <tr>
-                    <td colSpan={10} className="cell-muted">
-                      {(payments || []).length === 0 ? 'No transport payments recorded yet.' : 'No payments match your search.'}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-edit"
+                            onClick={() => setEditingPayment(payment)}
+                            aria-label={`Edit ${payment.Student?.fullName}'s payment`}
+                            title="Edit"
+                          >
+                            <PencilIcon />
+                          </button>
+                          {payment.revisionCount > 0 && (
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-print"
+                              onClick={() => setHistoryPaymentId(payment.id)}
+                              aria-label={`View history for ${payment.Student?.fullName}'s payment`}
+                              title="History"
+                            >
+                              <HistoryIcon />
+                            </button>
+                          )}
+                          {canReverse && (
+                            <button
+                              type="button"
+                              className="row-icon-btn row-icon-btn-void"
+                              onClick={() => handleDelete(payment)}
+                              disabled={deleteMutation.isPending || payment.recordedBy?.id === user?.id}
+                              aria-label={`Reverse ${payment.Student?.fullName}'s payment`}
+                              title={payment.recordedBy?.id === user?.id ? 'You recorded this payment — ask another authorized user to reverse it' : 'Reverse'}
+                            >
+                              <CloseIcon />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredPayments.length === 0 && (
+                    <tr>
+                      <td colSpan={10} className="cell-muted">
+                        {(payments || []).length === 0 ? 'No transport payments recorded yet.' : 'No payments match your search.'}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+
+        {!isLoading && (
+          <PageCard.Footer>
+            <p className="cell-muted">
+              {(payments || []).length} payment{(payments || []).length === 1 ? '' : 's'} · {formatGHS(data?.totalPesewas || 0)} collected
+            </p>
+          </PageCard.Footer>
+        )}
+      </PageCard>
 
       <NewTransportPaymentModal
         open={newPaymentOpen}

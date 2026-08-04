@@ -7,6 +7,8 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { StarIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const RATING_OPTIONS = [
@@ -199,13 +201,19 @@ export function ActivityRatingPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Activity Ratings</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <StarIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Activity Ratings</h2>
+          <p className="dashboard-subhead">
+            Rate each student on the developmental activities set up for their level. Confirm once done so the ratings can
+            appear on report cards — confirming locks the class&apos;s entries for the term, and a school admin can
+            reopen them if a correction is needed afterward.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Rate each student on the developmental activities set up for their level. Confirm once done so the ratings can
-        appear on report cards.
-      </p>
 
       {noAnyClasses ? (
         <p className="cell-muted">
@@ -213,143 +221,147 @@ export function ActivityRatingPage() {
           assigned before you can record ratings.
         </p>
       ) : (
-        <>
-          <div className="fee-amount-scope-row">
-            <div className="form-field">
-              <label>Academic year</label>
-              <p className="form-field-static">{currentAcademicYear?.name || '—'}</p>
+        <PageCard>
+          <PageCard.Header>
+            <div className="fee-amount-scope-row">
+              <div className="form-field">
+                <label>Academic year</label>
+                <p className="form-field-static">{currentAcademicYear?.name || '—'}</p>
+              </div>
+              <div className="form-field">
+                <label>Term</label>
+                <p className="form-field-static">{currentTerm?.name || '—'}</p>
+              </div>
+              <div className="form-field">
+                <label htmlFor="activity-rating-level">Level</label>
+                <select id="activity-rating-level" value={levelId} onChange={(e) => setLevelId(e.target.value)}>
+                  <option value="" disabled>Select level</option>
+                  {earlyYearsLevels.map((l) => (
+                    <option key={l.id} value={l.id}>{l.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-field">
+                <label htmlFor="activity-rating-class">Class</label>
+                <select
+                  id="activity-rating-class"
+                  value={classId}
+                  onChange={(e) => setClassId(e.target.value)}
+                  disabled={!levelId}
+                >
+                  <option value="" disabled>Select class</option>
+                  {classOptions.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-field">
+                <label htmlFor="activity-rating-search">Search</label>
+                <input
+                  id="activity-rating-search"
+                  className="filter-search"
+                  placeholder="Search by student name"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
             </div>
-            <div className="form-field">
-              <label>Term</label>
-              <p className="form-field-static">{currentTerm?.name || '—'}</p>
-            </div>
-            <div className="form-field">
-              <label htmlFor="activity-rating-level">Level</label>
-              <select id="activity-rating-level" value={levelId} onChange={(e) => setLevelId(e.target.value)}>
-                <option value="" disabled>Select level</option>
-                {earlyYearsLevels.map((l) => (
-                  <option key={l.id} value={l.id}>{l.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-field">
-              <label htmlFor="activity-rating-class">Class</label>
-              <select
-                id="activity-rating-class"
-                value={classId}
-                onChange={(e) => setClassId(e.target.value)}
-                disabled={!levelId}
-              >
-                <option value="" disabled>Select class</option>
-                {classOptions.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-field">
-              <label htmlFor="activity-rating-search">Search</label>
-              <input
-                id="activity-rating-search"
-                className="filter-search"
-                placeholder="Search by student name"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-          </div>
+          </PageCard.Header>
 
-          {levelId && classOptions.length === 0 ? (
-            <p className="cell-muted">
-              {unrestricted
-                ? 'No classes have been set up for this level yet.'
-                : "You aren't the class teacher for any class in this level."}
-            </p>
-          ) : !gridEnabled ? (
-            <p className="cell-muted">Select a term and class to record ratings.</p>
-          ) : gridError ? (
-            <p className="cell-muted">{getErrorMessage(gridError, 'You cannot access this class.')}</p>
-          ) : gridLoading ? (
-            <p>Loading…</p>
-          ) : activities.length === 0 ? (
-            <p className="cell-muted">
-              No activities have been set up for {grid?.levelName || 'this level'} yet. Ask a school admin to set them
-              up under Pre-school Activities first.
-            </p>
-          ) : (
-            <div>
-              <div className="page-header-row">
-                <p className="cell-muted">
-                  {grid?.levelName}
-                  {allConfirmed && <span className="fee-grid-category-badge">Confirmed</span>}
-                </p>
-                <div className="row-actions">
-                  {allConfirmed ? (
-                    isSchoolAdmin && (
-                      <button type="button" onClick={handleReopen} disabled={reopenMutation.isPending}>
-                        {reopenMutation.isPending ? 'Reopening…' : 'Reopen'}
+          <PageCard.Body flush>
+            {levelId && classOptions.length === 0 ? (
+              <p className="cell-muted" style={{ padding: '24px' }}>
+                {unrestricted
+                  ? 'No classes have been set up for this level yet.'
+                  : "You aren't the class teacher for any class in this level."}
+              </p>
+            ) : !gridEnabled ? (
+              <p className="cell-muted" style={{ padding: '24px' }}>Select a term and class to record ratings.</p>
+            ) : gridError ? (
+              <p className="cell-muted" style={{ padding: '24px' }}>{getErrorMessage(gridError, 'You cannot access this class.')}</p>
+            ) : gridLoading ? (
+              <p style={{ padding: '24px' }}>Loading…</p>
+            ) : activities.length === 0 ? (
+              <p className="cell-muted" style={{ padding: '24px' }}>
+                No activities have been set up for {grid?.levelName || 'this level'} yet. Ask a school admin to set them
+                up under Pre-school Activities first.
+              </p>
+            ) : (
+              <div>
+                <div className="page-header-row" style={{ padding: '16px 24px' }}>
+                  <p className="cell-muted">
+                    {grid?.levelName}
+                    {allConfirmed && <span className="fee-grid-category-badge">Confirmed</span>}
+                  </p>
+                  <div className="row-actions">
+                    {allConfirmed ? (
+                      isSchoolAdmin && (
+                        <button type="button" onClick={handleReopen} disabled={reopenMutation.isPending}>
+                          {reopenMutation.isPending ? 'Reopening…' : 'Reopen'}
+                        </button>
+                      )
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleConfirm}
+                        disabled={confirmMutation.isPending || Object.keys(ratings).length === 0}
+                      >
+                        {confirmMutation.isPending ? 'Confirming…' : 'Confirm & Lock'}
                       </button>
-                    )
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleConfirm}
-                      disabled={confirmMutation.isPending || Object.keys(ratings).length === 0}
-                    >
-                      {confirmMutation.isPending ? 'Confirming…' : 'Confirm & Lock'}
-                    </button>
-                  )}
+                    )}
+                  </div>
+                </div>
+                <div className="table-scroll">
+                  <table className="fee-grid">
+                    <thead>
+                      <tr>
+                        <th rowSpan={2}>Student</th>
+                        {domainGroups.map(([domain, domainActivities]) => (
+                          <th key={domain} colSpan={domainActivities.length}>{domain}</th>
+                        ))}
+                      </tr>
+                      <tr>
+                        {activities.map((activity) => (
+                          <th key={activity.id} title={activity.description || undefined}>{activity.name}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredStudents.map((student) => (
+                        <tr key={student.id}>
+                          <td>{student.fullName}</td>
+                          {activities.map((activity) => {
+                            const saved = ratings[student.id]?.[activity.id];
+                            const rowConfirmed = saved?.status === 'CONFIRMED';
+                            return (
+                              <td key={activity.id}>
+                                <select
+                                  value={saved?.rating || ''}
+                                  disabled={rowConfirmed}
+                                  onChange={(e) => handleRatingChange(student.id, activity.id, e.target.value)}
+                                >
+                                  <option value="">—</option>
+                                  {RATING_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                  ))}
+                                </select>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                      {filteredStudents.length === 0 && (
+                        <tr>
+                          <td colSpan={activities.length + 1} className="cell-muted">No students match this search.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
                 </div>
               </div>
-              <div className="table-scroll">
-                <table className="fee-grid">
-                  <thead>
-                    <tr>
-                      <th rowSpan={2}>Student</th>
-                      {domainGroups.map(([domain, domainActivities]) => (
-                        <th key={domain} colSpan={domainActivities.length}>{domain}</th>
-                      ))}
-                    </tr>
-                    <tr>
-                      {activities.map((activity) => (
-                        <th key={activity.id} title={activity.description || undefined}>{activity.name}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredStudents.map((student) => (
-                      <tr key={student.id}>
-                        <td>{student.fullName}</td>
-                        {activities.map((activity) => {
-                          const saved = ratings[student.id]?.[activity.id];
-                          const rowConfirmed = saved?.status === 'CONFIRMED';
-                          return (
-                            <td key={activity.id}>
-                              <select
-                                value={saved?.rating || ''}
-                                disabled={rowConfirmed}
-                                onChange={(e) => handleRatingChange(student.id, activity.id, e.target.value)}
-                              >
-                                <option value="">—</option>
-                                {RATING_OPTIONS.map((opt) => (
-                                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                ))}
-                              </select>
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                    {filteredStudents.length === 0 && (
-                      <tr>
-                        <td colSpan={activities.length + 1} className="cell-muted">No students match this search.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </>
+            )}
+          </PageCard.Body>
+        </PageCard>
       )}
     </div>
   );

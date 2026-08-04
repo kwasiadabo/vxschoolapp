@@ -7,6 +7,7 @@ import {
 import { fetchPayrollAnalytics, fetchPayrollRuns } from './api';
 import { MultiSelect } from '../../components/MultiSelect';
 import { useTheme } from '../../store/ThemeContext';
+import { PeopleChartIcon } from '../../app/AppLayout';
 
 // Same validated palette + theme wiring as Expense/Payment/Bill analytics —
 // reused verbatim per the dataviz skill: one system, not a new one per page.
@@ -108,13 +109,19 @@ export function PayrollAnalyticsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="page-header-row">
-        <h2>Payroll Analytics</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <PeopleChartIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Payroll Analytics</h2>
+          <p className="dashboard-subhead">
+            Cost and headcount trends across payroll runs — gross vs net pay, allowances vs deductions, statutory
+            deductions, and cost by position/staff type. Choose a date range to see how payroll cost is trending over
+            time, not just for the most recent run.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Cost and headcount trends across payroll runs — gross vs net pay, allowances vs deductions, statutory
-        deductions, and cost by position/staff type.
-      </p>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">

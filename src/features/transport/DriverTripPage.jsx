@@ -122,7 +122,7 @@ function ChevronIcon({ open }) {
       aria-hidden="true"
       className={`driver-roster-chevron${open ? ' open' : ''}`}
     >
-      <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

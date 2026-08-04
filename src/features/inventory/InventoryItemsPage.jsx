@@ -8,6 +8,10 @@ import { StockMovementHistoryModal } from './StockMovementHistoryModal';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import {
+  BoxIcon, InboxDownIcon, HistoryIcon, PencilIcon, TrashIcon,
+} from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 
@@ -117,152 +121,196 @@ export function InventoryItemsPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Inventory Item</h2>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <BoxIcon />
+        </div>
+        <div className="dashboard-hero-body">
+          <h2>Inventory Item</h2>
+          <p className="dashboard-subhead">
+            Define the consumables your store carries — uniforms, textbooks, stationery, and anything else staff can
+            request from stock. Add received stock here; issuing against an approved request reduces it automatically.
+            Each item on the Requests page must pick one of these, so set them up here first.
+          </p>
+        </div>
       </div>
-      <p className="dashboard-subhead">
-        Define the consumables your store carries — uniforms, textbooks, stationery, and anything else staff can
-        request from stock. Add received stock here; issuing against an approved request reduces it automatically.
-      </p>
 
-      <form className="inline-form" onSubmit={handleAdd}>
-        <div className="form-field">
-          <label htmlFor="inventory-item-name">Add an inventory item</label>
-          <input
-            id="inventory-item-name"
-            placeholder="e.g. Boys' Uniform (Size 12)"
-            value={newForm.name}
-            onChange={(e) => setNewForm({ ...newForm, name: e.target.value })}
-            disabled={createMutation.isPending}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="inventory-item-category">Category</label>
-          <select
-            id="inventory-item-category"
-            value={newForm.category}
-            onChange={(e) => setNewForm({ ...newForm, category: e.target.value })}
-            disabled={createMutation.isPending}
-          >
-            {INVENTORY_CATEGORIES.map((c) => (
-              <option key={c} value={c}>{INVENTORY_CATEGORY_LABELS[c]}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="inventory-item-unit">Unit</label>
-          <input
-            id="inventory-item-unit"
-            placeholder="pcs"
-            value={newForm.unit}
-            onChange={(e) => setNewForm({ ...newForm, unit: e.target.value })}
-            disabled={createMutation.isPending}
-          />
-        </div>
-        <div className="form-field">
-          <label htmlFor="inventory-item-reorder">Reorder level</label>
-          <input
-            id="inventory-item-reorder"
-            type="number"
-            min="0"
-            step="1"
-            value={newForm.reorderLevel}
-            onChange={(e) => setNewForm({ ...newForm, reorderLevel: e.target.value })}
-            disabled={createMutation.isPending}
-          />
-        </div>
-        <button type="submit" disabled={createMutation.isPending || !newForm.name.trim()}>
-          Add inventory item
-        </button>
-      </form>
+      <PageCard>
+        <PageCard.Header>
+          <form className="inline-form" onSubmit={handleAdd}>
+            <div className="form-field">
+              <label htmlFor="inventory-item-name">Add an inventory item</label>
+              <input
+                id="inventory-item-name"
+                placeholder="e.g. Boys' Uniform (Size 12)"
+                value={newForm.name}
+                onChange={(e) => setNewForm({ ...newForm, name: e.target.value })}
+                disabled={createMutation.isPending}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="inventory-item-category">Category</label>
+              <select
+                id="inventory-item-category"
+                value={newForm.category}
+                onChange={(e) => setNewForm({ ...newForm, category: e.target.value })}
+                disabled={createMutation.isPending}
+              >
+                {INVENTORY_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>{INVENTORY_CATEGORY_LABELS[c]}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="inventory-item-unit">Unit</label>
+              <input
+                id="inventory-item-unit"
+                placeholder="pcs"
+                value={newForm.unit}
+                onChange={(e) => setNewForm({ ...newForm, unit: e.target.value })}
+                disabled={createMutation.isPending}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="inventory-item-reorder">Reorder level</label>
+              <input
+                id="inventory-item-reorder"
+                type="number"
+                min="0"
+                step="1"
+                value={newForm.reorderLevel}
+                onChange={(e) => setNewForm({ ...newForm, reorderLevel: e.target.value })}
+                disabled={createMutation.isPending}
+              />
+            </div>
+            <button type="submit" disabled={createMutation.isPending || !newForm.name.trim()}>
+              Add inventory item
+            </button>
+          </form>
+        </PageCard.Header>
 
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th><th>Name</th><th>Category</th><th>Unit</th><th>In stock</th><th>Reorder level</th><th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item, index) => {
-                const lowStock = item.currentStockQty <= item.reorderLevel;
-                return (
-                  <tr key={item.id}>
-                    <td className="cell-muted">{index + 1}</td>
-                    {editingId === item.id ? (
-                      <td colSpan={6}>
-                        <form className="inline-form" onSubmit={(e) => handleSaveEdit(e, item.id)}>
-                          <input
-                            value={editForm.name}
-                            onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
-                            disabled={updateMutation.isPending}
-                            autoFocus
-                          />
-                          <select
-                            value={editForm.category}
-                            onChange={(e) => setEditForm((prev) => ({ ...prev, category: e.target.value }))}
-                            disabled={updateMutation.isPending}
-                          >
-                            {INVENTORY_CATEGORIES.map((c) => (
-                              <option key={c} value={c}>{INVENTORY_CATEGORY_LABELS[c]}</option>
-                            ))}
-                          </select>
-                          <input
-                            value={editForm.unit}
-                            onChange={(e) => setEditForm((prev) => ({ ...prev, unit: e.target.value }))}
-                            disabled={updateMutation.isPending}
-                          />
-                          <input
-                            type="number"
-                            min="0"
-                            step="1"
-                            value={editForm.reorderLevel}
-                            onChange={(e) => setEditForm((prev) => ({ ...prev, reorderLevel: e.target.value }))}
-                            disabled={updateMutation.isPending}
-                          />
-                          <button type="submit" disabled={updateMutation.isPending || !editForm.name.trim()}>
-                            Save
-                          </button>
-                          <button type="button" onClick={handleCancelEdit} disabled={updateMutation.isPending}>
-                            Cancel
-                          </button>
-                        </form>
-                      </td>
-                    ) : (
-                      <>
-                        <td>{item.name}</td>
-                        <td><span className="fee-grid-category-badge">{INVENTORY_CATEGORY_LABELS[item.category]}</span></td>
-                        <td className="cell-muted">{item.unit}</td>
-                        <td>
-                          {item.currentStockQty}
-                          {lowStock && <span className="badge badge-status-withdrawn" style={{ marginLeft: 8 }}>Low</span>}
-                        </td>
-                        <td className="cell-muted">{item.reorderLevel}</td>
-                        <td>
-                          <div className="row-actions">
-                            <button type="button" onClick={() => setRestockingItem(item)}>Add stock</button>
-                            <button type="button" onClick={() => setHistoryItem(item)}>History</button>
-                            <button type="button" onClick={() => handleStartEdit(item)}>Edit</button>
-                            <button type="button" onClick={() => handleDelete(item)}>Remove</button>
-                          </div>
-                        </td>
-                      </>
-                    )}
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th><th>Name</th><th>Category</th><th>Unit</th><th>In stock</th><th>Reorder level</th><th></th>
                   </tr>
-                );
-              })}
-              {items.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="cell-muted">No inventory items yet — add one above.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+                </thead>
+                <tbody>
+                  {items.map((item, index) => {
+                    const lowStock = item.currentStockQty <= item.reorderLevel;
+                    return (
+                      <tr key={item.id}>
+                        <td className="cell-muted">{index + 1}</td>
+                        {editingId === item.id ? (
+                          <td colSpan={6}>
+                            <form className="inline-form" onSubmit={(e) => handleSaveEdit(e, item.id)}>
+                              <input
+                                value={editForm.name}
+                                onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
+                                disabled={updateMutation.isPending}
+                                autoFocus
+                              />
+                              <select
+                                value={editForm.category}
+                                onChange={(e) => setEditForm((prev) => ({ ...prev, category: e.target.value }))}
+                                disabled={updateMutation.isPending}
+                              >
+                                {INVENTORY_CATEGORIES.map((c) => (
+                                  <option key={c} value={c}>{INVENTORY_CATEGORY_LABELS[c]}</option>
+                                ))}
+                              </select>
+                              <input
+                                value={editForm.unit}
+                                onChange={(e) => setEditForm((prev) => ({ ...prev, unit: e.target.value }))}
+                                disabled={updateMutation.isPending}
+                              />
+                              <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                value={editForm.reorderLevel}
+                                onChange={(e) => setEditForm((prev) => ({ ...prev, reorderLevel: e.target.value }))}
+                                disabled={updateMutation.isPending}
+                              />
+                              <button type="submit" disabled={updateMutation.isPending || !editForm.name.trim()}>
+                                Save
+                              </button>
+                              <button type="button" onClick={handleCancelEdit} disabled={updateMutation.isPending}>
+                                Cancel
+                              </button>
+                            </form>
+                          </td>
+                        ) : (
+                          <>
+                            <td>{item.name}</td>
+                            <td><span className="fee-grid-category-badge">{INVENTORY_CATEGORY_LABELS[item.category]}</span></td>
+                            <td className="cell-muted">{item.unit}</td>
+                            <td>
+                              {item.currentStockQty}
+                              {lowStock && <span className="badge badge-status-withdrawn" style={{ marginLeft: 8 }}>Low</span>}
+                            </td>
+                            <td className="cell-muted">{item.reorderLevel}</td>
+                            <td>
+                              <div className="row-actions">
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-transfer"
+                                  onClick={() => setRestockingItem(item)}
+                                  aria-label={`Add stock for ${item.name}`}
+                                  title="Add stock"
+                                >
+                                  <InboxDownIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-view"
+                                  onClick={() => setHistoryItem(item)}
+                                  aria-label={`View stock history for ${item.name}`}
+                                  title="History"
+                                >
+                                  <HistoryIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-edit"
+                                  onClick={() => handleStartEdit(item)}
+                                  aria-label={`Edit ${item.name}`}
+                                  title="Edit"
+                                >
+                                  <PencilIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="row-icon-btn row-icon-btn-delete"
+                                  onClick={() => handleDelete(item)}
+                                  aria-label={`Remove ${item.name}`}
+                                  title="Remove"
+                                >
+                                  <TrashIcon />
+                                </button>
+                              </div>
+                            </td>
+                          </>
+                        )}
+                      </tr>
+                    );
+                  })}
+                  {items.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="cell-muted">No inventory items yet — add one above.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <RestockModal
         item={restockingItem}

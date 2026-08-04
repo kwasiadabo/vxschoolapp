@@ -6,6 +6,8 @@ import { Modal } from '../../components/Modal';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { BirthdayIcon, SendIcon } from '../../app/AppLayout';
+import { PageCard } from '../../components/PageCard';
 
 const emptyFilters = { search: '', className: 'all', days: 30 };
 
@@ -75,102 +77,122 @@ export function UpcomingBirthdaysPage() {
 
   return (
     <div>
-      <div className="page-header-row">
-        <h2>Upcoming Birthdays</h2>
-      </div>
-      <p className="dashboard-subhead">Students with an upcoming birthday.</p>
-
-      <div className="table-toolbar">
-        <input
-          className="table-search"
-          placeholder="Search by name or student #"
-          value={filters.search}
-          onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-        />
-        <select value={filters.className} onChange={(e) => setFilters({ ...filters, className: e.target.value })}>
-          <option value="all">All classes</option>
-          {classOptions.map((name) => (
-            <option key={name} value={name}>{name}</option>
-          ))}
-        </select>
-        <select value={filters.days} onChange={(e) => setFilters({ ...filters, days: Number(e.target.value) })}>
-          <option value={7}>Next 7 days</option>
-          <option value={14}>Next 14 days</option>
-          <option value={30}>Next 30 days</option>
-          <option value={60}>Next 60 days</option>
-          <option value={90}>Next 90 days</option>
-        </select>
-        {hasActiveFilters && (
-          <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
-        )}
-      </div>
-
-      {isLoading ? (
-        <p>Loading…</p>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th></th>
-                <th>Student #</th>
-                <th>Name</th>
-                <th>Class</th>
-                <th>Date of birth</th>
-                <th>Next birthday</th>
-                <th>Message</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredStudents.map((student, index) => (
-                <tr key={student.id}>
-                  <td className="cell-muted">{index + 1}</td>
-                  <td>
-                    <span className="avatar avatar-sm">
-                      {student.photoUrl ? <img src={student.photoUrl} alt="" /> : student.fullName.charAt(0)}
-                    </span>
-                  </td>
-                  <td className="cell-muted">{student.studentNumber}</td>
-                  <td>{student.fullName}</td>
-                  <td>{student.className || '—'}</td>
-                  <td className="cell-muted">{formatDate(student.dateOfBirth)}</td>
-                  <td>
-                    {formatDate(student.nextBirthday.date)} · {dueBadge(student.nextBirthday.daysUntil)}
-                    {student.nextBirthday.turningAge && (
-                      <span className="cell-muted"> (turning {student.nextBirthday.turningAge})</span>
-                    )}
-                  </td>
-                  <td>
-                    {student.messageSentAt ? (
-                      <span className="badge badge-status-active" title={formatDateTime(student.messageSentAt)}>
-                        ✓ Sent
-                      </span>
-                    ) : (
-                      <span className="cell-muted">Not sent</span>
-                    )}
-                  </td>
-                  <td>
-                    <div className="row-actions">
-                      <button type="button" onClick={() => openMessageModal(student)}>
-                        {student.messageSentAt ? 'Send again' : 'Message parent'}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredStudents.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="cell-muted">
-                    {students.length === 0 ? `No birthdays in the next ${filters.days} days.` : 'No students match these filters.'}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-icon" aria-hidden="true">
+          <BirthdayIcon />
         </div>
-      )}
+        <div className="dashboard-hero-body">
+          <h2>Upcoming Birthdays</h2>
+          <p className="dashboard-subhead">
+            Students with an upcoming birthday. Send a birthday message from here by SMS, email, or both — it goes
+            straight to the parent.
+          </p>
+        </div>
+      </div>
+
+      <PageCard>
+        <PageCard.Header>
+          <div className="table-toolbar">
+            <input
+              className="table-search"
+              placeholder="Search by name or student #"
+              value={filters.search}
+              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            />
+            <select value={filters.className} onChange={(e) => setFilters({ ...filters, className: e.target.value })}>
+              <option value="all">All classes</option>
+              {classOptions.map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+            <select value={filters.days} onChange={(e) => setFilters({ ...filters, days: Number(e.target.value) })}>
+              <option value={7}>Next 7 days</option>
+              <option value={14}>Next 14 days</option>
+              <option value={30}>Next 30 days</option>
+              <option value={60}>Next 60 days</option>
+              <option value={90}>Next 90 days</option>
+            </select>
+            {hasActiveFilters && (
+              <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
+            )}
+          </div>
+        </PageCard.Header>
+
+        <PageCard.Body flush>
+          {isLoading ? (
+            <p style={{ padding: '24px' }}>Loading…</p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th></th>
+                    <th>Student #</th>
+                    <th>Name</th>
+                    <th>Class</th>
+                    <th>Date of birth</th>
+                    <th>Next birthday</th>
+                    <th>Message</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredStudents.map((student, index) => (
+                    <tr key={student.id}>
+                      <td className="cell-muted">{index + 1}</td>
+                      <td>
+                        <span className="avatar avatar-sm">
+                          {student.photoUrl ? <img src={student.photoUrl} alt="" /> : student.fullName.charAt(0)}
+                        </span>
+                      </td>
+                      <td className="cell-muted">{student.studentNumber}</td>
+                      <td>{student.fullName}</td>
+                      <td>{student.className || '—'}</td>
+                      <td className="cell-muted">{formatDate(student.dateOfBirth)}</td>
+                      <td>
+                        {formatDate(student.nextBirthday.date)} · {dueBadge(student.nextBirthday.daysUntil)}
+                        {student.nextBirthday.turningAge && (
+                          <span className="cell-muted"> (turning {student.nextBirthday.turningAge})</span>
+                        )}
+                      </td>
+                      <td>
+                        {student.messageSentAt ? (
+                          <span className="badge badge-status-active" title={formatDateTime(student.messageSentAt)}>
+                            ✓ Sent
+                          </span>
+                        ) : (
+                          <span className="cell-muted">Not sent</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="row-icon-btn row-icon-btn-assign"
+                            onClick={() => openMessageModal(student)}
+                            aria-label={student.messageSentAt ? `Send birthday message again to ${student.fullName}'s parent` : `Message ${student.fullName}'s parent`}
+                            title={student.messageSentAt ? 'Send again' : 'Message parent'}
+                          >
+                            <SendIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredStudents.length === 0 && (
+                    <tr>
+                      <td colSpan={9} className="cell-muted">
+                        {students.length === 0 ? `No birthdays in the next ${filters.days} days.` : 'No students match these filters.'}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PageCard.Body>
+      </PageCard>
 
       <Modal
         open={messageStudent !== null}
