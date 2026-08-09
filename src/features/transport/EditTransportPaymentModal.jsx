@@ -9,6 +9,7 @@ import { describeNotifications } from '../financials/notifications';
 import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { DatePicker } from '../../components/DatePicker';
 
 // A one-word or three-word "reason" isn't an audit trail — require an
 // actual explanation, mirroring the backend's validateTransportPaymentUpdate.
@@ -115,9 +116,8 @@ export function EditTransportPaymentModal({ payment, onClose, onUpdated }) {
             </div>
             <div className="form-field">
               <label htmlFor="edit-transport-payment-date">Date of payment</label>
-              <input
+              <DatePicker
                 id="edit-transport-payment-date"
-                type="date"
                 value={form.paidDate}
                 onChange={(e) => setForm({ ...form, paidDate: e.target.value })}
                 disabled={updateMutation.isPending}

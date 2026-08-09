@@ -1,18 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchMyClasses, fetchRegister, saveRegister } from './api';
+import {
+  fetchMyClasses, fetchRegister, saveRegister, fetchAttendanceSettings,
+} from './api';
 import { fetchAcademicYears, fetchTerms, fetchClasses } from '../academic/api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { AttendanceIcon } from '../../app/AppLayout';
+import { getSuggestedStatus, nowHHMM, formatHHMMTo12Hour } from '../../lib/attendanceTime';
 import { PageCard } from '../../components/PageCard';
+import { AttendanceIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
 const STATUSES = [
   { value: 'PRESENT', label: 'Present' },
+  { value: 'LATE', label: 'Late' },
   { value: 'ABSENT', label: 'Absent' },
 ];
+const STATUS_LABEL_BY_VALUE = Object.fromEntries(STATUSES.map((s) => [s.value, s.label]));
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -25,6 +31,7 @@ function isBirthday(dateOfBirth, date) {
 }
 
 export function AttendanceRegisterPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -33,7 +40,19 @@ export function AttendanceRegisterPage() {
   const [classId, setClassId] = useState('');
   const [date, setDate] = useState(today());
   const [search, setSearch] = useState('');
+  // Keyed by studentId: { status, reason, auto }. `auto: true` means the
+  // status was suggested from the clock and hasn't been manually overridden
+  // yet — only those entries get nudged forward as the clock ticks past a
+  // cutoff; once a teacher touches a row it's `auto: false` forever (until
+  // the register/date changes), so a live-updating clock never clobbers a
+  // deliberate correction.
   const [drafts, setDrafts] = useState({});
+  const [clockNow, setClockNow] = useState(() => nowHHMM());
+
+  useEffect(() => {
+    const interval = setInterval(() => setClockNow(nowHHMM()), 60000);
+    return () => clearInterval(interval);
+  }, []);
 
   const { data: academicYears = EMPTY_ARRAY } = useQuery({ queryKey: ['academic-years'], queryFn: fetchAcademicYears });
   const { data: terms = EMPTY_ARRAY } = useQuery({
@@ -49,6 +68,7 @@ export function AttendanceRegisterPage() {
     queryFn: () => fetchClasses(),
     enabled: !!myClasses?.unrestricted,
   });
+  const { data: settings } = useQuery({ queryKey: ['attendance-settings'], queryFn: fetchAttendanceSettings });
 
   useEffect(() => {
     if (!academicYearId && academicYears.length > 0) {
@@ -112,7 +132,10 @@ export function AttendanceRegisterPage() {
   // and a fresh `{}` literal every render (while `register` is undefined,
   // e.g. before a class/date is picked) would never let that effect settle
   // (same class of bug fixed in ExamScorePage.jsx/AssessmentGridPage.jsx).
+  // Each entry is `{ status, reason }` for a student already saved today.
   const statuses = register?.statuses || EMPTY_OBJECT;
+
+  const isToday = date === today();
 
   // Explicit last-name sort using the real stored field (resolveRoster
   // exposes lastName/firstName alongside fullName) rather than relying on
@@ -125,14 +148,39 @@ export function AttendanceRegisterPage() {
     ));
   }, [students, search]);
 
+  // Seeds drafts from the saved register, and — only for today's date, once
+  // the school's time-window settings have loaded — auto-suggests a status
+  // for every not-yet-locked student from the current clock. Re-runs every
+  // time the clock ticks (see the 60s interval above) so a register left
+  // open past a cutoff nudges still-untouched students forward, but a
+  // student the teacher has already picked a status for (`auto: false`)
+  // is never touched again by this effect.
   useEffect(() => {
-    const next = {};
-    students.forEach((student) => {
-      if (statuses[student.id]) next[student.id] = statuses[student.id];
+    setDrafts((prev) => {
+      const next = {};
+      students.forEach((student) => {
+        const saved = statuses[student.id];
+        if (saved) {
+          next[student.id] = { status: saved.status, reason: saved.reason || '', auto: false };
+          return;
+        }
+        const prevDraft = prev[student.id];
+        if (prevDraft && !prevDraft.auto) {
+          next[student.id] = prevDraft;
+          return;
+        }
+        if (isToday && settings) {
+          next[student.id] = {
+            status: getSuggestedStatus(clockNow, settings), reason: prevDraft?.reason || '', auto: true,
+          };
+        } else if (prevDraft) {
+          next[student.id] = prevDraft;
+        }
+      });
+      return next;
     });
-    setDrafts(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [students, statuses]);
+  }, [students, statuses, isToday, settings, clockNow]);
 
   const saveMutation = useMutation({
     mutationFn: saveRegister,
@@ -154,13 +202,13 @@ export function AttendanceRegisterPage() {
   });
 
   const statusCounts = useMemo(() => {
-    const counts = { PRESENT: 0, ABSENT: 0 };
-    Object.values(drafts).forEach((status) => {
-      if (counts[status] !== undefined) counts[status] += 1;
+    const counts = { PRESENT: 0, LATE: 0, ABSENT: 0 };
+    Object.values(drafts).forEach((draft) => {
+      if (draft?.status && counts[draft.status] !== undefined) counts[draft.status] += 1;
     });
     return counts;
   }, [drafts]);
-  const unmarkedCount = students.length - (statusCounts.PRESENT + statusCounts.ABSENT);
+  const unmarkedCount = students.length - (statusCounts.PRESENT + statusCounts.LATE + statusCounts.ABSENT);
 
   // A student already saved for this date is locked — re-marking them would
   // silently overwrite what was recorded (and re-notify their parent by
@@ -170,24 +218,44 @@ export function AttendanceRegisterPage() {
 
   const setStatus = (studentId, status) => {
     if (isLocked(studentId)) return;
-    setDrafts((prev) => ({ ...prev, [studentId]: status }));
+    setDrafts((prev) => ({
+      ...prev,
+      [studentId]: { status, reason: prev[studentId]?.reason || '', auto: false },
+    }));
+  };
+
+  const setReason = (studentId, reason) => {
+    if (isLocked(studentId)) return;
+    setDrafts((prev) => ({
+      ...prev,
+      [studentId]: { status: prev[studentId]?.status || '', reason, auto: false },
+    }));
   };
 
   const markAllPresent = () => {
     setDrafts((prev) => {
       const next = { ...prev };
       students.forEach((student) => {
-        if (!isLocked(student.id)) next[student.id] = 'PRESENT';
+        if (!isLocked(student.id)) next[student.id] = { status: 'PRESENT', reason: '', auto: false };
       });
       return next;
     });
   };
 
+  // Resets every not-yet-locked student back to whatever the clock would
+  // currently suggest (today) or to fully unmarked (a past date, where no
+  // suggestion applies) — "clear" means "undo my manual overrides", not
+  // "blank the register", since there's no unsuggested state to fall back
+  // to once auto-suggestion is active.
   const clearAll = () => {
     setDrafts((prev) => {
       const next = {};
       students.forEach((student) => {
-        if (isLocked(student.id)) next[student.id] = prev[student.id];
+        if (isLocked(student.id)) {
+          next[student.id] = prev[student.id];
+        } else if (isToday && settings) {
+          next[student.id] = { status: getSuggestedStatus(clockNow, settings), reason: '', auto: true };
+        }
       });
       return next;
     });
@@ -197,8 +265,8 @@ export function AttendanceRegisterPage() {
     // Locked (already-saved) students are excluded — nothing changed for
     // them, and resending would re-trigger a duplicate parent SMS.
     const records = Object.entries(drafts)
-      .filter(([studentId, status]) => !!status && !isLocked(studentId))
-      .map(([studentId, status]) => ({ studentId, status }));
+      .filter(([studentId, draft]) => !!draft?.status && !isLocked(studentId))
+      .map(([studentId, draft]) => ({ studentId, status: draft.status, reason: draft.reason?.trim() || undefined }));
     if (records.length === 0) {
       toast.error('Mark at least one student before saving.');
       return;
@@ -208,20 +276,29 @@ export function AttendanceRegisterPage() {
     });
   };
 
+  const suggestedNow = isToday && settings ? getSuggestedStatus(clockNow, settings) : null;
+
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AttendanceIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AttendanceIcon /></span>
+        <div className="page-header-text">
           <h2>Attendance Register</h2>
-          <p className="dashboard-subhead">
-            Mark each student present or absent for the selected day. Saved daily marks feed the attendance line
-            on report cards. A student is locked once saved for the day — only students not yet marked stay editable.
-            Saving sends each parent a same-day SMS with their child&apos;s status, present or absent.
+          <p className="page-subhead">
+            Mark each student present, late, or absent for the selected day. Saved daily marks feed the attendance
+            line on report cards. A student is locked once saved for the day — only students not yet marked stay
+            editable. Saving sends each parent a same-day SMS with their child&apos;s status.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {noClasses ? (
@@ -252,7 +329,7 @@ export function AttendanceRegisterPage() {
               </div>
               <div className="form-field">
                 <label htmlFor="attendance-date">Date</label>
-                <input id="attendance-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                <DatePicker id="attendance-date" value={date} onChange={(e) => setDate(e.target.value)} />
               </div>
               <div className="form-field">
                 <label htmlFor="attendance-search">Search</label>
@@ -276,6 +353,15 @@ export function AttendanceRegisterPage() {
               <p>Loading…</p>
             ) : (
               <div>
+                {suggestedNow && settings && (
+                  <div className="dashboard-alert-banner">
+                    <p>
+                      Attendance window: Present until {formatHHMMTo12Hour(settings.latenessCutoffTime)}, Late until{' '}
+                      {formatHHMMTo12Hour(settings.autoAbsentCutoffTime)}. It&apos;s currently {formatHHMMTo12Hour(clockNow)} —{' '}
+                      unmarked students default to {STATUS_LABEL_BY_VALUE[suggestedNow]}.
+                    </p>
+                  </div>
+                )}
                 <div className="page-header-row">
                   <p className="cell-muted">{students.length} student{students.length === 1 ? '' : 's'} on roll</p>
                   <div className="row-actions">
@@ -290,6 +376,10 @@ export function AttendanceRegisterPage() {
                   <div className="report-stat">
                     <span className="report-stat-label">Present</span>
                     <span className="report-stat-value">{statusCounts.PRESENT}</span>
+                  </div>
+                  <div className="report-stat">
+                    <span className="report-stat-label">Late</span>
+                    <span className="report-stat-value">{statusCounts.LATE}</span>
                   </div>
                   <div className="report-stat">
                     <span className="report-stat-label">Absent</span>
@@ -311,48 +401,65 @@ export function AttendanceRegisterPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredStudents.map((student, index) => (
-                        <tr
-                          key={student.id}
-                          className={drafts[student.id] ? `attendance-row-${drafts[student.id].toLowerCase()}` : ''}
-                        >
-                          <td className="cell-muted">{index + 1}</td>
-                          <td>
-                            {student.fullName}
-                            {isBirthday(student.dateOfBirth, date) && (
-                              <span className="badge birthday-badge" title="Birthday today">🎂 Birthday</span>
-                            )}
-                          </td>
-                          <td className="cell-muted">{student.studentNumber}</td>
-                          <td>
-                            {isLocked(student.id) ? (
-                              <div className="attendance-status-locked">
-                                <span className={`attendance-status-badge status-${statuses[student.id].toLowerCase()}`}>
-                                  {STATUSES.find((s) => s.value === statuses[student.id])?.label}
-                                </span>
-                                <span className="cell-muted">Saved</span>
-                              </div>
-                            ) : (
-                              <div className="attendance-status-group" role="radiogroup" aria-label={`Attendance status for ${student.fullName}`}>
-                                {STATUSES.map((s) => (
-                                  <label
-                                    key={s.value}
-                                    className={`attendance-status-option status-${s.value.toLowerCase()}${drafts[student.id] === s.value ? ' checked' : ''}`}
-                                  >
+                      {filteredStudents.map((student, index) => {
+                        const draft = drafts[student.id];
+                        const needsReason = draft?.status === 'LATE' || draft?.status === 'ABSENT';
+                        return (
+                          <tr
+                            key={student.id}
+                            className={draft?.status ? `attendance-row-${draft.status.toLowerCase()}` : ''}
+                          >
+                            <td className="cell-muted">{index + 1}</td>
+                            <td>
+                              {student.fullName}
+                              {isBirthday(student.dateOfBirth, date) && (
+                                <span className="badge birthday-badge" title="Birthday today">🎂 Birthday</span>
+                              )}
+                            </td>
+                            <td className="cell-muted">{student.studentNumber}</td>
+                            <td>
+                              {isLocked(student.id) ? (
+                                <div className="attendance-status-locked">
+                                  <span className={`attendance-status-badge status-${statuses[student.id].status.toLowerCase()}`}>
+                                    {STATUS_LABEL_BY_VALUE[statuses[student.id].status]}
+                                  </span>
+                                  <span className="cell-muted">Saved</span>
+                                  {statuses[student.id].reason && (
+                                    <p className="cell-muted attendance-saved-reason">{statuses[student.id].reason}</p>
+                                  )}
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="attendance-status-group" role="radiogroup" aria-label={`Attendance status for ${student.fullName}`}>
+                                    {STATUSES.map((s) => (
+                                      <label
+                                        key={s.value}
+                                        className={`attendance-status-option status-${s.value.toLowerCase()}${draft?.status === s.value ? ' checked' : ''}`}
+                                      >
+                                        <input
+                                          type="radio"
+                                          name={`attendance-status-${student.id}`}
+                                          checked={draft?.status === s.value}
+                                          onChange={() => setStatus(student.id, s.value)}
+                                        />
+                                        {s.label}
+                                      </label>
+                                    ))}
+                                  </div>
+                                  {needsReason && (
                                     <input
-                                      type="radio"
-                                      name={`attendance-status-${student.id}`}
-                                      checked={drafts[student.id] === s.value}
-                                      onChange={() => setStatus(student.id, s.value)}
+                                      className="attendance-reason-input"
+                                      placeholder="Reason (optional)"
+                                      value={draft?.reason || ''}
+                                      onChange={(e) => setReason(student.id, e.target.value)}
                                     />
-                                    {s.label}
-                                  </label>
-                                ))}
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
+                                  )}
+                                </>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
                       {filteredStudents.length === 0 && (
                         <tr>
                           <td colSpan={4} className="cell-muted">No students match this search.</td>

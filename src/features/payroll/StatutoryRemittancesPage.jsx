@@ -8,7 +8,8 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { SendIcon } from '../../app/AppLayout';
+import { ChevronIcon, SendIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const emptyForm = {
@@ -22,6 +23,7 @@ const emptyForm = {
 // run — the backend enforces both, this page just mirrors them so the form
 // never lets you attempt something it already knows will be rejected.
 export function StatutoryRemittancesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
   const [form, setForm] = useState(emptyForm);
@@ -99,18 +101,25 @@ export function StatutoryRemittancesPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <SendIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><SendIcon /></span>
+        <div className="page-header-text">
           <h2>Statutory Remittances</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Record a PAYE or SSNIT payment made to GRA/SSNIT for an approved payroll run — this clears the corresponding
             Payable liability in the general ledger. Only one remittance per type is allowed per run, so record the
             full amount for that run in one go.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <form className="inline-form" onSubmit={handleSubmit}>
@@ -155,9 +164,8 @@ export function StatutoryRemittancesPage() {
         </div>
         <div className="form-field">
           <label htmlFor="remittance-date">Date paid</label>
-          <input
+          <DatePicker
             id="remittance-date"
-            type="date"
             value={form.remittanceDate}
             onChange={(e) => setForm({ ...form, remittanceDate: e.target.value })}
             disabled={remittanceMutation.isPending || !form.payrollRunId}

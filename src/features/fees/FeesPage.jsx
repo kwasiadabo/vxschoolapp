@@ -8,7 +8,7 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { TagIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PencilIcon, TrashIcon, TagIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -23,6 +23,7 @@ const FEE_CATEGORY_LABELS = {
 };
 
 export function FeesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -327,17 +328,24 @@ export function FeesPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <TagIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><TagIcon /></span>
+        <div className="page-header-text">
           <h2>Fee Item</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Define the fee items your school charges — admission, term fees, books, uniforms, and anything else. Set
             each item&apos;s actual amount per academic year and term further down, or under the Billing section.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

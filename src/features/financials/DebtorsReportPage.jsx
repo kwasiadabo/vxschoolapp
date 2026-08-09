@@ -10,8 +10,8 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { formatGHS } from '../../lib/formatCurrency';
-import { PersonAlertIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, PersonAlertIcon } from '../../app/AppLayout';
 
 const emptyFilters = { levelId: 'all', classId: 'all', search: '' };
 
@@ -31,6 +31,7 @@ function fillTemplate(template, { studentName, balancePesewas, schoolName }) {
 }
 
 export function DebtorsReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -126,17 +127,24 @@ export function DebtorsReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PersonAlertIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PersonAlertIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Debtors Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every student with an outstanding balance, with a one-click way to remind their parents. Select one or more
             students and send an SMS and email reminder with their balance, using a customizable message.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">

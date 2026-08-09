@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Modal } from '../../components/Modal';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { DatePicker } from '../../components/DatePicker';
 import { CashAccountSelect } from '../accounting/CashAccountSelect';
 import { fetchStudentLedger, recordBillPayment } from './api';
 import { fetchStudents } from '../students/api';
@@ -224,9 +225,8 @@ export function NewPaymentModal({ open, onClose, onRecorded }) {
                 </div>
                 <div className="form-field">
                   <label htmlFor="fee-payment-date">Date of payment</label>
-                  <input
+                  <DatePicker
                     id="fee-payment-date"
-                    type="date"
                     value={paymentForm.paidDate}
                     onChange={(e) => setPaymentForm({ ...paymentForm, paidDate: e.target.value })}
                     disabled={recordPaymentMutation.isPending}

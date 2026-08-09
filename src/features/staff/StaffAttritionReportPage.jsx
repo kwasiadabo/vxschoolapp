@@ -7,7 +7,8 @@ import {
 import { fetchStaffAttritionAnalytics } from './api';
 import { formatMonthYear } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
-import { TrendDownIcon } from '../../app/AppLayout';
+import { ChevronIcon, TrendDownIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 // Same validated categorical/chrome palette as AttendanceAnalyticsPage and
 // the other *AnalyticsPage.jsx files — one system across every analytics
@@ -51,6 +52,7 @@ function monthLabel(monthKey) {
 }
 
 export function StaffAttritionReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -73,35 +75,40 @@ export function StaffAttritionReportPage() {
   const s = analytics?.summary;
 
   return (
-    <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <TrendDownIcon />
-        </div>
-        <div className="dashboard-hero-body">
+    <div className="report-page-cards-blue">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><TrendDownIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Staff attrition report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Monthly headcount and turnover across a date range — defaults to the last 12 months. Turnover rate is
             separations divided by headcount for that month, so a spike is easy to spot on the chart below.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="attrition-from">From</label>
-          <input
+          <DatePicker
             id="attrition-from"
-            type="date"
             value={scope.from}
             onChange={(e) => setScope({ ...scope, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="attrition-to">To</label>
-          <input
+          <DatePicker
             id="attrition-to"
-            type="date"
             value={scope.to}
             onChange={(e) => setScope({ ...scope, to: e.target.value })}
           />
@@ -186,7 +193,7 @@ export function StaffAttritionReportPage() {
             )}
           </div>
 
-          <table className="chart-data-table">
+          <table className="chart-data-table chart-data-table-header-light">
             <thead>
               <tr><th>Month</th><th>Headcount (end of month)</th><th>Separations</th><th>Turnover rate</th></tr>
             </thead>

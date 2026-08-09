@@ -1,5 +1,5 @@
 // Reusable page-level content card — wraps a page's main content (a table
-// + toolbar, or a form) below its .dashboard-hero banner. Header/Body/Footer
+// + toolbar, or a form) below its plain <h2> title. Header/Body/Footer
 // are opt-in children, not required props, so a page only renders the
 // sections it actually needs (e.g. a bare table with no toolbar just skips
 // <PageCard.Header>). Styling lives entirely in src/index.css

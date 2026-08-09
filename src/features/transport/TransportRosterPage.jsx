@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchStudentTransport, fetchVehicles } from './api';
-import { RosterIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, RosterIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -11,6 +11,7 @@ const EMPTY_ARRAY = [];
 // from Pickup Records (the daily check-in log). This is just the standing
 // roster derived from currently-ENROLLED subscriptions.
 export function TransportRosterPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [vehicleFilter, setVehicleFilter] = useState('all');
 
   const { data: roster = EMPTY_ARRAY, isLoading } = useQuery({
@@ -42,21 +43,25 @@ export function TransportRosterPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <RosterIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><RosterIcon /></span>
+        <div>
           <h2>Transport Roster</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Who's currently riding each bus, in pickup order. This is a read-only view of the active subscriptions — to
             assign or withdraw a student, use <strong>Transport → Subscriptions</strong>. An awaiting-payment
             subscription won&apos;t appear here until it&apos;s paid.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={() => window.print()}>Print</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
@@ -68,6 +73,9 @@ export function TransportRosterPage() {
               <option key={v.id} value={v.id}>{v.name}</option>
             ))}
           </select>
+        </div>
+        <div className="page-header-actions">
+          <button type="button" onClick={() => window.print()}>Print</button>
         </div>
       </div>
 

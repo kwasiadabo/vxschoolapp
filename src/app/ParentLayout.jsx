@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../store/AuthContext';
 import { SchoolMarkIcon } from '../features/auth/icons';
@@ -8,6 +8,7 @@ import { fetchNotifications } from '../features/notifications/api';
 import { fetchAcademicYears, fetchTerms } from '../features/academic/api';
 import { ThemeToggle } from './ThemeToggle';
 import { SidebarCollapseIcon, getInitials, CalendarIcon } from './AppLayout';
+import { PageTransition } from './PageTransition';
 
 export function HomeIcon() {
   return (
@@ -189,6 +190,7 @@ function ParentFooter({ user, brandLogo }) {
 export function ParentLayout() {
   const { user, logout } = useAuth();
   const brandLogo = user?.schoolLogoUrl || null;
+  const location = useLocation();
 
   // Desktop icons-only collapse, persisted the same way as AppLayout's own
   // (separate localStorage key so the two portals remember their own
@@ -243,10 +245,9 @@ export function ParentLayout() {
 
       <aside className={`app-sidebar${collapsed ? ' collapsed' : ''}`}>
         <div className="app-brand">
-          <span className="app-brand-mark">
-            {brandLogo ? <img src={brandLogo} alt="" /> : <SchoolMarkIcon />}
+          <span className="app-brand-mark" title={user?.schoolName || 'Parent Portal'}>
+            {brandLogo ? <img src={brandLogo} alt={user?.schoolName || 'Parent Portal'} /> : <SchoolMarkIcon />}
           </span>
-          <span className="app-brand-name">{user?.schoolName || 'Parent Portal'}</span>
           <button
             type="button"
             className="app-sidebar-collapse-toggle"
@@ -326,7 +327,9 @@ export function ParentLayout() {
 
         <main className="app-main">
           <div className="parent-main">
-            <Outlet />
+            <PageTransition routeKey={location.pathname}>
+              <Outlet />
+            </PageTransition>
           </div>
         </main>
 

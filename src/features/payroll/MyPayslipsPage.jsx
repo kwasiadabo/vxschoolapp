@@ -7,8 +7,9 @@ import { formatDate } from '../../lib/formatDate';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { PayrollIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { useState } from 'react';
+import { ChevronIcon, PayrollIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -18,6 +19,7 @@ const EMPTY_ARRAY = [];
 // Staff record simply sees an empty state, same as a parent with no linked
 // children on the Parent Portal.
 export function MyPayslipsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   const {
@@ -48,19 +50,26 @@ export function MyPayslipsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PayrollIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PayrollIcon /></span>
+        <div className="page-header-text">
           <h2>My Payslips</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Your own pay history — a copy is also emailed to you automatically each
             time payroll is paid. Open any payslip to see the full breakdown of
             allowances, deductions, and statutory contributions behind the net
             amount.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -73,7 +82,7 @@ export function MyPayslipsPage() {
             </p>
           ) : (
             <div className="table-scroll">
-              <table>
+              <table className="table-header-green">
                 <thead>
                   <tr>
                     <th>#</th>

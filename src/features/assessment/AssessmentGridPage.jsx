@@ -9,8 +9,8 @@ import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { PencilIcon, LightbulbIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { PencilIcon, LightbulbIcon, ChevronIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -23,6 +23,8 @@ export function AssessmentGridPage({ type, title, addLabel, description }) {
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
+  const HeaderIcon = type === 'CLASSWORK' ? PencilIcon : LightbulbIcon;
+  const [headerExpanded, setHeaderExpanded] = useState(true);
 
   const [academicYearId, setAcademicYearId] = useState('');
   const [termId, setTermId] = useState('');
@@ -274,18 +276,23 @@ export function AssessmentGridPage({ type, title, addLabel, description }) {
     return percents.reduce((sum, p) => sum + p, 0) / percents.length;
   };
 
-  const HeroIcon = type === 'CLASSWORK' ? PencilIcon : LightbulbIcon;
-
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <HeroIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><HeaderIcon /></span>
+        <div className="page-header-text">
           <h2>{title}</h2>
-          <p className="dashboard-subhead">{description}</p>
+          <p className="page-subhead">{description}</p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {noAssignments ? (

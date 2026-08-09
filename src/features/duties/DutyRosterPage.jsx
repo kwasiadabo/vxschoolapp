@@ -7,7 +7,8 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { SearchableSelect } from '../../components/SearchableSelect';
-import { RosterIcon, TrashIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
+import { TrashIcon, RosterIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const emptyForm = { date: '', dutyId: '', staffId: '' };
@@ -19,6 +20,7 @@ function toISODate(year, month, day) {
 }
 
 export function DutyRosterPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -144,48 +146,58 @@ export function DutyRosterPage() {
     deleteMutation.mutate(entry.id);
   };
 
+  const viewTabs = (
+    <div className="page-header-actions">
+      <div className="tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'list'}
+          className={`tab-button${view === 'list' ? ' active' : ''}`}
+          onClick={() => setView('list')}
+        >
+          List
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'calendar'}
+          className={`tab-button${view === 'calendar' ? ' active' : ''}`}
+          onClick={() => setView('calendar')}
+        >
+          Calendar
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <RosterIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card page-header-card-compact${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><RosterIcon /></span>
+        <div className="page-header-text">
           <h2>Duty Roster</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Assign staff to duties on specific dates, in list or calendar view. Set up the duties themselves
             (gate duty, supervision, and so on) on the Staff Duty page first.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <div className="tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === 'list'}
-              className={`tab-button${view === 'list' ? ' active' : ''}`}
-              onClick={() => setView('list')}
-            >
-              List
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === 'calendar'}
-              className={`tab-button${view === 'calendar' ? ' active' : ''}`}
-              onClick={() => setView('calendar')}
-            >
-              Calendar
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {view === 'list' ? (
         <PageCard>
           <PageCard.Header>
             <form
-              className="inline-form"
+              className="inline-form roster-assign-form"
               onSubmit={(e) => {
                 e.preventDefault();
                 createMutation.mutate(form);
@@ -193,15 +205,14 @@ export function DutyRosterPage() {
             >
               <div className="form-field">
                 <label htmlFor="roster-date">Date</label>
-                <input
+                <DatePicker
                   id="roster-date"
-                  type="date"
                   value={form.date}
                   onChange={(e) => setForm({ ...form, date: e.target.value })}
                   required
                 />
               </div>
-              <div className="form-field">
+              <div className="form-field wide-select">
                 <label id="roster-duty-label">Duty</label>
                 <SearchableSelect
                   options={dutyOptions}
@@ -212,7 +223,7 @@ export function DutyRosterPage() {
                   ariaLabelledBy="roster-duty-label"
                 />
               </div>
-              <div className="form-field wide-select">
+              <div className="form-field wide-select roster-staff-field">
                 <label id="roster-staff-label">Staff</label>
                 <SearchableSelect
                   options={staffOptions}
@@ -225,6 +236,7 @@ export function DutyRosterPage() {
               </div>
               <button
                 type="submit"
+                className="roster-assign-btn"
                 disabled={createMutation.isPending || !form.date || !form.dutyId || !form.staffId}
               >
                 Assign
@@ -249,16 +261,14 @@ export function DutyRosterPage() {
               </select>
               <label className="form-field-inline-label">
                 From
-                <input
-                  type="date"
+                <DatePicker
                   value={filters.dateFrom}
                   onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })}
                 />
               </label>
               <label className="form-field-inline-label">
                 To
-                <input
-                  type="date"
+                <DatePicker
                   value={filters.dateTo}
                   onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })}
                 />
@@ -266,6 +276,7 @@ export function DutyRosterPage() {
               {hasActiveFilters && (
                 <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
               )}
+              {viewTabs}
             </div>
           </PageCard.Header>
 
@@ -336,6 +347,7 @@ export function DutyRosterPage() {
                 value={filters.search}
                 onChange={(e) => setFilters({ ...filters, search: e.target.value })}
               />
+              {viewTabs}
             </div>
           </PageCard.Header>
 

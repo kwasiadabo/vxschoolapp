@@ -8,7 +8,8 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { LedgerIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
+import { ChevronIcon, LedgerIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -20,6 +21,7 @@ function printReport() {
 }
 
 export function ChildBillingPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
   const { user } = useAuth();
   const toast = useToast();
@@ -69,34 +71,39 @@ export function ChildBillingPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <LedgerIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><LedgerIcon /></span>
+        <div className="page-header-text">
           <h2>Financial Statement — {child?.fullName || ''}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every bill, payment, and running balance on {child?.fullName || 'your child'}&apos;s account —
             choose a date range to narrow it down.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="parent-bill-from">From</label>
-          <input
+          <DatePicker
             id="parent-bill-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="parent-bill-to">To</label>
-          <input
+          <DatePicker
             id="parent-bill-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

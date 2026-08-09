@@ -6,7 +6,8 @@ import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { TransferIcon, RepeatIcon } from '../../app/AppLayout';
+import { RepeatIcon, TransferIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const STATUS_LABELS = {
   TRANSFERRED: 'Transferred',
@@ -22,6 +23,7 @@ function classLabel(assignment) {
 }
 
 export function TransferWithdrawalPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -85,17 +87,24 @@ export function TransferWithdrawalPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <TransferIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><TransferIcon /></span>
+        <div className="page-header-text">
           <h2>Transfer / Withdrawal</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Mark a student as transferred, withdrawn, or graduated, and reactivate one who returns. Inactive
             students stay on record below but drop off active class rosters.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="table-toolbar">
@@ -124,7 +133,15 @@ export function TransferWithdrawalPage() {
                   <td className="cell-muted">{classLabel(student.currentClassAssignment)}</td>
                   <td>
                     <div className="row-actions">
-                      <button type="button" onClick={() => openStatusModal(student)}>Change status</button>
+                      <button
+                        type="button"
+                        className="row-icon-btn row-icon-btn-transfer row-icon-btn-wide"
+                        onClick={() => openStatusModal(student)}
+                        aria-label={`Change status for ${student.fullName}`}
+                        title="Change status"
+                      >
+                        <TransferIcon />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -194,9 +211,8 @@ export function TransferWithdrawalPage() {
             </div>
             <div className="form-field">
               <label htmlFor="status-date">Effective date</label>
-              <input
+              <DatePicker
                 id="status-date"
-                type="date"
                 value={statusForm.statusDate}
                 onChange={(e) => setStatusForm({ ...statusForm, statusDate: e.target.value })}
                 disabled={statusMutation.isPending}

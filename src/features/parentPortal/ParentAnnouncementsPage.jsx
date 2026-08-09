@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchParentAnnouncements } from './api';
 import { formatDate } from '../../lib/formatDate';
-import { AnnouncementIcon } from '../../app/AppLayout';
+import { AnnouncementIcon, ChevronIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
 export function ParentAnnouncementsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [expandedIds, setExpandedIds] = useState(() => new Set());
   const { data: announcements = EMPTY_ARRAY, isLoading } = useQuery({
     queryKey: ['parent-announcements'],
@@ -24,16 +25,21 @@ export function ParentAnnouncementsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AnnouncementIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AnnouncementIcon /></span>
+        <div className="page-header-text">
           <h2>Announcements</h2>
-          <p className="dashboard-subhead">
-            Notices and updates posted by your school.
-          </p>
+          <p className="page-subhead">Notices and updates posted by your school.</p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? (

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  generateBills, fetchBills, confirmBills, addBillItem, removeBillItem,
+  generateBills, previewBillGeneration, fetchBills, confirmBills, emailBills, addBillItem, removeBillItem,
 } from './api';
 import { Modal } from '../../components/Modal';
 import { fetchAcademicYears, fetchTerms, fetchLevels, fetchClasses } from '../academic/api';
@@ -16,9 +16,11 @@ import { useToast } from '../../store/ToastContext';
 import { useAuth } from '../../store/AuthContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { generateClassBillsPdf, loadImageAsDataUrl } from './billPdf';
+import { generateProvisionalBillsReportPdf, generateProvisionalBillsListPdf } from './provisionalBillsReportPdf';
 import { BillDocument } from './BillDocument';
+import { ProvisionalBillsReportDocument } from './ProvisionalBillsReportDocument';
 import {
-  FeesIcon, ReceiptIcon, CheckIcon, PrinterIcon, InboxDownIcon,
+  CheckIcon, PrinterIcon, InboxDownIcon, FeesIcon, ReceiptIcon, ChevronIcon, InfoIcon,
 } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 import { RequireCurrentPeriod } from '../../components/RequireCurrentPeriod';
@@ -41,6 +43,15 @@ const emptyGenerateForm = { targetType: 'LEVEL', targetIds: [], feeTypeIds: [] }
 const emptyListFilters = { levelId: 'all', classId: 'all', search: '' };
 const emptyMonthlyPeriod = { month: String(new Date().getMonth() + 1), year: String(new Date().getFullYear()) };
 
+// Shared grouping key for the provisional bills report — used to both build
+// the "By class" breakdown and, from the same key, filter the listing table
+// down to one class, so the two always agree on what counts as "a class".
+function provisionalBillClassKey(bill) {
+  return bill.classInfo
+    ? `${bill.classInfo.levelName ? `${bill.classInfo.levelName} — ` : ''}${bill.classInfo.className}`
+    : 'No class assigned';
+}
+
 // Backs both /admin/financials/billing (full bulk generation + management)
 // and /admin/financials/bills (view/confirm/export already-generated bills
 // only, no generation) — allowBulkGenerate toggles the level/class
@@ -49,6 +60,7 @@ export function BillingWorkspace({ allowBulkGenerate }) {
   const toast = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const [headerExpanded, setHeaderExpanded] = useState(true);
 
   const [scope, setScope] = useState(emptyScope);
   const [billingCycle, setBillingCycle] = useState('TERMLY');
@@ -64,6 +76,11 @@ export function BillingWorkspace({ allowBulkGenerate }) {
   const [exportingPdf, setExportingPdf] = useState(false);
   const [singlePreviewBill, setSinglePreviewBill] = useState(null);
   const [exportingSinglePdf, setExportingSinglePdf] = useState(false);
+  const [showProvisionalReport, setShowProvisionalReport] = useState(false);
+  const [exportingProvisionalReportPdf, setExportingProvisionalReportPdf] = useState(false);
+  const [provisionalReportSearch, setProvisionalReportSearch] = useState('');
+  const [provisionalReportClassFilter, setProvisionalReportClassFilter] = useState('all');
+  const [exportingProvisionalListPdf, setExportingProvisionalListPdf] = useState(false);
 
   const { data: academicYears = [] } = useQuery({ queryKey: ['academic-years'], queryFn: fetchAcademicYears });
   const { data: levels = [] } = useQuery({ queryKey: ['levels'], queryFn: fetchLevels });
@@ -109,6 +126,27 @@ export function BillingWorkspace({ allowBulkGenerate }) {
       classId: listFilters.classId !== 'all' ? listFilters.classId : undefined,
     }),
     enabled: !!scope.academicYearId && periodReady,
+  });
+
+  // Every provisional bill for the current period, regardless of the table's
+  // own status/level/class filters above — the report groups by class itself,
+  // so it needs the full unfiltered set. Fetched lazily (only while the
+  // report modal is open) rather than alongside `bills`, since it's a
+  // separate, heavier "all classes" query most visits to this page never need.
+  const { data: provisionalReportBills = [], isLoading: provisionalReportLoading } = useQuery({
+    queryKey: [
+      'bills', 'provisional-report', scope.academicYearId, billingCycle, scope.termId,
+      monthlyPeriod.month, monthlyPeriod.year,
+    ],
+    queryFn: () => fetchBills({
+      academicYearId: scope.academicYearId,
+      billingCycle,
+      termId: billingCycle === 'TERMLY' ? scope.termId : undefined,
+      periodMonth: billingCycle === 'MONTHLY' ? monthlyPeriod.month : undefined,
+      periodYear: billingCycle === 'MONTHLY' ? monthlyPeriod.year : undefined,
+      status: 'PROVISIONAL',
+    }),
+    enabled: showProvisionalReport && !!scope.academicYearId && periodReady,
   });
 
   // Default to the current year, then (once its terms load) the current term.
@@ -238,9 +276,108 @@ export function BillingWorkspace({ allowBulkGenerate }) {
     };
   }, [classes, levels, academicYears, terms, listFilters.classId, scope.academicYearId, scope.termId]);
 
+  // Scope line for the report header — same "year — term" vs "month year"
+  // split the monthly/termly picker above already draws.
+  const provisionalReportScopeLabel = useMemo(() => {
+    const academicYear = academicYears.find((y) => y.id === scope.academicYearId);
+    if (billingCycle === 'MONTHLY') {
+      const monthName = MONTHS[Number(monthlyPeriod.month) - 1];
+      return [monthName, monthlyPeriod.year].filter(Boolean).join(' ');
+    }
+    const term = terms.find((t) => t.id === scope.termId);
+    return [academicYear?.name, term?.name].filter(Boolean).join(' — ');
+  }, [academicYears, terms, scope.academicYearId, scope.termId, billingCycle, monthlyPeriod]);
+
+  // Sorted by class (level, then class name), then student — matches the
+  // "sorted and filtered by class" report the Bills toolbar button opens.
+  const provisionalReportData = useMemo(() => {
+    const sorted = [...provisionalReportBills].sort((a, b) => {
+      const classA = a.classInfo ? `${a.classInfo.levelName || ''} ${a.classInfo.className || ''}` : '';
+      const classB = b.classInfo ? `${b.classInfo.levelName || ''} ${b.classInfo.className || ''}` : '';
+      return classA.localeCompare(classB) || (a.Student?.fullName || '').localeCompare(b.Student?.fullName || '');
+    });
+
+    const byClassMap = new Map();
+    sorted.forEach((bill) => {
+      const key = provisionalBillClassKey(bill);
+      const entry = byClassMap.get(key) || { key, label: key, count: 0, totalPesewas: 0 };
+      entry.count += 1;
+      entry.totalPesewas += bill.totalPesewas;
+      byClassMap.set(key, entry);
+    });
+
+    return {
+      bills: sorted,
+      byClass: [...byClassMap.values()],
+      totalPesewas: sorted.reduce((sum, b) => sum + b.totalPesewas, 0),
+    };
+  }, [provisionalReportBills]);
+
+  // Search and class filter only narrow the "All provisional bills" listing
+  // itself — the report header's summary stats and "By class" breakdown stay
+  // full-period totals regardless, so they still describe the whole report
+  // even while the listing table is filtered down.
+  const filteredProvisionalReportBills = useMemo(() => {
+    const query = provisionalReportSearch.trim().toLowerCase();
+    return provisionalReportData.bills.filter((b) => {
+      if (provisionalReportClassFilter !== 'all' && provisionalBillClassKey(b) !== provisionalReportClassFilter) return false;
+      if (!query) return true;
+      const name = b.Student?.fullName?.toLowerCase() || '';
+      const studentNumber = b.Student?.studentNumber?.toLowerCase() || '';
+      return name.includes(query) || studentNumber.includes(query);
+    });
+  }, [provisionalReportData.bills, provisionalReportSearch, provisionalReportClassFilter]);
+
+  const filteredProvisionalReportTotalPesewas = useMemo(
+    () => filteredProvisionalReportBills.reduce((sum, b) => sum + b.totalPesewas, 0),
+    [filteredProvisionalReportBills],
+  );
+
   const logoUrl = user?.schoolLogoUrl || null;
   const signatureUrl = user?.schoolHeadteacherSignatureUrl || null;
   const paymentInstructions = user?.schoolPaymentInstructions || null;
+
+  const handleDownloadProvisionalReportPdf = async () => {
+    setExportingProvisionalReportPdf(true);
+    try {
+      const logoDataUrl = await loadImageAsDataUrl(logoUrl);
+      generateProvisionalBillsReportPdf({
+        bills: provisionalReportData.bills,
+        byClass: provisionalReportData.byClass,
+        totalPesewas: provisionalReportData.totalPesewas,
+        schoolName: user?.schoolName,
+        logoDataUrl,
+        scopeLabel: provisionalReportScopeLabel,
+        filenameParts: [provisionalReportScopeLabel],
+      });
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to generate PDF.'));
+    } finally {
+      setExportingProvisionalReportPdf(false);
+    }
+  };
+
+  // Exports just the (possibly search-filtered) listing table — lighter
+  // than handleDownloadProvisionalReportPdf above, which always exports the
+  // full report including the "By class" breakdown.
+  const handleExportProvisionalListPdf = async () => {
+    setExportingProvisionalListPdf(true);
+    try {
+      const logoDataUrl = await loadImageAsDataUrl(logoUrl);
+      generateProvisionalBillsListPdf({
+        bills: filteredProvisionalReportBills,
+        totalPesewas: filteredProvisionalReportTotalPesewas,
+        schoolName: user?.schoolName,
+        logoDataUrl,
+        scopeLabel: provisionalReportScopeLabel,
+        filenameParts: [provisionalReportScopeLabel],
+      });
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to generate PDF.'));
+    } finally {
+      setExportingProvisionalListPdf(false);
+    }
+  };
 
   const handleDownloadClassBillsPdf = async () => {
     setExportingPdf(true);
@@ -250,6 +387,11 @@ export function BillingWorkspace({ allowBulkGenerate }) {
         bills,
         schoolName: user?.schoolName,
         logoDataUrl,
+        schoolAddress: user?.schoolAddress,
+        schoolPhone: user?.schoolPhone,
+        schoolEmail: user?.schoolEmail,
+        brandColor: user?.schoolBrandColor,
+        brandColorSecondary: user?.schoolBrandColorSecondary,
         paymentAccounts,
         ...billDocumentContext,
       });
@@ -282,6 +424,11 @@ export function BillingWorkspace({ allowBulkGenerate }) {
         bills: [singlePreviewBill],
         schoolName: user?.schoolName,
         logoDataUrl,
+        schoolAddress: user?.schoolAddress,
+        schoolPhone: user?.schoolPhone,
+        schoolEmail: user?.schoolEmail,
+        brandColor: user?.schoolBrandColor,
+        brandColorSecondary: user?.schoolBrandColorSecondary,
         paymentAccounts,
         ...singlePreviewContext,
       });
@@ -351,6 +498,21 @@ export function BillingWorkspace({ allowBulkGenerate }) {
     },
   });
 
+  // Bills are also emailed automatically right when they're confirmed (see
+  // backend financials/service.js#notifyBillConfirmed) — this is the manual
+  // resend/backfill path, for bills confirmed before that existed or a
+  // parent email added afterward.
+  const emailBillsMutation = useMutation({
+    mutationFn: emailBills,
+    onSuccess: (result) => {
+      const failedSuffix = result.email.failed > 0 ? `, ${result.email.failed} failed` : '';
+      toast.success(`Emailed ${result.email.sent} of ${result.email.attempted} parent(s)${failedSuffix} across ${result.billsEmailed} bill(s).`);
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err, 'Failed to email bills.'));
+    },
+  });
+
   const addItemMutation = useMutation({
     mutationFn: ({ billId, feeTypeId, amountPesewas }) => addBillItem(billId, { feeTypeId, amountPesewas }),
     onSuccess: () => {
@@ -398,10 +560,36 @@ export function BillingWorkspace({ allowBulkGenerate }) {
       feeTypeIds: generateForm.feeTypeIds,
     };
 
-  const canGenerate = periodReady && generateForm.targetIds.length > 0 && generateForm.feeTypeIds.length > 0
+  const readyToPreview = periodReady && generateForm.targetIds.length > 0 && generateForm.feeTypeIds.length > 0
     && (billingCycle === 'TERMLY'
       ? !!scope.academicYearId
       : monthlyCoverage.isCovered(Number(monthlyPeriod.year), Number(monthlyPeriod.month)));
+
+  // Dry-runs the same request generateMutation would send, purely to check
+  // whether every targeted student already has a CONFIRMED bill for this
+  // period (previewBillGeneration's ALREADY_CONFIRMED status) — a confirmed
+  // bill can't be added to by this flow (it's locked, see the page's own
+  // subhead), so if that's true for the whole selection there's nothing a
+  // real generate call could do. A student not yet billed, still on a
+  // PROVISIONAL bill, or newly added to the target scope shows up as
+  // something other than ALREADY_CONFIRMED and lets generation through.
+  const { data: generatePreview } = useQuery({
+    queryKey: [
+      'bills', 'generation-preview', billingCycle,
+      billingCycle === 'MONTHLY' ? monthlyPeriod.month : scope.termId,
+      billingCycle === 'MONTHLY' ? monthlyPeriod.year : scope.academicYearId,
+      generateForm.targetType, generateForm.targetIds, generateForm.feeTypeIds,
+    ],
+    queryFn: () => previewBillGeneration(generatePayload),
+    enabled: readyToPreview,
+  });
+
+  const nothingNewToGenerate = !!generatePreview
+    && generatePreview.students.length > 0
+    && generatePreview.toBillCount === 0
+    && generatePreview.alreadyConfirmedCount === generatePreview.students.length;
+
+  const canGenerate = readyToPreview && !nothingNewToGenerate;
 
   const handleGenerate = (e) => {
     e.preventDefault();
@@ -415,8 +603,12 @@ export function BillingWorkspace({ allowBulkGenerate }) {
 
   const confirmAnalytics = useMemo(() => {
     if (!confirmRequest) return null;
-    const idSet = new Set(confirmRequest.billIds);
-    const targetBills = bills.filter((b) => idSet.has(b.id));
+    // billIds can come from the main table (`bills`) or the Provisional
+    // Bills Report's own independent query (`provisionalReportBills`, not
+    // scoped to the main table's level/class/status filters) — look up
+    // across both so the summary below is accurate regardless of source.
+    const billsById = new Map([...bills, ...provisionalReportBills].map((b) => [b.id, b]));
+    const targetBills = confirmRequest.billIds.map((id) => billsById.get(id)).filter(Boolean);
 
     const totalPesewas = targetBills.reduce((sum, b) => sum + b.totalPesewas, 0);
     const byFeeType = new Map();
@@ -456,7 +648,7 @@ export function BillingWorkspace({ allowBulkGenerate }) {
       byFeeType: [...byFeeType.entries()].sort((a, b) => b[1] - a[1]),
       byClass: [...byClass.entries()].sort((a, b) => b[1].totalPesewas - a[1].totalPesewas),
     };
-  }, [confirmRequest, bills]);
+  }, [confirmRequest, bills, provisionalReportBills]);
 
   const billStats = useMemo(() => {
     const totalPesewas = filteredBills.reduce((sum, b) => sum + b.totalPesewas, 0);
@@ -491,18 +683,15 @@ export function BillingWorkspace({ allowBulkGenerate }) {
     ? classes.filter((c) => c.feeBillingCycle === 'MONTHLY')
     : classes;
   const targetOptions = generateForm.targetType === 'LEVEL' ? levels : cycleFilteredClasses;
-
-  const HeroIcon = allowBulkGenerate ? FeesIcon : ReceiptIcon;
+  const HeaderIcon = allowBulkGenerate ? FeesIcon : ReceiptIcon;
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <HeroIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><HeaderIcon /></span>
+        <div className="page-header-text">
           <h2>{allowBulkGenerate ? 'Billing' : 'View bills'}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             {allowBulkGenerate
               ? 'Generate termly bills for one or more levels, classes, or an individual student, then confirm them to '
                 + 'post to student ledgers. A provisional bill can still be edited; confirming locks it in and makes '
@@ -511,6 +700,15 @@ export function BillingWorkspace({ allowBulkGenerate }) {
                 + 'A provisional bill can still be edited; confirming locks it in and makes it visible to the parent.'}
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
@@ -663,6 +861,17 @@ export function BillingWorkspace({ allowBulkGenerate }) {
               </PageCard.Body>
 
               <PageCard.Footer>
+                {generateMutation.isPending ? (
+                  <div className="footer-hint-card">
+                    <InfoIcon />
+                    <p>Bills are being generated — this might take a moment to complete.</p>
+                  </div>
+                ) : nothingNewToGenerate ? (
+                  <div className="footer-hint-card">
+                    <InfoIcon />
+                    <p>Bills for this period are already generated and confirmed for everyone selected.</p>
+                  </div>
+                ) : null}
                 <div className="modal-actions" style={{ marginLeft: 'auto' }}>
                   <button type="submit" disabled={generateMutation.isPending || !canGenerate}>
                     {generateMutation.isPending ? 'Generating…' : 'Generate provisional bills'}
@@ -712,13 +921,13 @@ export function BillingWorkspace({ allowBulkGenerate }) {
               value={listFilters.search}
               onChange={(e) => setListFilters((prev) => ({ ...prev, search: e.target.value }))}
             />
-            <select value={listFilters.levelId} onChange={(e) => handleLevelFilterChange(e.target.value)}>
+            <select className="class-level-select" value={listFilters.levelId} onChange={(e) => handleLevelFilterChange(e.target.value)}>
               <option value="all">All levels</option>
               {levels.map((level) => (
                 <option key={level.id} value={level.id}>{level.name}</option>
               ))}
             </select>
-            <select value={listFilters.classId} onChange={(e) => setListFilters((prev) => ({ ...prev, classId: e.target.value }))}>
+            <select className="class-level-select" value={listFilters.classId} onChange={(e) => setListFilters((prev) => ({ ...prev, classId: e.target.value }))}>
               <option value="all">All classes</option>
               {classFilterOptions.map((klass) => (
                 <option key={klass.id} value={klass.id}>{klass.name}</option>
@@ -735,11 +944,18 @@ export function BillingWorkspace({ allowBulkGenerate }) {
             {(
               (listFilters.classId !== 'all' && bills.length > 0)
               || (allowBulkGenerate && (selectedBillIds.length > 0 || provisionalVisibleIds.length > 0))
+              || (allowBulkGenerate && scope.academicYearId && periodReady)
+              || (!allowBulkGenerate && filteredBills.length > 0)
             ) && (
               <div className="table-toolbar-actions">
                 {listFilters.classId !== 'all' && bills.length > 0 && (
                   <button type="button" onClick={() => setShowBillPreview(true)}>
                     Preview class bills
+                  </button>
+                )}
+                {allowBulkGenerate && scope.academicYearId && periodReady && (
+                  <button type="button" onClick={() => setShowProvisionalReport(true)}>
+                    Provisional bills report
                   </button>
                 )}
                 {allowBulkGenerate && selectedBillIds.length > 0 && (
@@ -750,6 +966,15 @@ export function BillingWorkspace({ allowBulkGenerate }) {
                 {allowBulkGenerate && provisionalVisibleIds.length > 0 && (
                   <button type="button" onClick={() => setConfirmRequest({ billIds: provisionalVisibleIds })}>
                     Confirm all ({provisionalVisibleIds.length})
+                  </button>
+                )}
+                {!allowBulkGenerate && filteredBills.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => emailBillsMutation.mutate(filteredBills.map((b) => b.id))}
+                    disabled={emailBillsMutation.isPending}
+                  >
+                    {emailBillsMutation.isPending ? 'Emailing…' : `Email bills to parents (${filteredBills.length})`}
                   </button>
                 )}
               </div>
@@ -938,51 +1163,78 @@ export function BillingWorkspace({ allowBulkGenerate }) {
           >
             <p>
               Confirming posts these bills to each student&apos;s ledger. This can&apos;t be undone from here.
+              Bills will be sent directly to parents by email as soon as they&apos;re confirmed.
             </p>
 
-            <div className="ledger-list">
-              <div className="ledger-row">
-                <span className="cell-muted">Total to post</span>
-                <strong>{formatGHS(confirmAnalytics.totalPesewas)}</strong>
-              </div>
-              {confirmAnalytics.arrearsPesewas > 0 && (
-                <div className="ledger-row">
-                  <span className="cell-muted">Includes arrears carried forward</span>
-                  <span>{formatGHS(confirmAnalytics.arrearsPesewas)}</span>
-                </div>
-              )}
-              {confirmAnalytics.discountPesewas < 0 && (
-                <div className="ledger-row">
-                  <span className="cell-muted">Includes discounts (sibling / individual)</span>
-                  <span>{formatGHS(confirmAnalytics.discountPesewas)}</span>
-                </div>
-              )}
+            <div className="table-scroll">
+              <table>
+                <tbody>
+                  <tr>
+                    <td className="cell-muted">Total to post</td>
+                    <td className="cell-amount"><strong>{formatGHS(confirmAnalytics.totalPesewas)}</strong></td>
+                  </tr>
+                  {confirmAnalytics.arrearsPesewas > 0 && (
+                    <tr>
+                      <td className="cell-muted">Includes arrears carried forward</td>
+                      <td className="cell-amount">{formatGHS(confirmAnalytics.arrearsPesewas)}</td>
+                    </tr>
+                  )}
+                  {confirmAnalytics.discountPesewas < 0 && (
+                    <tr>
+                      <td className="cell-muted">Includes discounts (sibling / individual)</td>
+                      <td className="cell-amount">{formatGHS(confirmAnalytics.discountPesewas)}</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
 
             {confirmAnalytics.byFeeType.length > 0 && (
               <>
-                <h4>By fee item</h4>
-                <div className="ledger-list">
-                  {confirmAnalytics.byFeeType.map(([name, amountPesewas]) => (
-                    <div key={name} className="ledger-row">
-                      <span>{name}</span>
-                      <span>{formatGHS(amountPesewas)}</span>
-                    </div>
-                  ))}
+                <h4 className="table-section-heading">By fee item</h4>
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Fee item</th>
+                        <th className="cell-amount">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {confirmAnalytics.byFeeType.map(([name, amountPesewas]) => (
+                        <tr key={name}>
+                          <td>{name}</td>
+                          <td className="cell-amount">{formatGHS(amountPesewas)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </>
             )}
 
             {confirmAnalytics.byClass.length > 0 && (
               <>
-                <h4>By level / class</h4>
-                <div className="ledger-list">
-                  {confirmAnalytics.byClass.map(([name, entry]) => (
-                    <div key={name} className="ledger-row">
-                      <span>{name} <span className="cell-muted">({entry.count})</span></span>
-                      <span>{formatGHS(entry.totalPesewas)}</span>
-                    </div>
-                  ))}
+                <h4 className="table-section-heading">By level / class</h4>
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Class</th>
+                        <th className="cell-amount">Bills</th>
+                        <th className="cell-amount">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {confirmAnalytics.byClass.map(([name, entry]) => (
+                        <tr key={name}>
+                          <td>{name}</td>
+                          <td className="cell-amount">{entry.count}</td>
+                          <td className="cell-amount">{formatGHS(entry.totalPesewas)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </>
             )}
@@ -1034,6 +1286,8 @@ export function BillingWorkspace({ allowBulkGenerate }) {
                 schoolAddress={user?.schoolAddress}
                 schoolPhone={user?.schoolPhone}
                 schoolEmail={user?.schoolEmail}
+                brandColor={user?.schoolBrandColor}
+                brandColorSecondary={user?.schoolBrandColorSecondary}
                 levelName={billDocumentContext.levelName}
                 className={billDocumentContext.className}
                 academicYearName={billDocumentContext.academicYearName}
@@ -1044,6 +1298,43 @@ export function BillingWorkspace({ allowBulkGenerate }) {
               />
             ))}
           </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={showProvisionalReport}
+        onClose={() => {
+          setShowProvisionalReport(false);
+          setProvisionalReportSearch('');
+          setProvisionalReportClassFilter('all');
+        }}
+        title="Provisional bills report"
+        wide
+        top
+      >
+        {provisionalReportLoading ? (
+          <p className="cell-muted">Loading provisional bills…</p>
+        ) : (
+          <ProvisionalBillsReportDocument
+            bills={provisionalReportData.bills}
+            byClass={provisionalReportData.byClass}
+            totalPesewas={provisionalReportData.totalPesewas}
+            schoolName={user?.schoolName}
+            logoSrc={logoUrl}
+            scopeLabel={provisionalReportScopeLabel}
+            listBills={filteredProvisionalReportBills}
+            search={provisionalReportSearch}
+            onSearchChange={setProvisionalReportSearch}
+            classFilter={provisionalReportClassFilter}
+            onClassFilterChange={setProvisionalReportClassFilter}
+            onExport={handleExportProvisionalListPdf}
+            exporting={exportingProvisionalListPdf}
+            onPrint={handlePrint}
+            onDownload={handleDownloadProvisionalReportPdf}
+            exportingReport={exportingProvisionalReportPdf}
+            onConfirmBills={(billIds) => setConfirmRequest({ billIds })}
+            confirmPending={confirmBatchMutation.isPending}
+          />
         )}
       </Modal>
 
@@ -1091,6 +1382,8 @@ export function BillingWorkspace({ allowBulkGenerate }) {
                 schoolAddress={user?.schoolAddress}
                 schoolPhone={user?.schoolPhone}
                 schoolEmail={user?.schoolEmail}
+                brandColor={user?.schoolBrandColor}
+                brandColorSecondary={user?.schoolBrandColorSecondary}
                 levelName={singlePreviewContext.levelName}
                 className={singlePreviewContext.className}
                 academicYearName={singlePreviewContext.academicYearName}

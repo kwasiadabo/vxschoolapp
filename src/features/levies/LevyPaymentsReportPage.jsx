@@ -8,8 +8,9 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { ClipboardCheckIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
+import { ChevronIcon, ClipboardCheckIcon } from '../../app/AppLayout';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyRange = {
@@ -24,6 +25,7 @@ function printReport() {
 }
 
 export function LevyPaymentsReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
 
@@ -78,18 +80,25 @@ export function LevyPaymentsReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ClipboardCheckIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ClipboardCheckIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Levy Collections Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Generate a printable, downloadable PDF report of levy payments collected over a date range,
             optionally scoped to one levy or class. Useful for reconciling a single levy&apos;s collections
             separately from regular school fees.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -97,18 +106,16 @@ export function LevyPaymentsReportPage() {
           <div className="fee-amount-scope-row">
             <div className="form-field">
               <label htmlFor="levy-payments-report-from">From</label>
-              <input
+              <DatePicker
                 id="levy-payments-report-from"
-                type="date"
                 value={range.from}
                 onChange={(e) => setRange({ ...range, from: e.target.value })}
               />
             </div>
             <div className="form-field">
               <label htmlFor="levy-payments-report-to">To</label>
-              <input
+              <DatePicker
                 id="levy-payments-report-to"
-                type="date"
                 value={range.to}
                 onChange={(e) => setRange({ ...range, to: e.target.value })}
               />

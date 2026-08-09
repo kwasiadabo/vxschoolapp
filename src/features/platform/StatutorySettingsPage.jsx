@@ -5,8 +5,9 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { SetupIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, SetupIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -19,6 +20,7 @@ const emptyBandRow = () => ({ upToPesewas: '', ratePercent: '' });
 // already computed under the old rate; every school's read-only view
 // (payroll/StatutorySettingsPage.jsx) simply reflects whatever is latest.
 export function PlatformStatutorySettingsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
   const { data, isLoading, isError, error } = useQuery({
@@ -88,19 +90,26 @@ export function PlatformStatutorySettingsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <SetupIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><SetupIcon /></span>
+        <div className="page-header-text">
           <h2>Statutory Settings</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             SSNIT contribution rates and PAYE income tax bands — platform-wide, national numbers shared by every
             school&apos;s payroll. Saving a change here creates a new version effective from a chosen date;
             already-paid payroll runs keep whatever rate was active when they ran. Every school sees this same read-only
             page under Payroll → Statutory Settings.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? <p>Loading…</p> : isError ? (
@@ -146,9 +155,8 @@ export function PlatformStatutorySettingsPage() {
                   </div>
                   <div className="form-field">
                     <label htmlFor="ssnit-effective">Effective from</label>
-                    <input
+                    <DatePicker
                       id="ssnit-effective"
-                      type="date"
                       value={ssnitForm.effectiveFrom}
                       onChange={(e) => setSsnitForm({ ...ssnitForm, effectiveFrom: e.target.value })}
                       required
@@ -209,9 +217,8 @@ export function PlatformStatutorySettingsPage() {
                 <form className="modal-form" onSubmit={handleBandsSubmit}>
                   <div className="form-field">
                     <label htmlFor="bands-effective">Effective from</label>
-                    <input
+                    <DatePicker
                       id="bands-effective"
-                      type="date"
                       value={bandEffectiveFrom}
                       onChange={(e) => setBandEffectiveFrom(e.target.value)}
                       required

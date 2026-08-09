@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchStudents } from './api';
 import { fetchClasses } from '../academic/api';
-import { DirectoryIcon, EyeIcon } from '../../app/AppLayout';
+import { EyeIcon, IdCardIcon, DirectoryIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { StudentIdCardModal } from './StudentIdCardModal';
 
 const STATUS_LABELS = {
   ACTIVE: 'Active',
@@ -27,7 +28,9 @@ function classLabel(assignment) {
 }
 
 export function DirectoryPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [filters, setFilters] = useState(emptyFilters);
+  const [idCardStudent, setIdCardStudent] = useState(null);
 
   const { data: students = [], isLoading } = useQuery({
     queryKey: ['students'],
@@ -59,17 +62,24 @@ export function DirectoryPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <DirectoryIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><DirectoryIcon /></span>
+        <div className="page-header-text">
           <h2>Directory</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every student at the school in one searchable list — filter by status or class, and open a
             student&apos;s full profile from here.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -87,7 +97,7 @@ export function DirectoryPage() {
                 <option key={value} value={value}>{label}</option>
               ))}
             </select>
-            <select value={filters.classId} onChange={(e) => setFilters({ ...filters, classId: e.target.value })}>
+            <select className="class-level-select" value={filters.classId} onChange={(e) => setFilters({ ...filters, classId: e.target.value })}>
               <option value="all">All classes</option>
               {classes.map((klass) => (
                 <option key={klass.id} value={klass.id}>{klass.name}</option>
@@ -129,7 +139,11 @@ export function DirectoryPage() {
                       <td className="cell-muted">{student.studentNumber}</td>
                       <td>{student.fullName}</td>
                       <td>{classLabel(student.currentClassAssignment)}</td>
-                      <td><span className={`badge badge-stage-${student.admissionStage.toLowerCase()}`}>{ADMISSION_STAGE_LABELS[student.admissionStage]}</span></td>
+                      <td>
+                        {student.status === 'ACTIVE' && (
+                          <span className={`badge badge-stage-${student.admissionStage.toLowerCase()}`}>{ADMISSION_STAGE_LABELS[student.admissionStage]}</span>
+                        )}
+                      </td>
                       <td><span className={`badge badge-status-${student.status.toLowerCase()}`}>{STATUS_LABELS[student.status]}</span></td>
                       <td>
                         <div className="row-actions">
@@ -141,6 +155,15 @@ export function DirectoryPage() {
                           >
                             <EyeIcon />
                           </Link>
+                          <button
+                            type="button"
+                            className="row-icon-btn"
+                            onClick={() => setIdCardStudent(student)}
+                            aria-label={`View ID card for ${student.fullName}`}
+                            title="ID card"
+                          >
+                            <IdCardIcon />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -156,6 +179,8 @@ export function DirectoryPage() {
           )}
         </PageCard.Body>
       </PageCard>
+
+      <StudentIdCardModal student={idCardStudent} onClose={() => setIdCardStudent(null)} />
     </div>
   );
 }

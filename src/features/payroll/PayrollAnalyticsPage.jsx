@@ -7,7 +7,8 @@ import {
 import { fetchPayrollAnalytics, fetchPayrollRuns } from './api';
 import { MultiSelect } from '../../components/MultiSelect';
 import { useTheme } from '../../store/ThemeContext';
-import { PeopleChartIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
+import { ChevronIcon, PeopleChartIcon } from '../../app/AppLayout';
 
 // Same validated palette + theme wiring as Expense/Payment/Bill analytics —
 // reused verbatim per the dataviz skill: one system, not a new one per page.
@@ -66,6 +67,7 @@ function PercentTooltip({ active, payload, label }) {
 // periods (arbitrary subset) — the picker takes precedence when non-empty,
 // mirrored server-side in payroll/service.js#getPayrollAnalytics.
 export function PayrollAnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -109,26 +111,32 @@ export function PayrollAnalyticsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PeopleChartIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PeopleChartIcon /></span>
+        <div className="page-header-text">
           <h2>Payroll Analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Cost and headcount trends across payroll runs — gross vs net pay, allowances vs deductions, statutory
             deductions, and cost by position/staff type. Choose a date range to see how payroll cost is trending over
             time, not just for the most recent run.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="payroll-analytics-from">From</label>
-          <input
+          <DatePicker
             id="payroll-analytics-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
             disabled={selectedRunIds.length > 0}
@@ -136,9 +144,8 @@ export function PayrollAnalyticsPage() {
         </div>
         <div className="form-field">
           <label htmlFor="payroll-analytics-to">To</label>
-          <input
+          <DatePicker
             id="payroll-analytics-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
             disabled={selectedRunIds.length > 0}

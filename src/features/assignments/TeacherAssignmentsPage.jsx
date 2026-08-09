@@ -15,12 +15,13 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { AssignmentIcon, TrashIcon } from '../../app/AppLayout';
+import { TrashIcon, AssignmentIcon, ChevronIcon } from '../../app/AppLayout';
 
 const emptyClassTeacherForm = { classId: '', staffId: '' };
 const emptySubjectTeacherForm = { classId: '', subjectId: '', staffId: '' };
 
 export function TeacherAssignmentsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -155,17 +156,24 @@ export function TeacherAssignmentsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AssignmentIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AssignmentIcon /></span>
+        <div className="page-header-text">
           <h2>Class Teacher/Subject Teacher Assignment</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Assign a class teacher to each class, and a subject teacher to each subject within a class —
             both drive who shows up across attendance, assessment, and reporting for that class or subject.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="import-section-card assignment-card">

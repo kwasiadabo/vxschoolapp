@@ -4,8 +4,8 @@ import { Link, useParams } from 'react-router-dom';
 import { fetchChildren, fetchChildDailyActivities } from './api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { formatDate } from '../../lib/formatDate';
-import { PuzzleIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, DiaryIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -18,6 +18,7 @@ const RATING_LABELS = {
 };
 
 export function ChildActivitiesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
 
   const [academicYearId, setAcademicYearId] = useState('');
@@ -59,17 +60,24 @@ export function ChildActivitiesPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PuzzleIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><DiaryIcon /></span>
+        <div className="page-header-text">
           <h2>Daily Activities — {child?.fullName || ''}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             What {child?.fullName?.split(' ')[0] || 'your child'} got up to each day at creche. Pick a term below to see
             the rating and any note the teacher left, activity by activity, day by day.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">

@@ -7,7 +7,7 @@ import {
 import { fetchMyExamAnalytics } from './api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { useTheme } from '../../store/ThemeContext';
-import { UserChartIcon } from '../../app/AppLayout';
+import { ChevronIcon, UserChartIcon } from '../../app/AppLayout';
 
 // Same validated categorical/chrome palette as every other analytics page —
 // one system across the app, not a new one per page.
@@ -44,6 +44,7 @@ function ChartTooltip({ active, payload, label }) {
 // whole-school version) but pre-scoped server-side to just the class+subject
 // pairs the caller is assigned to teach — see assessment/service.js#getMyExamAnalytics.
 export function MyExamAnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -113,17 +114,24 @@ export function MyExamAnalyticsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <UserChartIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><UserChartIcon /></span>
+        <div className="page-header-text">
           <h2>My Exam Analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Performance across the classes and subjects you teach — averages, pass rates, and trends. See your average
             score by class and by subject, plus grade distribution, score distribution, and the trend across the year.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">

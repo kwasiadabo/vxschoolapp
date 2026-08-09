@@ -6,8 +6,9 @@ import { fetchSalaryStructure, setSalaryStructure } from './api';
 import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { PayrollIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
+import { ChevronIcon, PayrollIcon } from '../../app/AppLayout';
 
 const emptyComponent = { name: '', componentType: 'ALLOWANCE', calcMethod: 'FIXED', amountPesewas: '', percent: '', taxable: true };
 
@@ -15,6 +16,7 @@ const emptyComponent = { name: '', componentType: 'ALLOWANCE', calcMethod: 'FIXE
 // payroll/routes.js). Setting a new structure here deactivates whatever was
 // active before; the old one stays in history for past payroll runs.
 export function StaffSalaryPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
   const [staffId, setStaffId] = useState('');
@@ -85,18 +87,25 @@ export function StaffSalaryPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PayrollIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PayrollIcon /></span>
+        <div className="page-header-text">
           <h2>Staff Salary</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Set each staff member&apos;s basic salary plus any allowances or other deductions — this is what a payroll
             run computes from. A change here only affects payroll runs created after it &mdash; runs already in
             progress keep the figures they started with.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -131,9 +140,8 @@ export function StaffSalaryPage() {
                 </div>
                 <div className="form-field">
                   <label htmlFor="salary-effective-date">Effective date</label>
-                  <input
+                  <DatePicker
                     id="salary-effective-date"
-                    type="date"
                     value={effectiveDate}
                     onChange={(e) => setEffectiveDate(e.target.value)}
                     required

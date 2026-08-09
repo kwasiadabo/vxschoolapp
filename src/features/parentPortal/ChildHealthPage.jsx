@@ -3,12 +3,14 @@ import { Link, useParams } from 'react-router-dom';
 import { fetchChildren, fetchChildSickBayVisits, fetchChildMedicationLogs } from './api';
 import { OUTCOME_LABELS } from '../health/constants';
 import { formatDateTime } from '../../lib/formatDate';
-import { HealthIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { useState } from 'react';
+import { ChevronIcon, HealthIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
 export function ChildHealthPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
 
   const { data: children = EMPTY_ARRAY } = useQuery({ queryKey: ['parent-children'], queryFn: fetchChildren });
@@ -28,16 +30,21 @@ export function ChildHealthPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <HealthIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><HealthIcon /></span>
+        <div className="page-header-text">
           <h2>Health — {child?.fullName || ''}</h2>
-          <p className="dashboard-subhead">
-            Every sick bay visit logged for {child?.fullName || 'your child'}, most recent first.
-          </p>
+          <p className="page-subhead">Every sick bay visit logged for {child?.fullName || 'your child'}, most recent first.</p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

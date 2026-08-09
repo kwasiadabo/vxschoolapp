@@ -4,15 +4,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchAcademicYears, fetchClasses } from '../academic/api';
 import { fetchClassAssignments, graduateStudents } from './api';
 import { Modal } from '../../components/Modal';
+import { SearchableSelect } from '../../components/SearchableSelect';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { GraduationIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
+import { ChevronIcon, GraduationIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
 export function GraduationPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -23,6 +26,10 @@ export function GraduationPage() {
   const [graduationDate, setGraduationDate] = useState('');
 
   const { data: academicYears = EMPTY_ARRAY } = useQuery({ queryKey: ['academic-years'], queryFn: fetchAcademicYears });
+  const academicYearOptions = useMemo(
+    () => academicYears.map((y) => ({ value: y.id, label: y.name })),
+    [academicYears],
+  );
 
   useEffect(() => {
     if (!academicYearId && academicYears.length > 0) {
@@ -98,34 +105,45 @@ export function GraduationPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <GraduationIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><GraduationIcon /></span>
+        <div className="page-header-text">
           <h2>Graduation</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             JHS 3 students — whichever class(es) are flagged as the graduating class in Classes settings. Select who
             actually graduated and pick the effective date; graduating a student sets their status and removes them
             from the active roster.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
         <PageCard.Header>
-          <div className="table-toolbar">
-            <label className="form-field-inline-label">
-              Academic year
-              <select value={academicYearId} onChange={(e) => setAcademicYearId(e.target.value)}>
-                {academicYears.map((y) => (
-                  <option key={y.id} value={y.id}>{y.name}</option>
-                ))}
-              </select>
-            </label>
-            <button type="button" onClick={openDateModal} disabled={selectedIds.length === 0}>
-              Graduate selected ({selectedIds.length})
-            </button>
+          <div className="table-toolbar" style={{ width: '100%' }}>
+            <div className="form-field-inline-label">
+              <span id="graduation-academic-year-label">Academic year</span>
+              <SearchableSelect
+                options={academicYearOptions}
+                value={academicYearId}
+                onChange={setAcademicYearId}
+                placeholder="Select academic year"
+                ariaLabelledBy="graduation-academic-year-label"
+              />
+            </div>
+            <div className="table-toolbar-actions">
+              <button type="button" onClick={openDateModal} disabled={selectedIds.length === 0}>
+                Graduate selected ({selectedIds.length})
+              </button>
+            </div>
           </div>
         </PageCard.Header>
 
@@ -177,9 +195,8 @@ export function GraduationPage() {
           <p>Graduating {selectedIds.length} student{selectedIds.length === 1 ? '' : 's'}.</p>
           <div className="form-field">
             <label htmlFor="graduation-date">Graduation date</label>
-            <input
+            <DatePicker
               id="graduation-date"
-              type="date"
               value={graduationDate}
               onChange={(e) => setGraduationDate(e.target.value)}
               disabled={graduateMutation.isPending}

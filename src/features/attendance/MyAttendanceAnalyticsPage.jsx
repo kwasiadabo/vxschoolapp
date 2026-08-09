@@ -8,7 +8,7 @@ import { fetchMyAttendanceAnalytics, fetchMyClasses } from './api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
-import { UserCheckIcon } from '../../app/AppLayout';
+import { ChevronIcon, UserCheckIcon } from '../../app/AppLayout';
 
 // Same validated categorical/chrome palette as every other analytics page —
 // one system across the app, not a new one per page.
@@ -80,6 +80,7 @@ function groupDailyByWeek(dailyTrend) {
 // whole-school version) but pre-scoped server-side to just the classes the
 // caller is the class teacher for — see attendance/service.js#getMyAttendanceAnalytics.
 export function MyAttendanceAnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -146,18 +147,25 @@ export function MyAttendanceAnalyticsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <UserCheckIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><UserCheckIcon /></span>
+        <div className="page-header-text">
           <h2>My Attendance Analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Attendance rates for the classes you&apos;re the class teacher for, across all of them or narrowed to a
             single one — trends by day, weekday, and class. Only classes you teach are ever shown here, unlike the
             school-wide analytics.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
@@ -228,6 +236,10 @@ export function MyAttendanceAnalyticsPage() {
               <p className="dashboard-card-main">{s.presentCount}</p>
             </div>
             <div className="dashboard-card">
+              <span className="dashboard-card-label">Late</span>
+              <p className="dashboard-card-main">{s.lateCount}</p>
+            </div>
+            <div className="dashboard-card">
               <span className="dashboard-card-label">Absent</span>
               <p className="dashboard-card-main">{s.absentCount}</p>
             </div>
@@ -279,7 +291,7 @@ export function MyAttendanceAnalyticsPage() {
                     </ResponsiveContainer>
                     <table className="chart-data-table">
                       <thead>
-                        <tr><th>Class</th><th>Students</th><th>Present</th><th>Absent</th><th>Rate</th></tr>
+                        <tr><th>Class</th><th>Students</th><th>Present</th><th>Late</th><th>Absent</th><th>Rate</th></tr>
                       </thead>
                       <tbody>
                         {(analytics.byClass || []).map((c) => (
@@ -287,6 +299,7 @@ export function MyAttendanceAnalyticsPage() {
                             <td>{c.name}{c.levelName ? ` (${c.levelName})` : ''}</td>
                             <td>{c.studentCount}</td>
                             <td>{c.presentCount}</td>
+                            <td>{c.lateCount}</td>
                             <td>{c.absentCount}</td>
                             <td>{c.attendanceRatePercent}%</td>
                           </tr>

@@ -8,7 +8,8 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { CashIcon } from '../../app/AppLayout';
+import { CashIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyRange = { from: today(), to: today(), expenseItemId: 'all' };
@@ -22,6 +23,7 @@ function printReport() {
 }
 
 export function PettyCashReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
 
@@ -78,35 +80,40 @@ export function PettyCashReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <CashIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><CashIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Petty Cash Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Generate a printable, downloadable PDF report of petty cash disbursements over a date range, optionally
             scoped to one category. Voided vouchers are excluded — this reflects what was actually spent, useful for
             reconciling the float&apos;s balance against its receipts.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="petty-cash-report-from">From</label>
-          <input
+          <DatePicker
             id="petty-cash-report-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="petty-cash-report-to">To</label>
-          <input
+          <DatePicker
             id="petty-cash-report-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

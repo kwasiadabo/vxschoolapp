@@ -5,9 +5,10 @@ import {
   AreaChart, Area,
 } from 'recharts';
 import { fetchPaymentAnalytics } from './api';
+import { DatePicker } from '../../components/DatePicker';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
-import { PieChartIcon } from '../../app/AppLayout';
+import { ChevronIcon, PieChartIcon } from '../../app/AppLayout';
 
 // Same validated palette + theme wiring as Bill analytics (BillAnalyticsPage.jsx)
 // — reused verbatim rather than re-picked, per the dataviz skill: one system,
@@ -51,6 +52,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export function PaymentAnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -95,35 +97,40 @@ export function PaymentAnalyticsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PieChartIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PieChartIcon /></span>
+        <div className="page-header-text">
           <h2>Payment Analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Collection volume, method mix, class breakdown, and trends for fee payments over a date range. Use the
             method mix to see how much comes in by cash versus mobile money or bank transfer, and the trend chart to
             spot collection spikes around bill due dates.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="payment-analytics-from">From</label>
-          <input
+          <DatePicker
             id="payment-analytics-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="payment-analytics-to">To</label>
-          <input
+          <DatePicker
             id="payment-analytics-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

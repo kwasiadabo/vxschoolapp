@@ -3,14 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { fetchIssues } from './api';
 import { formatDate } from '../../lib/formatDate';
-import { IssueIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, IssueIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
 const STATUS_LABELS = { OPEN: 'Open', RESOLVED: 'Resolved' };
 
 export function IssuesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const navigate = useNavigate();
   const [status, setStatus] = useState('OPEN');
 
@@ -21,17 +22,24 @@ export function IssuesPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <IssueIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><IssueIcon /></span>
+        <div className="page-header-text">
           <h2>Issues</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Concerns raised by parents through the parent portal. Switch between Open, Resolved, and All below; an
             "Awaiting reply" badge means the parent&apos;s last message hasn&apos;t been answered yet.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

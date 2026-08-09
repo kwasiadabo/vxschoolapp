@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchDailyOverview } from './api';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { EyeIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, EyeIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -27,6 +28,7 @@ function today() {
 // by design, not a per-student roster; AttendanceRegisterPage/
 // AttendanceReportPage already cover the per-student drill-down.
 export function DailyAttendanceOverviewPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [date, setDate] = useState(today());
   const [levelId, setLevelId] = useState('all');
   const [classId, setClassId] = useState('all');
@@ -66,30 +68,39 @@ export function DailyAttendanceOverviewPage() {
   const totals = useMemo(() => {
     const totalStudents = filteredClasses.reduce((sum, c) => sum + c.totalStudents, 0);
     const totalPresent = filteredClasses.reduce((sum, c) => sum + c.present, 0);
+    const totalLate = filteredClasses.reduce((sum, c) => sum + c.late, 0);
     const totalAbsent = filteredClasses.reduce((sum, c) => sum + c.absent, 0);
     return {
       totalClasses: filteredClasses.length,
       classesMarked: filteredClasses.filter((c) => c.status !== 'NOT_MARKED').length,
       totalPresent,
+      totalLate,
       totalAbsent,
-      totalUnmarked: totalStudents - totalPresent - totalAbsent,
+      totalUnmarked: totalStudents - totalPresent - totalLate - totalAbsent,
       attendanceRatePercent: totalStudents > 0 ? Math.round((totalPresent / totalStudents) * 100) : 0,
     };
   }, [filteredClasses]);
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <EyeIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><EyeIcon /></span>
+        <div className="page-header-text">
           <h2>Daily Attendance Overview</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every class&apos;s register status for one day, its present/absent list, and the school-wide total. Narrow
             to a level or class to see just its own totals instead of the whole school&apos;s.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -97,9 +108,8 @@ export function DailyAttendanceOverviewPage() {
           <div className="fee-amount-scope-row">
             <div className="form-field">
               <label htmlFor="daily-overview-date">Date</label>
-              <input
+              <DatePicker
                 id="daily-overview-date"
-                type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 max={today()}
@@ -156,6 +166,10 @@ export function DailyAttendanceOverviewPage() {
                   <span className="report-stat-value">{totals.totalPresent}</span>
                 </div>
                 <div className="report-stat">
+                  <span className="report-stat-label">Total late</span>
+                  <span className="report-stat-value">{totals.totalLate}</span>
+                </div>
+                <div className="report-stat">
                   <span className="report-stat-label">Total absent</span>
                   <span className="report-stat-value">{totals.totalAbsent}</span>
                 </div>
@@ -175,7 +189,7 @@ export function DailyAttendanceOverviewPage() {
                 <p className="cell-muted">No classes match this filter.</p>
               ) : (
                 <div className="table-scroll">
-                  <table>
+                  <table className="table-bordered-grid">
                     <thead>
                       <tr>
                         <th>Class</th>
@@ -184,6 +198,7 @@ export function DailyAttendanceOverviewPage() {
                         <th>Marked by</th>
                         <th>Status</th>
                         <th className="cell-amount">Present</th>
+                        <th className="cell-amount">Late</th>
                         <th className="cell-amount">Absent</th>
                       </tr>
                     </thead>
@@ -218,6 +233,7 @@ export function DailyAttendanceOverviewPage() {
                             <span className={`badge ${STATUS_BADGE_CLASS[klass.status]}`}>{STATUS_LABELS[klass.status]}</span>
                           </td>
                           <td className="cell-amount">{klass.status === 'NOT_MARKED' ? '—' : klass.present}</td>
+                          <td className="cell-amount">{klass.status === 'NOT_MARKED' ? '—' : klass.late}</td>
                           <td className="cell-amount">{klass.status === 'NOT_MARKED' ? '—' : klass.absent}</td>
                         </tr>
                       ))}

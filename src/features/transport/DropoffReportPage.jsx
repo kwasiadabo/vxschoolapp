@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchDropoffReport, fetchVehicles } from './api';
 import { formatDate } from '../../lib/formatDate';
-import { DocumentChartIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, DocumentChartIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -27,6 +28,7 @@ function formatTime(dateTimeString) {
 // but for drop-offs rather than invoices. A single student's own history is
 // Drop-off History, not this page.
 export function DropoffReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [vehicleFilter, setVehicleFilter] = useState('all');
   const [from, setFrom] = useState(monthsAgo(1));
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
@@ -43,17 +45,24 @@ export function DropoffReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <DocumentChartIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><DocumentChartIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Drop-off Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every student drop-off recorded across the fleet for the selected period. Narrow to one vehicle to check a
             single route&apos;s drop-offs instead of the whole fleet&apos;s.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -70,11 +79,11 @@ export function DropoffReportPage() {
             </div>
             <div className="form-field">
               <label htmlFor="dropoff-report-from">From</label>
-              <input id="dropoff-report-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <DatePicker id="dropoff-report-from" value={from} onChange={(e) => setFrom(e.target.value)} />
             </div>
             <div className="form-field">
               <label htmlFor="dropoff-report-to">To</label>
-              <input id="dropoff-report-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+              <DatePicker id="dropoff-report-to" value={to} onChange={(e) => setTo(e.target.value)} />
             </div>
           </div>
         </PageCard.Header>

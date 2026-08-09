@@ -39,6 +39,11 @@ export async function saveExamScore(payload) {
   return data;
 }
 
+export async function updateExamScoreEffort(payload) {
+  const { data } = await apiClient.patch('/api/v1/assessment/exam-scores/effort', payload);
+  return data;
+}
+
 export async function confirmExamScores(payload) {
   const { data } = await apiClient.post('/api/v1/assessment/exam-scores/confirm', payload);
   return data;
@@ -66,6 +71,11 @@ export async function updateGradeBands(bands) {
 
 export async function updateClassworkSource(payload) {
   const { data } = await apiClient.put('/api/v1/grading-settings/classwork-source', payload);
+  return data;
+}
+
+export async function updateAssessmentSettings(payload) {
+  const { data } = await apiClient.put('/api/v1/grading-settings/assessment', payload);
   return data;
 }
 

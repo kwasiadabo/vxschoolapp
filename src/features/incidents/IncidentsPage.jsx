@@ -12,12 +12,11 @@ import { fetchStaff } from '../staff/api';
 import { formatDate } from '../../lib/formatDate';
 import { Modal } from '../../components/Modal';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { DatePicker } from '../../components/DatePicker';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import {
-  IssueIcon, PencilIcon, ClipboardCheckIcon, CheckIcon, RepeatIcon, TrashIcon,
-} from '../../app/AppLayout';
+import { PencilIcon, ClipboardCheckIcon, CheckIcon, RepeatIcon, TrashIcon, IssueIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -39,6 +38,7 @@ function subjectLabel(incident) {
 }
 
 export function IncidentsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -196,20 +196,24 @@ export function IncidentsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <IssueIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><IssueIcon /></span>
+        <div>
           <h2>Incidents &amp; Disciplinary Actions</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Record incidents involving students or staff, and the disciplinary action (if any) taken in response.
             Filter by subject type, category, severity, or status to find a specific one quickly.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={openCreateModal}>Record incident</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -234,15 +238,18 @@ export function IncidentsPage() {
             </select>
             <label className="form-field-inline-label">
               From
-              <input type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} />
+              <DatePicker value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} />
             </label>
             <label className="form-field-inline-label">
               To
-              <input type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} />
+              <DatePicker value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} />
             </label>
             {hasActiveFilters && (
               <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
             )}
+            <div className="table-toolbar-actions">
+              <button type="button" onClick={openCreateModal}>Record incident</button>
+            </div>
           </div>
         </PageCard.Header>
 
@@ -383,9 +390,8 @@ export function IncidentsPage() {
           )}
           <div className="form-field">
             <label htmlFor="incident-date">Date</label>
-            <input
+            <DatePicker
               id="incident-date"
-              type="date"
               value={createForm.incidentDate}
               onChange={(e) => setCreateForm((prev) => ({ ...prev, incidentDate: e.target.value }))}
               disabled={createMutation.isPending}
@@ -445,9 +451,8 @@ export function IncidentsPage() {
           <form className="modal-form" onSubmit={handleEditSubmit}>
             <div className="form-field">
               <label htmlFor="edit-incident-date">Date</label>
-              <input
+              <DatePicker
                 id="edit-incident-date"
-                type="date"
                 value={editForm.incidentDate}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, incidentDate: e.target.value }))}
                 disabled={updateMutation.isPending}
@@ -513,9 +518,8 @@ export function IncidentsPage() {
           </div>
           <div className="form-field">
             <label htmlFor="action-date">Date</label>
-            <input
+            <DatePicker
               id="action-date"
-              type="date"
               value={actionForm.actionDate}
               onChange={(e) => setActionForm((prev) => ({ ...prev, actionDate: e.target.value }))}
               disabled={actionMutation.isPending}

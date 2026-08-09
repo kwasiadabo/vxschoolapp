@@ -11,7 +11,8 @@ import { useTheme } from '../../store/ThemeContext';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { GaugeIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
+import { ChevronIcon, GaugeIcon } from '../../app/AppLayout';
 
 // Same validated palette + theme wiring as Expense/Payment/Bill analytics —
 // reused verbatim rather than re-picked, per the dataviz skill.
@@ -61,6 +62,7 @@ function ChartTooltip({ active, payload, label }) {
 // isn't scoped to the date range — a store needs today's reorder list, not
 // what was low during some past window.
 export function InventoryAnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const { user } = useAuth();
   const toast = useToast();
@@ -120,34 +122,39 @@ export function InventoryAnalyticsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <GaugeIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><GaugeIcon /></span>
+        <div className="page-header-text">
           <h2>Inventory Analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             What&apos;s running low right now, plus request volume and stock movement over a selected date range. Use
             this to decide what to reorder before it runs out completely.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="inventory-analytics-from">From</label>
-          <input
+          <DatePicker
             id="inventory-analytics-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="inventory-analytics-to">To</label>
-          <input
+          <DatePicker
             id="inventory-analytics-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

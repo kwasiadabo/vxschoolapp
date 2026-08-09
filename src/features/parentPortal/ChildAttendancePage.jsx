@@ -4,14 +4,15 @@ import { Link, useParams } from 'react-router-dom';
 import { fetchChildren, fetchChildAttendance } from './api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { formatDate } from '../../lib/formatDate';
-import { AttendanceIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { AttendanceIcon, ChevronIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
-const STATUS_LABELS = { PRESENT: 'Present', ABSENT: 'Absent' };
+const STATUS_LABELS = { PRESENT: 'Present', LATE: 'Late', ABSENT: 'Absent' };
 
 export function ChildAttendancePage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
 
   const [academicYearId, setAcademicYearId] = useState('');
@@ -59,17 +60,24 @@ export function ChildAttendancePage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AttendanceIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AttendanceIcon /></span>
+        <div className="page-header-text">
           <h2>Attendance — {child?.fullName || ''}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             {child?.fullName || 'Your child'}&apos;s daily attendance record for the selected term — present,
             absent, or late, day by day.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
@@ -105,6 +113,10 @@ export function ChildAttendancePage() {
               <p className="dashboard-card-main">{summary.present}</p>
             </div>
             <div className="dashboard-card">
+              <span className="dashboard-card-label">Late</span>
+              <p className="dashboard-card-main">{summary.late}</p>
+            </div>
+            <div className="dashboard-card">
               <span className="dashboard-card-label">Absent</span>
               <p className="dashboard-card-main">{summary.absent}</p>
             </div>
@@ -124,6 +136,7 @@ export function ChildAttendancePage() {
                       <th>#</th>
                       <th>Date</th>
                       <th>Status</th>
+                      <th>Reason</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -136,11 +149,12 @@ export function ChildAttendancePage() {
                             {STATUS_LABELS[record.status]}
                           </span>
                         </td>
+                        <td className="cell-muted">{record.reason || '—'}</td>
                       </tr>
                     ))}
                     {records.length === 0 && (
                       <tr>
-                        <td colSpan={3} className="cell-muted">No attendance has been recorded for this term yet.</td>
+                        <td colSpan={4} className="cell-muted">No attendance has been recorded for this term yet.</td>
                       </tr>
                     )}
                   </tbody>

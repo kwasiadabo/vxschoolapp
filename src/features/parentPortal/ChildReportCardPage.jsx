@@ -8,8 +8,8 @@ import { ReportCardDocument } from '../reportCards/ReportCardDocument';
 import { generateReportCardsPdf, loadImageAsDataUrl } from '../reportCards/reportCardPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { CertificateIcon } from '../../app/AppLayout';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { CertificateIcon, ChevronIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -29,6 +29,7 @@ function PendingNoticeIcon() {
 }
 
 export function ChildReportCardPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
   const { user } = useAuth();
   const toast = useToast();
@@ -121,17 +122,24 @@ export function ChildReportCardPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <CertificateIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><CertificateIcon /></span>
+        <div className="page-header-text">
           <h2>Report Card — {child?.fullName || ''}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             {child?.fullName || 'Your child'}&apos;s published results for the selected academic year and term —
             download or print it once it&apos;s ready.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">

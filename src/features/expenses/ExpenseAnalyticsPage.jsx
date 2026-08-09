@@ -6,7 +6,8 @@ import {
 import { fetchExpenseAnalytics } from './api';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
-import { TrendDownIcon } from '../../app/AppLayout';
+import { ChevronIcon, TrendDownIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 // Same validated palette + theme wiring as Payment/Bill analytics — reused
 // verbatim rather than re-picked, per the dataviz skill: one system, not a
@@ -50,6 +51,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export function ExpenseAnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -86,35 +88,40 @@ export function ExpenseAnalyticsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <TrendDownIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><TrendDownIcon /></span>
+        <div className="page-header-text">
           <h2>Expense Analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Spend by category, item, and payment method, plus the trend over a selected date range — approved
             (recorded) expenses only. Pending and rejected requests aren&apos;t counted, since they never posted to
             the ledger.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="expense-analytics-from">From</label>
-          <input
+          <DatePicker
             id="expense-analytics-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="expense-analytics-to">To</label>
-          <input
+          <DatePicker
             id="expense-analytics-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

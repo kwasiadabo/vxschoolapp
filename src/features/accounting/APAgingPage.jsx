@@ -9,7 +9,8 @@ import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { ClockDocIcon } from '../../app/AppLayout';
+import { useState } from 'react';
+import { ChevronIcon, ClockDocIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const EMPTY_TOTALS = {};
@@ -18,6 +19,7 @@ const EMPTY_TOTALS = {};
 // Payable balance — the liability side counterpart to the existing
 // Debtors Report (Accounts Receivable) in Financials.
 export function APAgingPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   const { data, isLoading, isError, error } = useQuery({ queryKey: ['ap-aging'], queryFn: fetchApAging });
@@ -71,18 +73,25 @@ export function APAgingPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ClockDocIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ClockDocIcon /></span>
+        <div className="page-header-text">
           <h2>Accounts Payable Aging</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every expense approved but not yet paid, aged from its expense date — the amount the school currently owes.
             Grouped into aging buckets so overdue amounts stand out, with the full itemized list underneath; export it to
             CSV or download it as a PDF.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? <p>Loading…</p> : isError ? (

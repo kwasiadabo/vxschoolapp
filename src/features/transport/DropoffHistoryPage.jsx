@@ -4,8 +4,9 @@ import { fetchStudentDropoffHistory, fetchStudentTransport } from './api';
 import { fetchStudents } from '../students/api';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { formatDate } from '../../lib/formatDate';
-import { HistoryIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, HistoryIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -25,6 +26,7 @@ function formatTime(dateTimeString) {
 }
 
 export function DropoffHistoryPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [studentId, setStudentId] = useState('');
   const [from, setFrom] = useState(monthsAgo(1));
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
@@ -49,17 +51,24 @@ export function DropoffHistoryPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <HistoryIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><HistoryIcon /></span>
+        <div className="page-header-text">
           <h2>Drop-off History</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             A student's recorded drop-offs over a date range, drawn from the Drop-off Recording check-in. Each entry
             includes the time and, if the driver&apos;s device allowed it, the location it was recorded from.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -77,11 +86,11 @@ export function DropoffHistoryPage() {
             </div>
             <div className="form-field">
               <label htmlFor="dropoff-history-from">From</label>
-              <input id="dropoff-history-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <DatePicker id="dropoff-history-from" value={from} onChange={(e) => setFrom(e.target.value)} />
             </div>
             <div className="form-field">
               <label htmlFor="dropoff-history-to">To</label>
-              <input id="dropoff-history-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+              <DatePicker id="dropoff-history-to" value={to} onChange={(e) => setTo(e.target.value)} />
             </div>
           </div>
         </PageCard.Header>

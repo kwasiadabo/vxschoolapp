@@ -4,11 +4,12 @@ import {
   fetchFixedAssets, createFixedAsset, disposeFixedAsset, runDepreciation,
 } from './api';
 import { CashAccountSelect } from '../accounting/CashAccountSelect';
+import { DatePicker } from '../../components/DatePicker';
 import { generateAccountingReportPdf, formatAmount } from '../accounting/reportPdf';
 import { printReport, useClearPrintClassAfterPrint } from '../accounting/usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
-import { FixedAssetsIcon, CloseIcon } from '../../app/AppLayout';
+import { CloseIcon, FixedAssetsIcon, ChevronIcon } from '../../app/AppLayout';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
@@ -39,6 +40,7 @@ const emptyDepreciationForm = {
 // schedule, and disposal history. "Run depreciation" computes and posts one
 // period's charge for every active, depreciable asset at once.
 export function FixedAssetsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
@@ -167,27 +169,35 @@ export function FixedAssetsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <FixedAssetsIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><FixedAssetsIcon /></span>
+        <div>
           <h2>Fixed Assets</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             The school&apos;s asset register — buildings, furniture, ICT equipment, vehicles. Depreciation posts
             straight-line, once per period, across every active depreciable asset. Land is the one category that&apos;s
             never depreciated; every other category requires a useful life in months before it can be added.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <div className="row-actions">
-            <button type="button" onClick={() => setShowDepreciationForm((v) => !v)}>
-              {showDepreciationForm ? 'Cancel' : 'Run depreciation'}
-            </button>
-            <button type="button" onClick={() => setShowForm((v) => !v)}>
-              {showForm ? 'Cancel' : 'New asset'}
-            </button>
-          </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
+      </div>
+
+      <div className="table-toolbar">
+        <div className="table-toolbar-actions">
+          <button type="button" onClick={() => setShowDepreciationForm((v) => !v)}>
+            {showDepreciationForm ? 'Cancel' : 'Run depreciation'}
+          </button>
+          <button type="button" onClick={() => setShowForm((v) => !v)}>
+            {showForm ? 'Cancel' : 'New asset'}
+          </button>
         </div>
       </div>
 
@@ -204,11 +214,11 @@ export function FixedAssetsPage() {
           </div>
           <div className="form-field">
             <label htmlFor="dep-start">Period start</label>
-            <input id="dep-start" type="date" value={depreciationForm.periodStart} onChange={(e) => setDepreciationForm({ ...depreciationForm, periodStart: e.target.value })} />
+            <DatePicker id="dep-start" value={depreciationForm.periodStart} onChange={(e) => setDepreciationForm({ ...depreciationForm, periodStart: e.target.value })} />
           </div>
           <div className="form-field">
             <label htmlFor="dep-end">Period end</label>
-            <input id="dep-end" type="date" value={depreciationForm.periodEnd} onChange={(e) => setDepreciationForm({ ...depreciationForm, periodEnd: e.target.value })} />
+            <DatePicker id="dep-end" value={depreciationForm.periodEnd} onChange={(e) => setDepreciationForm({ ...depreciationForm, periodEnd: e.target.value })} />
           </div>
           <button type="submit" disabled={depreciationMutation.isPending}>
             {depreciationMutation.isPending ? 'Running…' : 'Run'}
@@ -230,7 +240,7 @@ export function FixedAssetsPage() {
           </div>
           <div className="form-field">
             <label htmlFor="asset-date">Acquisition date</label>
-            <input id="asset-date" type="date" value={assetForm.acquisitionDate} onChange={(e) => setAssetForm({ ...assetForm, acquisitionDate: e.target.value })} />
+            <DatePicker id="asset-date" value={assetForm.acquisitionDate} onChange={(e) => setAssetForm({ ...assetForm, acquisitionDate: e.target.value })} />
           </div>
           <div className="form-field">
             <label htmlFor="asset-cost">Cost (GH₵)</label>
@@ -334,7 +344,7 @@ export function FixedAssetsPage() {
           <form className="modal-form modal-form-grid" onSubmit={handleDispose}>
             <div className="form-field">
               <label htmlFor="disposal-date">Disposal date</label>
-              <input id="disposal-date" type="date" value={disposalForm.disposalDate} onChange={(e) => setDisposalForm({ ...disposalForm, disposalDate: e.target.value })} />
+              <DatePicker id="disposal-date" value={disposalForm.disposalDate} onChange={(e) => setDisposalForm({ ...disposalForm, disposalDate: e.target.value })} />
             </div>
             <div className="form-field">
               <label htmlFor="disposal-proceeds">Proceeds (GH₵, optional)</label>

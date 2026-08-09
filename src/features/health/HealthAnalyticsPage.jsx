@@ -5,9 +5,10 @@ import {
 } from 'recharts';
 import { fetchHealthAnalytics } from './api';
 import { OUTCOME_LABELS } from './constants';
+import { DatePicker } from '../../components/DatePicker';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
-import { PieChartIcon } from '../../app/AppLayout';
+import { ChevronIcon, PieChartIcon } from '../../app/AppLayout';
 
 const CATEGORICAL = {
   light: ['#2a78d6', '#1baf7a', '#eda100', '#008300', '#4a3aa7', '#e34948', '#e87ba4', '#eb6834'],
@@ -35,6 +36,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export function HealthAnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -76,27 +78,34 @@ export function HealthAnalyticsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PieChartIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PieChartIcon /></span>
+        <div className="page-header-text">
           <h2>Health analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Sick bay, medication, and immunization trends across the school. Choose a date range below to see whether
             visits are trending up or down over that period.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="health-analytics-from">From</label>
-          <input id="health-analytics-from" type="date" value={scope.from} onChange={(e) => setScope({ ...scope, from: e.target.value })} />
+          <DatePicker id="health-analytics-from" value={scope.from} onChange={(e) => setScope({ ...scope, from: e.target.value })} />
         </div>
         <div className="form-field">
           <label htmlFor="health-analytics-to">To</label>
-          <input id="health-analytics-to" type="date" value={scope.to} onChange={(e) => setScope({ ...scope, to: e.target.value })} />
+          <DatePicker id="health-analytics-to" value={scope.to} onChange={(e) => setScope({ ...scope, to: e.target.value })} />
         </div>
         {(scope.from || scope.to) && (
           <button type="button" onClick={() => setScope(emptyScope)}>Clear range</button>

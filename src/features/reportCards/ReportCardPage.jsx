@@ -2,18 +2,19 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
-  fetchClassSummary, publishReportCard, publishClassReportCards, setClassNextTermStartDate,
+  fetchClassSummary, publishReportCard, publishClassReportCards, setClassNextTermStartDate, fetchReportCardHistory,
 } from './api';
 import { fetchGradingSettings } from '../assessment/api';
 import { fetchMyClasses } from '../attendance/api';
 import { fetchAcademicYears, fetchTerms, fetchClasses } from '../academic/api';
 import { ReportCardDocument } from './ReportCardDocument';
-import { generateReportCardsPdf, loadImageAsDataUrl } from './reportCardPdf';
+import { generateReportCardsPdf, loadImageAsDataUrl, buildReportCardQrDataUrl } from './reportCardPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { CertificateIcon } from '../../app/AppLayout';
+import { CertificateIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -23,6 +24,7 @@ function printReport() {
 }
 
 export function ReportCardPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
@@ -111,6 +113,35 @@ export function ReportCardPage() {
 
   const logoUrl = user?.schoolLogoUrl || null;
   const signatureUrl = user?.schoolHeadteacherSignatureUrl || null;
+  const brandColor = user?.schoolBrandColor;
+  const brandColorSecondary = user?.schoolBrandColorSecondary;
+
+  // The performance-across-the-year chart only makes sense for one student
+  // at a time — fetched just for single mode, keyed so switching student/
+  // year refetches rather than showing a stale chart.
+  const { data: historyData } = useQuery({
+    queryKey: ['report-card-history', studentId, academicYearId],
+    queryFn: () => fetchReportCardHistory(studentId, academicYearId),
+    enabled: mode === 'single' && !!studentId && !!academicYearId,
+  });
+  const history = historyData?.history || EMPTY_ARRAY;
+
+  // The QR (scan-to-verify) code needs the ReportCard row's own id, which
+  // only exists once a card has been saved at least once (see
+  // getOrDefaultRemarks's comment on the backend) — generated on the fly
+  // here rather than stored, same as the ID card's own QR.
+  const [qrDataUrl, setQrDataUrl] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    if (!selectedReportCard?.id) {
+      setQrDataUrl(null);
+      return undefined;
+    }
+    buildReportCardQrDataUrl(selectedReportCard.id).then((url) => {
+      if (!cancelled) setQrDataUrl(url);
+    });
+    return () => { cancelled = true; };
+  }, [selectedReportCard?.id]);
 
   useEffect(() => {
     const clearPrintClass = () => document.body.classList.remove('printing-document');
@@ -161,24 +192,46 @@ export function ReportCardPage() {
       const signatureDataUrl = await loadImageAsDataUrl(signatureUrl);
       const cardsToExport = mode === 'single' && selectedReportCard ? [selectedReportCard] : reportCards;
       const photoDataUrls = new Map();
+      const qrDataUrls = new Map();
       for (const rc of cardsToExport) {
         // eslint-disable-next-line no-await-in-loop
         photoDataUrls.set(rc.student.id, await loadImageAsDataUrl(rc.student.photoUrl));
+        if (rc.id) {
+          // eslint-disable-next-line no-await-in-loop
+          qrDataUrls.set(rc.student.id, await buildReportCardQrDataUrl(rc.id));
+        }
+      }
+      // The performance chart is only fetched for the currently-selected
+      // single student (see the history query above) — bulk exports simply
+      // omit that section for every card, rather than firing one history
+      // request per roster student.
+      const historyByStudent = new Map();
+      if (mode === 'single' && selectedReportCard && history.length > 0) {
+        historyByStudent.set(selectedReportCard.student.id, history);
       }
       generateReportCardsPdf({
         reportCards: cardsToExport,
         schoolName: user?.schoolName,
         schoolAddress: user?.schoolAddress,
         schoolPhone: user?.schoolPhone,
+        schoolEmail: user?.schoolEmail,
         logoDataUrl,
         signatureDataUrl,
         className: selectedClass?.name,
         termName: selectedTerm?.name,
         academicYearName: selectedAcademicYear?.name,
+        termStartDate: selectedTerm?.startDate,
+        termEndDate: selectedTerm?.endDate,
         caWeight: gradingSettings?.caWeight,
         examWeight: gradingSettings?.examWeight,
+        gradeBands: gradingSettings?.gradeBands,
+        bestAggregateSubjectCount: gradingSettings?.bestAggregateSubjectCount,
         promotedToClassName,
         photoDataUrls,
+        brandColor,
+        brandColorSecondary,
+        qrDataUrls,
+        historyByStudent,
       });
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to generate PDF.'));
@@ -189,17 +242,24 @@ export function ReportCardPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <CertificateIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><CertificateIcon /></span>
+        <div className="page-header-text">
           <h2>Report Cards</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Generate a printable, downloadable report card for a student, or the whole class at once. Publishing is
             what makes it visible to parents — generating a preview here doesn&apos;t.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {noClasses ? (
@@ -281,9 +341,8 @@ export function ReportCardPage() {
                 <div className="fee-amount-scope-row">
                   <div className="form-field">
                     <label htmlFor="report-card-class-next-term">Next term starts (whole class)</label>
-                    <input
+                    <DatePicker
                       id="report-card-class-next-term"
-                      type="date"
                       value={classNextTermStartDate}
                       onChange={(e) => setClassNextTermStartDateInput(e.target.value)}
                     />
@@ -354,7 +413,13 @@ export function ReportCardPage() {
                     caWeight={gradingSettings?.caWeight}
                     examWeight={gradingSettings?.examWeight}
                     gradeBands={gradingSettings?.gradeBands}
+                    bestAggregateSubjectCount={gradingSettings?.bestAggregateSubjectCount}
                     headteacherSignatureUrl={signatureUrl}
+                    brandColor={brandColor}
+                    brandColorSecondary={brandColorSecondary}
+                    promotedToClassName={promotedToClassName}
+                    qrDataUrl={qrDataUrl}
+                    history={history}
                   />
                 ) : (
                   reportCards.map((rc) => (
@@ -374,7 +439,11 @@ export function ReportCardPage() {
                         caWeight={gradingSettings?.caWeight}
                         examWeight={gradingSettings?.examWeight}
                         gradeBands={gradingSettings?.gradeBands}
+                    bestAggregateSubjectCount={gradingSettings?.bestAggregateSubjectCount}
                         headteacherSignatureUrl={signatureUrl}
+                        brandColor={brandColor}
+                        brandColorSecondary={brandColorSecondary}
+                        promotedToClassName={rc.promotedToClassId ? allClasses.find((c) => c.id === rc.promotedToClassId)?.name : null}
                       />
                     </div>
                   ))

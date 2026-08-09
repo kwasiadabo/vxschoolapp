@@ -10,7 +10,8 @@ import { CashAccountSelect } from '../accounting/CashAccountSelect';
 import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { AdmissionFlowIcon, PlayCircleIcon } from '../../app/AppLayout';
+import { PlayCircleIcon, AdmissionFlowIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -31,6 +32,7 @@ const PAYMENT_METHODS = [
 const ADMISSION_STAGE_LABELS = {
   ENROLLED: 'Enrolled',
   CLASS_ASSIGNED: 'Admitted',
+  ADMITTED: 'Fully admitted',
 };
 
 const emptyListFilters = { search: '', stage: 'all' };
@@ -93,6 +95,7 @@ function Stepper({ stepIndex }) {
 }
 
 export function AdmissionPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -259,18 +262,27 @@ export function AdmissionPage() {
 
   return (
     <div className="admission-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AdmissionFlowIcon />
-        </div>
-        <div className="dashboard-hero-body">
-          <h2>Admission</h2>
-          <p className="dashboard-subhead">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AdmissionFlowIcon /></span>
+        <div className="page-header-text">
+          <div className="page-title-card">
+            <h2 className="page-title-green">Admission</h2>
+          </div>
+          <p className="page-subhead">
             Enroll, assign a class, and collect the admission fee in one guided flow. The stepper above tracks where
             you are — you can leave and come back to an admission in progress without losing what&apos;s already
             been entered.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {view === 'landing' && (
@@ -294,6 +306,7 @@ export function AdmissionPage() {
                   onChange={(e) => setListFilters({ ...listFilters, search: e.target.value })}
                 />
                 <select
+                  className="admission-stage-filter"
                   value={listFilters.stage}
                   onChange={(e) => setListFilters({ ...listFilters, stage: e.target.value })}
                 >
@@ -308,7 +321,7 @@ export function AdmissionPage() {
               </div>
 
               <div className="table-scroll">
-                <table>
+                <table className="admission-list-table table-header-green">
                   <thead>
                     <tr><th>#</th><th></th><th>Student #</th><th>Name</th><th>Stage</th><th></th></tr>
                   </thead>
@@ -419,7 +432,7 @@ export function AdmissionPage() {
             paymentMutation.mutate();
           }}
         >
-          <p className="wizard-summary">
+          <p className="wizard-summary wizard-summary-green">
             Collecting fees for <strong>{student.fullName}</strong> ({student.studentNumber}) — {selectedClass?.name}
             <button type="button" className="wizard-summary-exit" onClick={backToList}>Back to list</button>
           </p>
@@ -489,9 +502,8 @@ export function AdmissionPage() {
 
           <div className="form-field">
             <label htmlFor="payment-date">Date paid</label>
-            <input
+            <DatePicker
               id="payment-date"
-              type="date"
               value={paymentForm.paidDate}
               onChange={(e) => setPaymentForm({ ...paymentForm, paidDate: e.target.value })}
               disabled={paymentMutation.isPending}

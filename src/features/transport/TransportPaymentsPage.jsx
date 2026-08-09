@@ -12,9 +12,7 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { useAuth } from '../../store/AuthContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import {
-  CardIcon, EyeIcon, PencilIcon, HistoryIcon, CloseIcon,
-} from '../../app/AppLayout';
+import { EyeIcon, PencilIcon, HistoryIcon, CloseIcon, CardIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 function issuedByLabel(payment) {
@@ -23,6 +21,7 @@ function issuedByLabel(payment) {
 }
 
 export function TransportPaymentsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const { user, hasRole } = useAuth();
@@ -83,13 +82,11 @@ export function TransportPaymentsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <CardIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><CardIcon /></span>
+        <div>
           <h2>Transport Payments</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Payments recorded against transport invoices. A receipt is generated automatically and sent to the
             student&apos;s parents by SMS and email. A first payment that fully settles a new subscription&apos;s invoice
             confirms it and adds the student to the roster — see Transport → Billing to generate invoices and track
@@ -97,9 +94,15 @@ export function TransportPaymentsPage() {
             settled.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={() => setNewPaymentOpen(true)}>New payment</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -111,6 +114,9 @@ export function TransportPaymentsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+          <div className="page-header-actions">
+            <button type="button" onClick={() => setNewPaymentOpen(true)}>New payment</button>
+          </div>
         </PageCard.Header>
 
         <PageCard.Body flush>

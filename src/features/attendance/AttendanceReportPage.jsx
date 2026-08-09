@@ -7,10 +7,10 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { MONTHS, formatDateTime } from '../../lib/formatDate';
-import { DocumentChartIcon } from '../../app/AppLayout';
+import { ChevronIcon, DocumentChartIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
-const ICONS = { PRESENT: '✓', ABSENT: '✗' };
+const ICONS = { PRESENT: '✓', LATE: 'L', ABSENT: '✗' };
 
 // Compact "12 Jun" header for a dense day-by-day grid — the full "12th Jun
 // 2026" style is for standalone date values, not a column label repeated
@@ -26,6 +26,7 @@ function printReport() {
 }
 
 export function AttendanceReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   const [exporting, setExporting] = useState(false);
@@ -120,17 +121,24 @@ export function AttendanceReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <DocumentChartIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><DocumentChartIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Attendance Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every recorded school day for a class and term, at a glance. Pick a class and term below to see each
-            student&apos;s day-by-day present/absent record, with a running total of each at the end of the row.
+            student&apos;s day-by-day present/late/absent record, with a running total of each at the end of the row.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {noClasses ? (
@@ -207,6 +215,9 @@ export function AttendanceReportPage() {
                       <span className="attendance-report-icon status-present">{ICONS.PRESENT}</span> Present
                     </span>
                     <span className="attendance-report-legend-item">
+                      <span className="attendance-report-icon status-late">{ICONS.LATE}</span> Late
+                    </span>
+                    <span className="attendance-report-legend-item">
                       <span className="attendance-report-icon status-absent">{ICONS.ABSENT}</span> Absent
                     </span>
                   </div>
@@ -222,6 +233,7 @@ export function AttendanceReportPage() {
                             <th>Student</th>
                             {dates.map((d) => <th key={d} className="cell-amount">{shortDate(d)}</th>)}
                             <th className="cell-amount">Present</th>
+                            <th className="cell-amount">Late</th>
                             <th className="cell-amount">Absent</th>
                           </tr>
                         </thead>
@@ -241,6 +253,7 @@ export function AttendanceReportPage() {
                                 );
                               })}
                               <td className="cell-amount">{row.counts.PRESENT}</td>
+                              <td className="cell-amount">{row.counts.LATE}</td>
                               <td className="cell-amount">{row.counts.ABSENT}</td>
                             </tr>
                           ))}

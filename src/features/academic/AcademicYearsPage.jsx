@@ -14,12 +14,14 @@ import { CurrentPeriodHistoryModal } from './CurrentPeriodHistoryModal';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { CalendarIcon, PencilIcon, StarIcon } from '../../app/AppLayout';
+import { PencilIcon, StarIcon, CalendarIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const emptyYearForm = { name: '', startDate: '', endDate: '', isCurrent: false };
 const emptyTermForm = { name: '', sequence: 1, startDate: '', endDate: '', isCurrent: false };
 
 export function AcademicYearsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const [yearForm, setYearForm] = useState(emptyYearForm);
   const [termForms, setTermForms] = useState({});
@@ -39,8 +41,8 @@ export function AcademicYearsPage() {
 
   const filteredYears = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return years;
-    return years.filter((year) => year.name.toLowerCase().includes(query));
+    const matches = query ? years.filter((year) => year.name.toLowerCase().includes(query)) : years;
+    return [...matches].sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent));
   }, [years, search]);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['academic-years'] });
@@ -119,20 +121,24 @@ export function AcademicYearsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <CalendarIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><CalendarIcon /></span>
+        <div className="page-header-text">
           <h2>Academic Years</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Set up academic years and their terms, and mark which one is current — attendance, billing, and
             timetables across the app all key off whichever year and term are current here.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={() => setShowHistory(true)}>History</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <form
@@ -154,9 +160,8 @@ export function AcademicYearsPage() {
         </div>
         <div className="form-field">
           <label htmlFor="year-startDate">Start date</label>
-          <input
+          <DatePicker
             id="year-startDate"
-            type="date"
             value={yearForm.startDate}
             onChange={(e) => setYearForm({ ...yearForm, startDate: e.target.value })}
             required
@@ -164,9 +169,8 @@ export function AcademicYearsPage() {
         </div>
         <div className="form-field">
           <label htmlFor="year-endDate">End date</label>
-          <input
+          <DatePicker
             id="year-endDate"
-            type="date"
             value={yearForm.endDate}
             onChange={(e) => setYearForm({ ...yearForm, endDate: e.target.value })}
             required
@@ -193,6 +197,9 @@ export function AcademicYearsPage() {
         {search && (
           <button type="button" onClick={() => setSearch('')}>Clear filters</button>
         )}
+        <div className="table-toolbar-actions">
+          <button type="button" onClick={() => setShowHistory(true)}>History</button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -215,9 +222,8 @@ export function AcademicYearsPage() {
                 </div>
                 <div className="form-field">
                   <label htmlFor="edit-year-startDate">Start date</label>
-                  <input
+                  <DatePicker
                     id="edit-year-startDate"
-                    type="date"
                     value={editYearForm.startDate}
                     onChange={(e) => setEditYearForm({ ...editYearForm, startDate: e.target.value })}
                     disabled={updateYearMutation.isPending}
@@ -225,9 +231,8 @@ export function AcademicYearsPage() {
                 </div>
                 <div className="form-field">
                   <label htmlFor="edit-year-endDate">End date</label>
-                  <input
+                  <DatePicker
                     id="edit-year-endDate"
-                    type="date"
                     value={editYearForm.endDate}
                     onChange={(e) => setEditYearForm({ ...editYearForm, endDate: e.target.value })}
                     disabled={updateYearMutation.isPending}
@@ -254,7 +259,7 @@ export function AcademicYearsPage() {
                 </div>
               </div>
             ) : (
-              <>
+              <div className="year-card-header">
                 <h3>
                   {year.name} {year.isCurrent && <span className="badge">current</span>}
                 </h3>
@@ -282,7 +287,7 @@ export function AcademicYearsPage() {
                     <PencilIcon />
                   </button>
                 </div>
-              </>
+              </div>
             )}
 
             <div className="table-scroll">
@@ -315,16 +320,14 @@ export function AcademicYearsPage() {
                           </select>
                         </td>
                         <td>
-                          <input
-                            type="date"
+                          <DatePicker
                             value={editTermForm.startDate}
                             onChange={(e) => setEditTermForm({ ...editTermForm, startDate: e.target.value })}
                             disabled={updateTermMutation.isPending}
                           />
                         </td>
                         <td>
-                          <input
-                            type="date"
+                          <DatePicker
                             value={editTermForm.endDate}
                             onChange={(e) => setEditTermForm({ ...editTermForm, endDate: e.target.value })}
                             disabled={updateTermMutation.isPending}
@@ -424,9 +427,8 @@ export function AcademicYearsPage() {
               </div>
               <div className="form-field">
                 <label htmlFor={`term-startDate-${year.id}`}>Start date</label>
-                <input
+                <DatePicker
                   id={`term-startDate-${year.id}`}
-                  type="date"
                   value={termFormFor(year.id).startDate}
                   onChange={(e) => updateTermForm(year.id, { startDate: e.target.value })}
                   required
@@ -434,9 +436,8 @@ export function AcademicYearsPage() {
               </div>
               <div className="form-field">
                 <label htmlFor={`term-endDate-${year.id}`}>End date</label>
-                <input
+                <DatePicker
                   id={`term-endDate-${year.id}`}
-                  type="date"
                   value={termFormFor(year.id).endDate}
                   onChange={(e) => updateTermForm(year.id, { endDate: e.target.value })}
                   required

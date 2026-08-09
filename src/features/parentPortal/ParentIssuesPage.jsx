@@ -2,28 +2,40 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { fetchParentIssues } from './api';
 import { formatDate } from '../../lib/formatDate';
-import { IssueIcon } from '../../app/AppLayout';
+import { useState } from 'react';
+import { ChevronIcon, IssueIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { OPEN: 'Open', RESOLVED: 'Resolved' };
 
 export function ParentIssuesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { data: issues = EMPTY_ARRAY, isLoading } = useQuery({ queryKey: ['parent-issues'], queryFn: fetchParentIssues });
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <IssueIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><IssueIcon /></span>
+        <div>
           <h2>Issues</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Questions or concerns you&apos;ve raised with the school, and their replies. Open one to continue the
             conversation — your reply reaches the school right away.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
+      </div>
+
+      <div className="table-toolbar">
+        <div className="table-toolbar-actions">
           <Link to="/parent/issues/new" className="parent-hero-cta">Raise an issue</Link>
         </div>
       </div>

@@ -6,10 +6,11 @@ import { SearchableSelect } from '../../components/SearchableSelect';
 import { StudentStatementReportDocument } from './StudentStatementReportDocument';
 import { generateStudentStatementPdf } from './reportPdf';
 import { loadImageAsDataUrl } from './billPdf';
+import { DatePicker } from '../../components/DatePicker';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { LedgerIcon } from '../../app/AppLayout';
+import { ChevronIcon, LedgerIcon } from '../../app/AppLayout';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const startOfYear = () => `${new Date().getFullYear()}-01-01`;
@@ -23,6 +24,7 @@ function printReport() {
 }
 
 export function StudentStatementReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
 
@@ -76,17 +78,24 @@ export function StudentStatementReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <LedgerIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><LedgerIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Student Financial Statement</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Generate a printable, downloadable statement of a student&apos;s bills against payments over a date range,
             with a running balance after each line so you can see exactly when they fell behind or caught up.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
@@ -102,18 +111,16 @@ export function StudentStatementReportPage() {
         </div>
         <div className="form-field">
           <label htmlFor="statement-report-from">From</label>
-          <input
+          <DatePicker
             id="statement-report-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="statement-report-to">To</label>
-          <input
+          <DatePicker
             id="statement-report-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

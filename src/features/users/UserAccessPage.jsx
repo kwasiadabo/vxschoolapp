@@ -10,8 +10,8 @@ import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { ShieldIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, ShieldIcon } from '../../app/AppLayout';
 
 function PlusIcon() {
   return (
@@ -78,6 +78,7 @@ function buildRows(modules) {
 }
 
 export function UserAccessPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -177,18 +178,25 @@ export function UserAccessPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ShieldIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ShieldIcon /></span>
+        <div className="page-header-text">
           <h2>User Access</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             What each role can access across the app, module by module — change a role&apos;s level for any
             module and save. System Admin always has full access and can&apos;t be changed here, so you can
             never lock yourself out.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

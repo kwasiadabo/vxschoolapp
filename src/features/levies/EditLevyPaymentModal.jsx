@@ -9,6 +9,7 @@ import { LevyReceiptPreviewModal } from './LevyReceiptPreviewModal';
 import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { DatePicker } from '../../components/DatePicker';
 
 // A one-word or three-word "reason" isn't an audit trail — require an
 // actual explanation, mirroring the backend's validateLevyPaymentUpdate.
@@ -120,9 +121,8 @@ export function EditLevyPaymentModal({ payment, onClose, onUpdated }) {
             </div>
             <div className="form-field">
               <label htmlFor="edit-levy-payment-date">Date of payment</label>
-              <input
+              <DatePicker
                 id="edit-levy-payment-date"
-                type="date"
                 value={form.paidDate}
                 onChange={(e) => setForm({ ...form, paidDate: e.target.value })}
                 disabled={updateMutation.isPending}

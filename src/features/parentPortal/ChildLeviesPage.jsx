@@ -4,8 +4,9 @@ import { fetchChildren, fetchChildLevies } from './api';
 import { FREQUENCY_LABELS } from '../levies/frequencyLabels';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
-import { LeviesIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { useState } from 'react';
+import { ChevronIcon, LeviesIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -24,6 +25,7 @@ function isOverdue(levy) {
 }
 
 export function ChildLeviesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
   const { data: children = EMPTY_ARRAY } = useQuery({ queryKey: ['parent-children'], queryFn: fetchChildren });
   const child = children.find((c) => c.id === studentId);
@@ -37,17 +39,24 @@ export function ChildLeviesPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <LeviesIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><LeviesIcon /></span>
+        <div className="page-header-text">
           <h2>Levies — {child?.fullName || ''}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Levies applied to this student, with each levy&apos;s payment deadline and payment history. The status
             column shows Paid, Partial, or Unpaid, and a recurring levy&apos;s balance accrues again each period.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? (

@@ -3,12 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchSchoolSettings, updateSchoolSettings } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { PercentIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, PercentIcon } from '../../app/AppLayout';
 
 const emptyForm = { thirdChildDiscountPercent: '0', fourthChildAndAboveDiscountPercent: '0' };
 
 export function SiblingDiscountSettingsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -48,13 +49,11 @@ export function SiblingDiscountSettingsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PercentIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PercentIcon /></span>
+        <div className="page-header-text">
           <h2>Sibling Discount</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Families with more than 2 active children enrolled get a discount on the term fees of their 3rd child, and
             an additional discount from the 4th child onward. Child order is based on admission date — whoever enrolled
             first counts as the 1st child. Only term fees are discounted; admission, books, uniform, and other one-off
@@ -62,6 +61,15 @@ export function SiblingDiscountSettingsPage() {
             overrides this one — only one of the two ever applies.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

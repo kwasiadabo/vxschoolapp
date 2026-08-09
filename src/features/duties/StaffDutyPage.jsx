@@ -4,11 +4,12 @@ import { createStaffDuty, deleteStaffDuty, fetchStaffDuties, updateStaffDuty } f
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { DutyIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PencilIcon, TrashIcon, DutyIcon, ChevronIcon } from '../../app/AppLayout';
 
 const emptyForm = { name: '', description: '' };
 
 export function StaffDutyPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const [form, setForm] = useState(emptyForm);
@@ -83,17 +84,24 @@ export function StaffDutyPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <DutyIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><DutyIcon /></span>
+        <div className="page-header-text">
           <h2>Staff Duty</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             The list of duties staff can be assigned to — gate duty, supervision, and the like. Add a duty here
             before assigning it on the Duty Roster.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <form

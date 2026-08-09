@@ -7,7 +7,7 @@ import {
 import { fetchExamAnalytics } from './api';
 import { fetchAcademicYears, fetchTerms, fetchClasses } from '../academic/api';
 import { useTheme } from '../../store/ThemeContext';
-import { AnalyticsIcon } from '../../app/AppLayout';
+import { AnalyticsIcon, ChevronIcon } from '../../app/AppLayout';
 
 // Same validated categorical/chrome palette as financials/BillAnalyticsPage
 // and PaymentAnalyticsPage — one system across every analytics page, not a
@@ -42,6 +42,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export function ExamAnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -104,18 +105,25 @@ export function ExamAnalyticsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AnalyticsIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AnalyticsIcon /></span>
+        <div className="page-header-text">
           <h2>Exam analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Performance for one academic year and term — averages, pass rates, and trends. Optionally narrow to one
             class to see its average score by subject, grade distribution, score distribution, and trend across the
             year.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">

@@ -6,7 +6,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { PuzzleIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PencilIcon, TrashIcon, PuzzleIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -18,6 +18,7 @@ const emptyForm = { domain: '', name: '', description: '' };
 const EARLY_YEARS_CATEGORIES = ['NURSERY', 'KG'];
 
 export function ActivitiesSetupPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -105,76 +106,85 @@ export function ActivitiesSetupPage() {
 
   return (
     <div className="activities-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PuzzleIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PuzzleIcon /></span>
+        <div className="page-header-text">
           <h2>Pre-school Activities</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Set up the developmental activities each class rates students against — grouped by domain (e.g. Language &amp;
             Literacy, Numeracy, Social Development). Set up once per level; every class in that level reuses the same list
             each term. Both class teachers and school admins can add or edit activities here; deleting one removes every
             student&apos;s rating for it, so that stays admin-only.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
         <PageCard.Header>
-          <div className="form-field">
-            <label htmlFor="activity-level">Level</label>
-            <select id="activity-level" value={levelId} onChange={(e) => setLevelId(e.target.value)}>
-              <option value="" disabled>Select level</option>
-              {earlyYearsLevels.map((l) => (
-                <option key={l.id} value={l.id}>{l.name}</option>
-              ))}
-            </select>
-          </div>
+          <form
+            className="inline-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!form.domain.trim() || !form.name.trim()) return;
+              createMutation.mutate({
+                levelId, domain: form.domain.trim(), name: form.name.trim(), description: form.description.trim() || undefined,
+              });
+            }}
+          >
+            <div className="form-field">
+              <label htmlFor="activity-level">Level</label>
+              <select id="activity-level" value={levelId} onChange={(e) => setLevelId(e.target.value)}>
+                <option value="" disabled>Select level</option>
+                {earlyYearsLevels.map((l) => (
+                  <option key={l.id} value={l.id}>{l.name}</option>
+                ))}
+              </select>
+            </div>
 
-          {levelId && (
-            <form
-              className="inline-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!form.domain.trim() || !form.name.trim()) return;
-                createMutation.mutate({
-                  levelId, domain: form.domain.trim(), name: form.name.trim(), description: form.description.trim() || undefined,
-                });
-              }}
-            >
-              <div className="form-field">
-                <label htmlFor="activity-domain">Domain</label>
-                <input
-                  id="activity-domain"
-                  placeholder="e.g. Numeracy"
-                  value={form.domain}
-                  onChange={(e) => setForm({ ...form, domain: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="form-field form-field-wide">
-                <label htmlFor="activity-name">Activity</label>
-                <input
-                  id="activity-name"
-                  placeholder="e.g. Can count from 1 to 10"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="form-field form-field-wide">
-                <label htmlFor="activity-description">Description (optional)</label>
-                <input
-                  id="activity-description"
-                  placeholder="Optional detail for teachers"
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                />
-              </div>
-              <button type="submit" disabled={createMutation.isPending}>Add activity</button>
-            </form>
-          )}
+            {levelId && (
+              <>
+                <div className="form-field">
+                  <label htmlFor="activity-domain">Domain</label>
+                  <input
+                    id="activity-domain"
+                    placeholder="e.g. Numeracy"
+                    value={form.domain}
+                    onChange={(e) => setForm({ ...form, domain: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="form-field form-field-wide">
+                  <label htmlFor="activity-name">Activity</label>
+                  <input
+                    id="activity-name"
+                    placeholder="e.g. Can count from 1 to 10"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="form-field form-field-wide">
+                  <label htmlFor="activity-description">Description (optional)</label>
+                  <input
+                    id="activity-description"
+                    placeholder="Optional detail for teachers"
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  />
+                </div>
+                <button type="submit" disabled={createMutation.isPending}>Add activity</button>
+              </>
+            )}
+          </form>
         </PageCard.Header>
 
         <PageCard.Body flush>

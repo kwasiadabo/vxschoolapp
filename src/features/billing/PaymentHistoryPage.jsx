@@ -4,8 +4,8 @@ import { fetchPaymentHistory } from './api';
 import { PaymentReceiptModal } from './PaymentReceiptModal';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
-import { ReceiptIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, ReceiptIcon } from '../../app/AppLayout';
 
 const PLAN_NAMES = {
   trial: 'Trial', tier_small: 'Starter', tier_medium: 'Growth', tier_large: 'Enterprise',
@@ -25,6 +25,7 @@ function planLabel(payment) {
 // one-time onboarding training fee alike — with a downloadable receipt for
 // anything that actually succeeded. See billing/service.js#listPaymentHistory.
 export function PaymentHistoryPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [receiptPayment, setReceiptPayment] = useState(null);
 
   const { data: payments = [], isLoading } = useQuery({
@@ -34,17 +35,24 @@ export function PaymentHistoryPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ReceiptIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ReceiptIcon /></span>
+        <div className="page-header-text">
           <h2>Payment History</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every subscription and training payment made by your school, newest first — the plan or training type,
             amount, status, and payment reference for each one.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

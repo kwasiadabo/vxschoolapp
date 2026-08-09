@@ -1,4 +1,5 @@
 import { PhotoCapture } from '../../components/PhotoCapture';
+import { DatePicker } from '../../components/DatePicker';
 
 export const emptyStudentForm = {
   firstName: '',
@@ -104,9 +105,8 @@ export function StudentForm({ form, onChange, disabled, existingPhotoUrl }) {
       </div>
       <div className="form-field">
         <label htmlFor="student-dob">Date of birth</label>
-        <input
+        <DatePicker
           id="student-dob"
-          type="date"
           value={form.dateOfBirth}
           onChange={(e) => field('dateOfBirth', e.target.value)}
           disabled={disabled}
@@ -115,9 +115,8 @@ export function StudentForm({ form, onChange, disabled, existingPhotoUrl }) {
       </div>
       <div className="form-field">
         <label htmlFor="student-admissionDate">Admission date</label>
-        <input
+        <DatePicker
           id="student-admissionDate"
-          type="date"
           value={form.admissionDate}
           onChange={(e) => field('admissionDate', e.target.value)}
           disabled={disabled}

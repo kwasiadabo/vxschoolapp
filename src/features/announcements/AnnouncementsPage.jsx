@@ -8,13 +8,14 @@ import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { AnnouncementIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PencilIcon, TrashIcon, AnnouncementIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
 const emptyForm = { title: '', body: '' };
 
 export function AnnouncementsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -102,23 +103,32 @@ export function AnnouncementsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AnnouncementIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AnnouncementIcon /></span>
+        <div>
           <h2>Announcements</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             General information — newsletters, notices, reminders — shown to every parent on their dashboard. Post one and
             it appears immediately for every parent; edit or delete it any time afterward.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={openCreate}>Post announcement</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
+        <PageCard.Header>
+          <div className="page-header-actions">
+            <button type="button" onClick={openCreate}>Post announcement</button>
+          </div>
+        </PageCard.Header>
         <PageCard.Body flush>
           {isLoading ? (
             <p style={{ padding: '24px' }}>Loading…</p>

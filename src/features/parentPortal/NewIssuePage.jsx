@@ -4,12 +4,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fetchChildren, createParentIssue } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { IssueIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, IssueIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
 export function NewIssuePage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const navigate = useNavigate();
   const toast = useToast();
   const [searchParams] = useSearchParams();
@@ -39,17 +40,24 @@ export function NewIssuePage() {
     <div>
       <Link to="/parent/issues" className="back-link">← Back to Issues</Link>
 
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <IssueIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><IssueIcon /></span>
+        <div className="page-header-text">
           <h2>Raise an issue</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Send a question or concern to the school. They&apos;ll reply here. Pick which child it&apos;s about, or
             leave it general — you&apos;ll find the reply on the Issues page once the school responds.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <form className="page-card" onSubmit={handleSubmit}>

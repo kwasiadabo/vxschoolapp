@@ -6,7 +6,7 @@ import {
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { TimetableIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PencilIcon, TrashIcon, TimetableIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -18,6 +18,7 @@ const emptyForm = {
 // every class's grid is built against. Mirrors expenses/ExpenseItemsPage.jsx's
 // item CRUD table.
 export function TimetablePeriodsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -113,18 +114,25 @@ export function TimetablePeriodsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <TimetableIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><TimetableIcon /></span>
+        <div className="page-header-text">
           <h2>Timetable Periods</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Define the school's bell schedule — the periods (and breaks) every class's weekly timetable grid is built
             from. Set this up once for the whole school; every class&apos;s timetable then picks from the same list of
             periods.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

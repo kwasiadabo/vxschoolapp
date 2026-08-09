@@ -1,18 +1,21 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchStaff, separateStaffMember, reactivateStaffMember } from './api';
+import { setUserStatus } from '../users/api';
 import { formatDate } from '../../lib/formatDate';
 import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { PersonExitIcon, RepeatIcon } from '../../app/AppLayout';
+import { PersonExitIcon, RepeatIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const SEPARATION_TYPE_LABELS = {
   RESIGNATION: 'Resignation',
   TERMINATION: 'Termination',
   RETIREMENT: 'Retirement',
   END_OF_CONTRACT: 'End of contract',
+  DEATH: 'Death',
 };
 
 const emptySeparationForm = {
@@ -20,6 +23,7 @@ const emptySeparationForm = {
 };
 
 export function SeparationsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -46,9 +50,14 @@ export function SeparationsPage() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['staff'] });
 
   const separateMutation = useMutation({
-    mutationFn: ({ staffId, payload }) => separateStaffMember(staffId, payload),
+    mutationFn: async ({ staffId, payload, userId }) => {
+      const result = await separateStaffMember(staffId, payload);
+      if (userId) await setUserStatus(userId, 'disabled');
+      return result;
+    },
     onSuccess: () => {
       invalidate();
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       setSeparationStaff(null);
       toast.success('Staff member separated.');
     },
@@ -56,9 +65,14 @@ export function SeparationsPage() {
   });
 
   const reactivateMutation = useMutation({
-    mutationFn: reactivateStaffMember,
+    mutationFn: async (member) => {
+      const result = await reactivateStaffMember(member.id);
+      if (member.User?.id) await setUserStatus(member.User.id, 'active');
+      return result;
+    },
     onSuccess: () => {
       invalidate();
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       toast.success('Staff member reactivated.');
     },
     onError: (err) => toast.error(getErrorMessage(err, 'Failed to reactivate staff member.')),
@@ -76,28 +90,48 @@ export function SeparationsPage() {
       confirmLabel: 'Reactivate',
     });
     if (!ok) return;
-    reactivateMutation.mutate(member.id);
+    reactivateMutation.mutate(member);
   };
 
-  const handleSubmitSeparation = (e) => {
+  const handleSubmitSeparation = async (e) => {
     e.preventDefault();
-    separateMutation.mutate({ staffId: separationStaff.id, payload: separationForm });
+    const ok = await confirm({
+      title: 'Separate this staff member?',
+      message: `Separating ${separationStaff.fullName} will block their login account, stop them being `
+        + 'included in future payroll runs, and remove them from staff pickers used for class/subject '
+        + 'assignments and duty rosters. This can be reversed later by reactivating them.',
+      confirmLabel: 'Separate',
+      tone: 'danger',
+    });
+    if (!ok) return;
+    separateMutation.mutate({
+      staffId: separationStaff.id,
+      payload: separationForm,
+      userId: separationStaff.User?.id,
+    });
   };
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PersonExitIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PersonExitIcon /></span>
+        <div className="page-header-text">
           <h2>Separations</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Record a staff member&apos;s resignation, termination, retirement, or end of contract, and
             reactivate anyone who returns. Separated staff keep their history but drop off active rosters and
             payroll.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="table-toolbar">
@@ -206,9 +240,8 @@ export function SeparationsPage() {
             </div>
             <div className="form-field">
               <label htmlFor="separation-last-working-day">Last working day</label>
-              <input
+              <DatePicker
                 id="separation-last-working-day"
-                type="date"
                 value={separationForm.lastWorkingDay}
                 onChange={(e) => setSeparationForm({ ...separationForm, lastWorkingDay: e.target.value })}
                 disabled={separateMutation.isPending}
@@ -236,6 +269,12 @@ export function SeparationsPage() {
             <div className="modal-actions">
               <button type="button" onClick={() => setSeparationStaff(null)} disabled={separateMutation.isPending}>Cancel</button>
               <button type="submit" disabled={separateMutation.isPending}>Save</button>
+            </div>
+            <div className="separation-info-card">
+              <strong>What is a separation?</strong>
+              In HR terms, separation is the formal end of someone&apos;s employment with the
+              organization — whether they resign, are terminated, retire, or reach the end of a
+              contract. It closes out their active employee record while preserving their history.
             </div>
           </form>
         )}

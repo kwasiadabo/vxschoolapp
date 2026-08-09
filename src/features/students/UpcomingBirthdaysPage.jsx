@@ -6,7 +6,7 @@ import { Modal } from '../../components/Modal';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { BirthdayIcon, SendIcon } from '../../app/AppLayout';
+import { SendIcon, BirthdayIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const emptyFilters = { search: '', className: 'all', days: 30 };
@@ -23,6 +23,7 @@ function defaultMessage(student, schoolName) {
 }
 
 export function UpcomingBirthdaysPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -77,17 +78,24 @@ export function UpcomingBirthdaysPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <BirthdayIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><BirthdayIcon /></span>
+        <div className="page-header-text">
           <h2>Upcoming Birthdays</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Students with an upcoming birthday. Send a birthday message from here by SMS, email, or both — it goes
             straight to the parent.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -99,7 +107,7 @@ export function UpcomingBirthdaysPage() {
               value={filters.search}
               onChange={(e) => setFilters({ ...filters, search: e.target.value })}
             />
-            <select value={filters.className} onChange={(e) => setFilters({ ...filters, className: e.target.value })}>
+            <select className="class-level-select" value={filters.className} onChange={(e) => setFilters({ ...filters, className: e.target.value })}>
               <option value="all">All classes</option>
               {classOptions.map((name) => (
                 <option key={name} value={name}>{name}</option>

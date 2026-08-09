@@ -12,8 +12,8 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { useAuth } from '../../store/AuthContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { ReceiptIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, ReceiptIcon } from '../../app/AppLayout';
 
 const CANDIDATE_STATUS_LABELS = {
   PENDING: 'Will be invoiced',
@@ -28,6 +28,7 @@ const MONTHS = [
 ];
 
 export function TransportBillingPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const { user, hasRole } = useAuth();
@@ -124,19 +125,26 @@ export function TransportBillingPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ReceiptIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ReceiptIcon /></span>
+        <div className="page-header-text">
           <h2>Transport Billing</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Generate termly or monthly transport invoices for subscribed students and see what was billed for a period.
             New subscriptions are billed automatically as soon as they're created. To see who owes money or record a
             payment, go to <strong>Transport → Debtors</strong> or <strong>Transport → Payments</strong>. Preview a
             run before generating it to see exactly who&apos;ll be invoiced and how much.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="report-summary-grid">

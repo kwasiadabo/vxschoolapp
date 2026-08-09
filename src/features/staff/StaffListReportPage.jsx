@@ -8,7 +8,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { formatDate } from '../../lib/formatDate';
-import { DirectoryIcon } from '../../app/AppLayout';
+import { ChevronIcon, DirectoryIcon } from '../../app/AppLayout';
 
 const POSITIONS = [
   'Headteacher',
@@ -52,6 +52,7 @@ function printReport() {
 }
 
 export function StaffListReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
 
@@ -111,18 +112,25 @@ export function StaffListReportPage() {
   };
 
   return (
-    <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <DirectoryIcon />
-        </div>
-        <div className="dashboard-hero-body">
+    <div className="report-page-cards-blue">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><DirectoryIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Staff List Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             A full roster of staff, with filters to narrow the scope before printing or exporting. Search by name or
             filter by position and status to build exactly the list you need.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="table-toolbar">

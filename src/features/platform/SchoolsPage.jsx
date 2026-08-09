@@ -7,7 +7,7 @@ import { EditSchoolModal } from './EditSchoolModal';
 import { AlertIcon } from '../auth/icons';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { BuildingsIcon } from '../../app/AppLayout';
+import { BuildingsIcon, ChevronIcon } from '../../app/AppLayout';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SCHOOL_CODE_PATTERN = /^[A-Z0-9]{2,3}$/;
@@ -54,6 +54,7 @@ function logoSrc(logoUrl) {
 }
 
 export function SchoolsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const [form, setForm] = useState(emptyForm);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -226,17 +227,24 @@ export function SchoolsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <BuildingsIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><BuildingsIcon /></span>
+        <div className="page-header-text">
           <h2>Schools</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every school running on the platform — provision a new one below, or manage an existing
             school&apos;s status: suspend, deactivate, block, or reactivate it.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="provision-card">

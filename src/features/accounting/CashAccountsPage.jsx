@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
-  fetchCashAccounts, createCashAccount, fetchCashTransfers, createCashTransfer,
+  fetchCashAccounts, createCashAccount, updateCashAccount, fetchCashTransfers, createCashTransfer,
 } from './api';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
-import { BankIcon, EyeIcon } from '../../app/AppLayout';
+import { EyeIcon, BankIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -31,6 +32,7 @@ const emptyTransferForm = {
 // and statement are always a live query over JournalLine, never a stored
 // number that can drift.
 export function CashAccountsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
   const [accountForm, setAccountForm] = useState(emptyAccountForm);
@@ -72,6 +74,15 @@ export function CashAccountsPage() {
     onError: (err) => toast.error(getErrorMessage(err, 'Failed to record transfer.')),
   });
 
+  const setOnlineDefaultMutation = useMutation({
+    mutationFn: (id) => updateCashAccount(id, { isOnlineDefault: true }),
+    onSuccess: () => {
+      invalidate();
+      toast.success('Online payments will now post to this account.');
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to update online payments account.')),
+  });
+
   const handleAddAccount = (e) => {
     e.preventDefault();
     if (!accountForm.name.trim()) return;
@@ -111,21 +122,25 @@ export function CashAccountsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <BankIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><BankIcon /></span>
+        <div>
           <h2>Cash &amp; Bank Accounts</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every account the school actually holds money in — petty cash, bank accounts, mobile money wallets. Balances
             update automatically from every fee, levy, admission, expense, and payroll transaction. Add a new account
             here before recording anything against it, and export the full list to CSV any time.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={handleExportCsv} disabled={cashAccounts.length === 0}>Export CSV</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -186,6 +201,9 @@ export function CashAccountsPage() {
           Add account
         </button>
       </form>
+          <div className="page-header-actions">
+            <button type="button" onClick={handleExportCsv} disabled={cashAccounts.length === 0}>Export CSV</button>
+          </div>
         </PageCard.Header>
 
         <PageCard.Body flush>
@@ -193,7 +211,7 @@ export function CashAccountsPage() {
         <div className="table-scroll">
           <table>
             <thead>
-              <tr><th>#</th><th>Name</th><th>Kind</th><th>Bank / account #</th><th className="cell-amount">Balance</th><th></th></tr>
+              <tr><th>#</th><th>Name</th><th>Kind</th><th>Bank / account #</th><th className="cell-amount">Balance</th><th>Online payments</th><th></th></tr>
             </thead>
             <tbody>
               {cashAccounts.map((account, index) => (
@@ -205,6 +223,21 @@ export function CashAccountsPage() {
                     {[account.bankName, account.accountNumber].filter(Boolean).join(' · ') || '—'}
                   </td>
                   <td className="cell-amount"><strong>{formatGHS(account.balancePesewas)}</strong></td>
+                  <td>
+                    {account.isOnlineDefault ? (
+                      <span className="cell-muted">Default</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="link-button"
+                        onClick={() => setOnlineDefaultMutation.mutate(account.id)}
+                        disabled={setOnlineDefaultMutation.isPending || !account.isActive}
+                        title="Parent mobile money/card fee payments will post here"
+                      >
+                        Use for online payments
+                      </button>
+                    )}
+                  </td>
                   <td>
                     <div className="row-actions">
                       <Link
@@ -220,7 +253,7 @@ export function CashAccountsPage() {
                 </tr>
               ))}
               {cashAccounts.length === 0 && (
-                <tr><td colSpan={6} className="cell-muted">No cash accounts yet — add one above.</td></tr>
+                <tr><td colSpan={7} className="cell-muted">No cash accounts yet — add one above.</td></tr>
               )}
             </tbody>
           </table>
@@ -273,9 +306,8 @@ export function CashAccountsPage() {
           </div>
           <div className="form-field">
             <label htmlFor="transfer-date">Date</label>
-            <input
+            <DatePicker
               id="transfer-date"
-              type="date"
               value={transferForm.transferDate}
               onChange={(e) => setTransferForm({ ...transferForm, transferDate: e.target.value })}
               disabled={transferMutation.isPending}

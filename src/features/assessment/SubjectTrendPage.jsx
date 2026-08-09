@@ -9,7 +9,7 @@ import {
 import { fetchAcademicYears, fetchTerms, fetchClasses } from '../academic/api';
 import { fetchSubjects } from '../subjects/api';
 import { useTheme } from '../../store/ThemeContext';
-import { TrendUpIcon } from '../../app/AppLayout';
+import { ChevronIcon, TrendUpIcon } from '../../app/AppLayout';
 
 // Same validated categorical/chrome palette as ExamAnalyticsPage — one
 // system across every analytics page, not a separate palette per feature.
@@ -44,6 +44,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export function SubjectTrendPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -130,18 +131,25 @@ export function SubjectTrendPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <TrendUpIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><TrendUpIcon /></span>
+        <div className="page-header-text">
           <h2>Subject Trend Analysis</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             See a student&apos;s confirmed exam scores in one subject across every term on record, to spot whether
             they&apos;re improving or declining. Pick the student and subject below; the chart plots one point per term,
             oldest first.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">

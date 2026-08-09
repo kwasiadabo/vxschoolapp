@@ -36,6 +36,11 @@ export async function setStudentDiscount(studentId, payload) {
   return data;
 }
 
+export async function setStudentSelfDismissal(studentId, payload) {
+  const { data } = await apiClient.patch(`/api/v1/students/${studentId}/self-dismissal`, payload);
+  return data;
+}
+
 export async function recordAdmissionPayment(studentId, payload) {
   const { data } = await apiClient.post(`/api/v1/students/${studentId}/admission-payment`, payload);
   return data;

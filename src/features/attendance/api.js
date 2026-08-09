@@ -44,3 +44,13 @@ export async function fetchDailyOverview(params) {
   const { data } = await apiClient.get('/api/v1/attendance/daily-overview', { params });
   return data;
 }
+
+export async function fetchAttendanceSettings() {
+  const { data } = await apiClient.get('/api/v1/attendance/settings');
+  return data;
+}
+
+export async function updateAttendanceSettings(payload) {
+  const { data } = await apiClient.patch('/api/v1/attendance/settings', payload);
+  return data;
+}

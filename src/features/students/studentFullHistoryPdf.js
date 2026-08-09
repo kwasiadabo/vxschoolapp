@@ -196,9 +196,9 @@ export function generateStudentFullHistoryPdf({
 
   if (attendance) {
     y = drawTableSection(doc, y, {
-      title: `Attendance — ${attendance.summary.present} present, ${attendance.summary.absent} absent (${attendance.summary.totalDaysRecorded} days recorded)`,
-      head: ['Academic year', 'Term', 'Present', 'Absent'],
-      body: attendance.byTerm.map((t) => [t.academicYearName, t.termName, t.present, t.absent]),
+      title: `Attendance — ${attendance.summary.present} present, ${attendance.summary.late} late, ${attendance.summary.absent} absent (${attendance.summary.totalDaysRecorded} days recorded)`,
+      head: ['Academic year', 'Term', 'Present', 'Late', 'Absent'],
+      body: attendance.byTerm.map((t) => [t.academicYearName, t.termName, t.present, t.late, t.absent]),
     });
   }
 

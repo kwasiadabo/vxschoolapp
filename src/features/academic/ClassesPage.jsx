@@ -4,7 +4,7 @@ import { createClass, deleteClass, fetchClasses, fetchLevels, updateClass } from
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { ClassesIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PencilIcon, TrashIcon, ClassesIcon, ChevronIcon } from '../../app/AppLayout';
 
 const emptyForm = { name: '', levelId: '' };
 const emptyEditForm = {
@@ -14,6 +14,7 @@ const emptyFilters = { search: '', levelId: 'all' };
 const BILLING_CYCLE_LABELS = { TERMLY: 'Termly', MONTHLY: 'Monthly' };
 
 export function ClassesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const [form, setForm] = useState(emptyForm);
@@ -117,17 +118,24 @@ export function ClassesPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ClassesIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ClassesIcon /></span>
+        <div className="page-header-text">
           <h2>Classes</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every class in the school, grouped by level — add a new class, and set which class it promotes into
             at the end of the year so year-end promotion runs automatically.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <form
@@ -178,6 +186,7 @@ export function ClassesPage() {
           onChange={(e) => setFilters({ ...filters, search: e.target.value })}
         />
         <select
+          className="class-level-select"
           value={filters.levelId}
           onChange={(e) => setFilters({ ...filters, levelId: e.target.value })}
         >

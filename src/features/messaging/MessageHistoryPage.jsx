@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchMessageBatches } from './api';
 import { formatDate } from '../../lib/formatDate';
-import { HistoryIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, HistoryIcon } from '../../app/AppLayout';
 
 const AUDIENCE_LABELS = { PARENTS: 'Parents', TEACHERS: 'Teachers' };
 const SOURCE_LABELS = { COMPOSE: 'Compose', DEBT_REMINDER: 'Debt reminder' };
 
 export function MessageHistoryPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [audienceFilter, setAudienceFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
 
@@ -22,18 +23,25 @@ export function MessageHistoryPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <HistoryIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><HistoryIcon /></span>
+        <div className="page-header-text">
           <h2>Message History</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             A record of every SMS/email batch sent from this school, newest first. Filter by audience or source —
             Compose is anything sent from the Compose page, Debt Reminder is the one-click reminders sent from the
             Debtors report.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

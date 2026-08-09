@@ -5,11 +5,12 @@ import { fetchParentIssue, addParentIssueMessage } from './api';
 import { formatDateTime } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { IssueIcon } from '../../app/AppLayout';
+import { ChevronIcon, IssueIcon } from '../../app/AppLayout';
 
 const STATUS_LABELS = { OPEN: 'Open', RESOLVED: 'Resolved' };
 
 export function ParentIssueThreadPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { id } = useParams();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -40,18 +41,28 @@ export function ParentIssueThreadPage() {
     <div>
       <Link to="/parent/issues" className="back-link">← Back to Issues</Link>
 
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <IssueIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><IssueIcon /></span>
+        <div>
           <h2>{issue.subject}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             {issue.Student ? `About ${issue.Student.fullName}` : 'General issue'} — reply below to keep the
             conversation going; the school sees it right away.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
+      </div>
+
+      <div className="table-toolbar">
+        <div className="table-toolbar-actions">
           <span className={`badge badge-status-${issue.status.toLowerCase()}`}>{STATUS_LABELS[issue.status]}</span>
         </div>
       </div>

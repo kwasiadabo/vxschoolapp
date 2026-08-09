@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Modal } from '../../components/Modal';
+import { DatePicker } from '../../components/DatePicker';
 import { CashAccountSelect } from '../accounting/CashAccountSelect';
 import { updateBillPayment } from './api';
 import { PAYMENT_METHOD_LABELS } from './paymentMethods';
@@ -120,9 +121,8 @@ export function EditPaymentModal({ payment, onClose, onUpdated }) {
             </div>
             <div className="form-field">
               <label htmlFor="edit-payment-date">Date of payment</label>
-              <input
+              <DatePicker
                 id="edit-payment-date"
-                type="date"
                 value={form.paidDate}
                 onChange={(e) => setForm({ ...form, paidDate: e.target.value })}
                 disabled={updateMutation.isPending}

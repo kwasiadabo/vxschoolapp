@@ -9,7 +9,7 @@ import { generateMarkSheetPdf, loadImageAsDataUrl } from './markSheetPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { MarkSheetIcon } from '../../app/AppLayout';
+import { ChevronIcon, MarkSheetIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -58,6 +58,7 @@ function rankStudents(students, examScores) {
 }
 
 export function MarkSheetReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   const [searchParams] = useSearchParams();
@@ -208,18 +209,25 @@ export function MarkSheetReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <MarkSheetIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><MarkSheetIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Mark Sheet</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Generate a printable, downloadable mark sheet for a class and subject, ranked by total score. Pick the
             academic year, term, class, and subject first — the sheet reflects whatever&apos;s currently entered for
             that combination, confirmed or not.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {noAssignments ? (

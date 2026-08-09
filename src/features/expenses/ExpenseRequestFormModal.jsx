@@ -4,6 +4,7 @@ import { Modal } from '../../components/Modal';
 import { createExpenseRequest, updateExpenseRequest } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { DatePicker } from '../../components/DatePicker';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyForm = {
@@ -91,9 +92,8 @@ export function ExpenseRequestFormModal({
         </div>
         <div className="form-field">
           <label htmlFor="expense-request-date">Date</label>
-          <input
+          <DatePicker
             id="expense-request-date"
-            type="date"
             value={form.expenseDate}
             onChange={(e) => setForm({ ...form, expenseDate: e.target.value })}
             disabled={mutation.isPending}

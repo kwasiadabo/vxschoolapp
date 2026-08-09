@@ -7,7 +7,7 @@ import {
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { RouteIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PencilIcon, TrashIcon, RouteIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -18,6 +18,7 @@ const emptyPointForm = { name: '', scheduledTime: '07:00', sequenceOrder: '0' };
 // belongs to one vehicle, and its ordered pickup points are what the alert
 // reads a student's stop + time from.
 export function RoutesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -169,18 +170,25 @@ export function RoutesPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <RouteIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><RouteIcon /></span>
+        <div className="page-header-text">
           <h2>Routes</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Each vehicle can have one or more routes, and each route is an ordered list of pickup points with a scheduled
             time. This is what the pickup-alert SMS (on the Vehicles page) reads a student's stop from. Keep the
             sequence in actual driving order — that&apos;s also the order the roster displays.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

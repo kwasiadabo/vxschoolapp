@@ -12,6 +12,7 @@ import { formatDate } from '../../lib/formatDate';
 import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const emptyPaymentForm = {
@@ -247,9 +248,8 @@ export function NewTransportPaymentModal({
                 </div>
                 <div className="form-field">
                   <label htmlFor="new-transport-payment-date">Date of payment</label>
-                  <input
+                  <DatePicker
                     id="new-transport-payment-date"
-                    type="date"
                     value={paymentForm.paidDate}
                     onChange={(e) => setPaymentForm({ ...paymentForm, paidDate: e.target.value })}
                     disabled={paymentMutation.isPending}

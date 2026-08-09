@@ -4,8 +4,8 @@ import { fetchAccounts, createAccount, updateAccount } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
-import { AccountingIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { AccountingIcon, ChevronIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -24,6 +24,7 @@ const emptyForm = {
 // up anywhere else an accountCode/account picker appears (manual journal
 // entries, fixed assets, budgeting).
 export function ChartOfAccountsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
   const [form, setForm] = useState(emptyForm);
@@ -81,25 +82,34 @@ export function ChartOfAccountsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AccountingIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AccountingIcon /></span>
+        <div>
           <h2>Chart of Accounts</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every ledger account behind the school&apos;s books — the seeded defaults cover fees, levies, expenses,
             payroll, and fixed assets. Add a custom account only if none of these already fit. Each account&apos;s
             normal balance (debit or credit) is fixed once created and decides how it behaves in every journal entry
             and financial statement.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={handleExportCsv} disabled={accounts.length === 0}>Export CSV</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
+        <PageCard.Header>
+          <div className="page-header-actions">
+            <button type="button" onClick={handleExportCsv} disabled={accounts.length === 0}>Export CSV</button>
+          </div>
+        </PageCard.Header>
         <PageCard.Body>
       <form className="inline-form" onSubmit={handleAdd}>
         <div className="form-field">

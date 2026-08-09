@@ -7,6 +7,9 @@ import { RequireActiveSchool } from './app/RequireActiveSchool';
 import { RequirePasswordChange } from './app/RequirePasswordChange';
 import { LandingPage } from './features/marketing/LandingPage';
 import { TenantSitePage } from './features/tenantSite/TenantSitePage';
+import { ApplyPage } from './features/admissions/ApplyPage';
+import { VerifyApplicantPage } from './features/admissions/VerifyApplicantPage';
+import { ApplicantsQueuePage } from './features/admissions/ApplicantsQueuePage';
 import { OnboardingPage } from './features/onboarding/OnboardingPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
@@ -34,6 +37,8 @@ import { DirectoryPage } from './features/students/DirectoryPage';
 import { StudentProfilePage } from './features/students/StudentProfilePage';
 import { StudentFullHistoryPage } from './features/students/StudentFullHistoryPage';
 import { UpcomingBirthdaysPage } from './features/students/UpcomingBirthdaysPage';
+import { IdCardsPage } from './features/students/IdCardsPage';
+import { YearbookPage } from './features/students/YearbookPage';
 import { ClassAssignmentPage } from './features/students/ClassAssignmentPage';
 import { ClassListReportPage } from './features/students/ClassListReportPage';
 import { PromotionPage } from './features/students/PromotionPage';
@@ -87,6 +92,7 @@ import { StaffSalaryPage } from './features/payroll/StaffSalaryPage';
 import { PayrollRunsPage } from './features/payroll/PayrollRunsPage';
 import { StatutoryRemittancesPage } from './features/payroll/StatutoryRemittancesPage';
 import { MyPayslipsPage } from './features/payroll/MyPayslipsPage';
+import { MyLeaveRequestsPage } from './features/staff/MyLeaveRequestsPage';
 import { NotificationsPage } from './features/notifications/NotificationsPage';
 import { StatutorySettingsPage } from './features/payroll/StatutorySettingsPage';
 import { PayrollAnalyticsPage } from './features/payroll/PayrollAnalyticsPage';
@@ -118,6 +124,9 @@ import { TransportBillingPage } from './features/transport/TransportBillingPage'
 import { TransportPaymentsPage } from './features/transport/TransportPaymentsPage';
 import { TransportDebtorsPage } from './features/transport/TransportDebtorsPage';
 import { TransportStatementPage } from './features/transport/TransportStatementPage';
+import { GateLogWorkingPage } from './features/gateLog/GateLogWorkingPage';
+import { GateLogDailyReportPage } from './features/gateLog/GateLogDailyReportPage';
+import { GateLogSettingsPage } from './features/gateLog/GateLogSettingsPage';
 import { ComposePage } from './features/messaging/ComposePage';
 import { MessageHistoryPage } from './features/messaging/MessageHistoryPage';
 import { ClassworkScoresPage, ProjectScoresPage } from './features/assessment/AssessmentGridPage';
@@ -131,12 +140,14 @@ import { AttendanceReportPage } from './features/attendance/AttendanceReportPage
 import { AttendanceAnalyticsPage } from './features/attendance/AttendanceAnalyticsPage';
 import { MyAttendanceAnalyticsPage } from './features/attendance/MyAttendanceAnalyticsPage';
 import { DailyAttendanceOverviewPage } from './features/attendance/DailyAttendanceOverviewPage';
+import { AttendanceSettingsPage } from './features/attendance/AttendanceSettingsPage';
 import { IncidentsPage } from './features/incidents/IncidentsPage';
 import { IncidentAnalyticsPage } from './features/incidents/IncidentAnalyticsPage';
 import { HealthPage } from './features/health/HealthPage';
 import { HealthAnalyticsPage } from './features/health/HealthAnalyticsPage';
 import { ReportCardPage } from './features/reportCards/ReportCardPage';
 import { RemarksFormPage } from './features/reportCards/RemarksFormPage';
+import { VerifyReportCardPage } from './features/reportCards/VerifyReportCardPage';
 import { ParentHomePage } from './features/parentPortal/ParentHomePage';
 import { ParentAnnouncementsPage } from './features/parentPortal/ParentAnnouncementsPage';
 import { ParentNewslettersPage } from './features/parentPortal/ParentNewslettersPage';
@@ -144,6 +155,7 @@ import { MyChildrenPage } from './features/parentPortal/MyChildrenPage';
 import { WardProfilePage } from './features/parentPortal/WardProfilePage';
 import { ChildReportCardPage } from './features/parentPortal/ChildReportCardPage';
 import { ChildBillsPage } from './features/parentPortal/ChildBillsPage';
+import { ChildBillingCallbackPage } from './features/parentPortal/ChildBillingCallbackPage';
 import { ChildLeviesPage } from './features/parentPortal/ChildLeviesPage';
 import { ChildBillingPage } from './features/parentPortal/ChildBillingPage';
 import { ChildAttendancePage } from './features/parentPortal/ChildAttendancePage';
@@ -175,7 +187,10 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/s/:schoolCode" element={<TenantSitePage />} />
       <Route path="/s/:schoolCode/login" element={<LoginPage />} />
+      <Route path="/s/:schoolCode/apply" element={<ApplyPage />} />
       <Route path="/onboarding" element={<OnboardingPage />} />
+      <Route path="/verify/report-card/:id" element={<VerifyReportCardPage />} />
+      <Route path="/verify/applicant/:id" element={<VerifyApplicantPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -370,6 +385,14 @@ export default function App() {
           }
         />
         <Route
+          path="/admin/students/applicants"
+          element={
+            <RoleBasedRoute moduleKey="students" minLevel="MANAGE">
+              <ApplicantsQueuePage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
           path="/admin/students/directory"
           element={
             <RoleBasedRoute moduleKey="students">
@@ -398,6 +421,22 @@ export default function App() {
           element={
             <RoleBasedRoute moduleKey="students">
               <UpcomingBirthdaysPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/students/id-cards"
+          element={
+            <RoleBasedRoute moduleKey="students">
+              <IdCardsPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/students/yearbook"
+          element={
+            <RoleBasedRoute moduleKey="students">
+              <YearbookPage />
             </RoleBasedRoute>
           }
         />
@@ -582,6 +621,30 @@ export default function App() {
           element={
             <RoleBasedRoute moduleKey="transportManagement" minLevel="MANAGE">
               <TransportStatementPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/gate-log/today"
+          element={
+            <RoleBasedRoute moduleKey="gateLog" minLevel="VIEW">
+              <GateLogWorkingPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/gate-log/daily-report"
+          element={
+            <RoleBasedRoute moduleKey="gateLog" minLevel="VIEW">
+              <GateLogDailyReportPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
+          path="/admin/gate-log/settings"
+          element={
+            <RoleBasedRoute moduleKey="gateLog" minLevel="MANAGE">
+              <GateLogSettingsPage />
             </RoleBasedRoute>
           }
         />
@@ -946,6 +1009,14 @@ export default function App() {
           }
         />
         <Route
+          path="/admin/my-leave-requests"
+          element={
+            <RoleBasedRoute roles={SCHOOL_ROLES}>
+              <MyLeaveRequestsPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
           path="/admin/notifications"
           element={
             <RoleBasedRoute roles={SCHOOL_ROLES}>
@@ -1106,6 +1177,14 @@ export default function App() {
           }
         />
         <Route
+          path="/admin/attendance/settings"
+          element={
+            <RoleBasedRoute moduleKey="attendance" minLevel="MANAGE">
+              <AttendanceSettingsPage />
+            </RoleBasedRoute>
+          }
+        />
+        <Route
           path="/admin/attendance/my-analytics"
           element={
             <RoleBasedRoute roles={['TEACHER']}>
@@ -1245,6 +1324,7 @@ export default function App() {
         <Route path="/parent/children/:studentId" element={<WardProfilePage />} />
         <Route path="/parent/children/:studentId/report-card" element={<ChildReportCardPage />} />
         <Route path="/parent/children/:studentId/bills" element={<ChildBillsPage />} />
+        <Route path="/parent/billing/callback" element={<ChildBillingCallbackPage />} />
         <Route path="/parent/children/:studentId/levies" element={<ChildLeviesPage />} />
         <Route path="/parent/children/:studentId/financial-statement" element={<ChildBillingPage />} />
         <Route path="/parent/children/:studentId/attendance" element={<ChildAttendancePage />} />

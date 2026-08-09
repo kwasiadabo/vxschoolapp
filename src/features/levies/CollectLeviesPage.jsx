@@ -4,8 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { fetchLevies } from './api';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
-import { WalletIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, WalletIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -15,6 +15,7 @@ const EMPTY_ARRAY = [];
 // collection sheet (financials/BillingPage vs ViewBillsPage's split is the
 // same idea).
 export function CollectLeviesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState('ACTIVE');
   const [search, setSearch] = useState('');
@@ -34,17 +35,24 @@ export function CollectLeviesPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <WalletIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><WalletIcon /></span>
+        <div className="page-header-text">
           <h2>Collect Payments</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Pick a levy to record student payments against. Closed levies are shown for reference but no longer accept
             new payments. Each levy&apos;s own payment history and reversal option live on its collection page.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

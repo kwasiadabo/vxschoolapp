@@ -6,12 +6,13 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { SearchableSelect } from '../../components/SearchableSelect';
-import { ClassesIcon, TrashIcon } from '../../app/AppLayout';
+import { TrashIcon, ClassesIcon, ChevronIcon } from '../../app/AppLayout';
 
 const emptyForm = { studentId: '', classId: '' };
 const emptyFilters = { search: '', classId: 'all' };
 
 export function ClassAssignmentPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -92,17 +93,24 @@ export function ClassAssignmentPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ClassesIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ClassesIcon /></span>
+        <div className="page-header-text">
           <h2>Class Assignment</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Assign each active student to a class, and reassign them if they move classes mid-year — this is
             what determines which class a student&apos;s attendance, scores, and fees are tied to.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <form
@@ -146,7 +154,7 @@ export function ClassAssignmentPage() {
           value={filters.search}
           onChange={(e) => setFilters({ ...filters, search: e.target.value })}
         />
-        <select value={filters.classId} onChange={(e) => setFilters({ ...filters, classId: e.target.value })}>
+        <select className="class-level-select" value={filters.classId} onChange={(e) => setFilters({ ...filters, classId: e.target.value })}>
           <option value="all">All classes</option>
           {classes.map((klass) => (
             <option key={klass.id} value={klass.id}>{klass.name}</option>
@@ -161,7 +169,7 @@ export function ClassAssignmentPage() {
         <p>Loading…</p>
       ) : (
         <div className="table-scroll">
-          <table>
+          <table className="table-header-green">
             <thead>
               <tr><th>#</th><th>Student</th><th>Student #</th><th>Class</th><th></th></tr>
             </thead>

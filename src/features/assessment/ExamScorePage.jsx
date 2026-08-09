@@ -4,16 +4,17 @@ import {
 } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
-  fetchMyAssignments, fetchExamGrid, saveExamScore, confirmExamScores, reopenExamScores, fetchGradingSettings,
+  fetchMyAssignments, fetchExamGrid, saveExamScore, updateExamScoreEffort, confirmExamScores, reopenExamScores, fetchGradingSettings,
 } from './api';
 import { fetchAcademicYears, fetchTerms, fetchClasses } from '../academic/api';
 import { fetchSubjects } from '../subjects/api';
+import { EFFORT_GRADES } from '../reportCards/behaviorFields';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { ExamPaperIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, ExamPaperIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -34,6 +35,7 @@ function scaleForMode(value, entryMode, weight) {
 }
 
 export function ExamScorePage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const navigate = useNavigate();
@@ -49,6 +51,7 @@ export function ExamScorePage() {
   const [entryMode, setEntryMode] = useState('RAW');
   const [classworkDrafts, setClassworkDrafts] = useState({});
   const [examDrafts, setExamDrafts] = useState({});
+  const [effortDrafts, setEffortDrafts] = useState({});
 
   const { data: gradingSettings } = useQuery({ queryKey: ['grading-settings'], queryFn: fetchGradingSettings });
   const caWeight = gradingSettings?.caWeight ?? DEFAULT_CA_WEIGHT;
@@ -223,15 +226,18 @@ export function ExamScorePage() {
   useEffect(() => {
     const nextClasswork = {};
     const nextExam = {};
+    const nextEffort = {};
     students.forEach((student) => {
       const saved = examScores[student.id];
       if (saved) {
         nextClasswork[student.id] = String(saved.caPercent);
         nextExam[student.id] = String(saved.examRaw);
+        nextEffort[student.id] = saved.effort || '';
       }
     });
     setClassworkDrafts(nextClasswork);
     setExamDrafts(nextExam);
+    setEffortDrafts(nextEffort);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [students, examScores]);
 
@@ -252,6 +258,11 @@ export function ExamScorePage() {
             caScaled: Number(savedRow.caScaled),
             examScaled: Number(savedRow.examScaled),
             totalScore: Number(savedRow.totalScore),
+            // saveExamScore never touches effort unless explicitly told to
+            // (see assessment/service.js) — savedRow.effort still reflects
+            // whatever was last set via the Effort select below, so this
+            // must be carried forward rather than dropped from the cache.
+            effort: savedRow.effort || null,
             updatedAt: savedRow.updatedAt,
             recordedByName: savedRow.recordedByName,
           },
@@ -262,6 +273,33 @@ export function ExamScorePage() {
       toast.error(getErrorMessage(err, 'Failed to save exam score.'));
     },
   });
+
+  // Effort has its own save path (assessment/service.js#updateExamScoreEffort)
+  // — deliberately not folded into saveMutation above, which recomputes
+  // score fields from RAW/WEIGHTED marks that an effort-only change has no
+  // context for.
+  const effortMutation = useMutation({
+    mutationFn: updateExamScoreEffort,
+    onSuccess: (savedRow) => {
+      queryClient.setQueryData(gridQueryKey, (prev) => (prev && prev.examScores[savedRow.studentId] ? {
+        ...prev,
+        examScores: {
+          ...prev.examScores,
+          [savedRow.studentId]: { ...prev.examScores[savedRow.studentId], effort: savedRow.effort || null },
+        },
+      } : prev));
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err, 'Failed to save effort grade.'));
+    },
+  });
+
+  const handleEffortChange = (studentId, value) => {
+    setEffortDrafts((prev) => ({ ...prev, [studentId]: value }));
+    effortMutation.mutate({
+      classId, subjectId, termId, studentId, effort: value || null,
+    });
+  };
 
   // Fired on blur of either the classwork or exam cell — the two fields
   // share one saved row, so every save sends both current values (falling
@@ -369,19 +407,26 @@ export function ExamScorePage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ExamPaperIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ExamPaperIcon /></span>
+        <div className="page-header-text">
           <h2>Exam Scores</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Enter each student&apos;s classwork mark and terminal exam mark. Choose how you&apos;re entering marks below —
             a mark outside the selected mode&apos;s range is flagged so you can fix it, rather than being guessed at.
             Raw mode takes marks out of 100 and applies the term&apos;s weighting for you; weighted mode expects the
             mark already scaled to its share of the total.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -524,6 +569,7 @@ export function ExamScorePage() {
                       <th>{classworkComputed ? 'Classwork (computed)' : `Classwork (/${classworkMax})`}</th>
                       <th>Exam (/{examMax})</th>
                       <th>Total</th>
+                      <th>Effort</th>
                       <th>Academic Year Avg</th>
                     </tr>
                   </thead>
@@ -600,6 +646,19 @@ export function ExamScorePage() {
                           <td className="cell-muted">
                             {classworkInvalid || examInvalid ? 'Fix mark above' : (total === null ? '—' : total.toFixed(1))}
                           </td>
+                          <td>
+                            <select
+                              value={effortDrafts[student.id] ?? ''}
+                              disabled={rowConfirmed || !examScores[student.id]}
+                              title={!examScores[student.id] ? "Enter this student's marks first" : undefined}
+                              onChange={(e) => handleEffortChange(student.id, e.target.value)}
+                            >
+                              <option value="">—</option>
+                              {EFFORT_GRADES.map((grade) => (
+                                <option key={grade} value={grade}>{grade}</option>
+                              ))}
+                            </select>
+                          </td>
                           <td className="cell-muted">
                             {yearGridsLoading ? '…' : yearAverageByStudentId[student.id]?.toFixed(1) ?? '—'}
                           </td>
@@ -608,7 +667,7 @@ export function ExamScorePage() {
                     })}
                     {filteredStudents.length === 0 && (
                       <tr>
-                        <td colSpan={5} className="cell-muted">No students match this search.</td>
+                        <td colSpan={6} className="cell-muted">No students match this search.</td>
                       </tr>
                     )}
                   </tbody>

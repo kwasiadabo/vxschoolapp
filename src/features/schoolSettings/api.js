@@ -24,6 +24,20 @@ export async function removeHeadteacherSignature() {
   return data;
 }
 
+export async function updateSchoolLogo(file) {
+  const formData = new FormData();
+  formData.append('logo', file);
+  const { data } = await apiClient.patch('/api/v1/school-settings/logo', formData);
+  return data;
+}
+
+export async function removeSchoolLogo() {
+  const formData = new FormData();
+  formData.append('remove', 'true');
+  const { data } = await apiClient.patch('/api/v1/school-settings/logo', formData);
+  return data;
+}
+
 export async function fetchPaymentAccounts(params = {}) {
   const { data } = await apiClient.get('/api/v1/payment-accounts', { params });
   return data;

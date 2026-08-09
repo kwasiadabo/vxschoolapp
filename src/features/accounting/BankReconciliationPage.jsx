@@ -9,7 +9,8 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { ScaleIcon, EyeIcon } from '../../app/AppLayout';
+import { EyeIcon, ScaleIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -29,6 +30,7 @@ const emptyStartForm = {
 // can only complete once the difference hits exactly zero — see
 // accounting/service.js#completeBankReconciliation.
 export function BankReconciliationPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -154,19 +156,26 @@ export function BankReconciliationPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ScaleIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ScaleIcon /></span>
+        <div className="page-header-text">
           <h2>Bank Reconciliation</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Match every ledger line for a bank account against its statement — deposits, withdrawals, and every payment
             or transfer that ever cleared it — until the difference is exactly zero. Start by entering the statement's
             ending balance and date, then tick off each line as it clears; past reconciliations stay listed below for
             reference.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="form-field">
@@ -188,9 +197,8 @@ export function BankReconciliationPage() {
           <form className="inline-form" onSubmit={handleStart}>
             <div className="form-field">
               <label htmlFor="reconciliation-statement-date">Statement date</label>
-              <input
+              <DatePicker
                 id="reconciliation-statement-date"
-                type="date"
                 value={startForm.statementDate}
                 onChange={(e) => setStartForm({ ...startForm, statementDate: e.target.value })}
                 disabled={startMutation.isPending}

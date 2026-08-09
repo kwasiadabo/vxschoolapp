@@ -5,12 +5,16 @@ import {
   fetchRemarks, updateRemarks, updateHeadteacherRemark, publishReportCard,
 } from './api';
 import { fetchClasses } from '../academic/api';
+import {
+  BEHAVIOR_PROGRESS_FIELDS, GENERAL_COMMENTS_FIELDS, LEARNING_BEHAVIOUR_FIELDS, GROWTH_MINDSET_FIELDS,
+} from './behaviorFields';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { CertificateIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { CertificateIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const PROMOTION_OPTIONS = [
@@ -28,7 +32,80 @@ const emptyForm = {
   nextTermStartDate: '',
 };
 
+// Builds a { [key]: '' } object from one of behaviorFields.js's fixed
+// key-sets — the same shape whether seeding a blank form or normalizing
+// whatever came back from the API (which may have null per key).
+function emptyValues(fields) {
+  return Object.fromEntries(fields.map(({ key }) => [key, '']));
+}
+
+function normalizeValues(saved, fields) {
+  const base = emptyValues(fields);
+  if (!saved) return base;
+  fields.forEach(({ key }) => {
+    if (saved[key] !== undefined && saved[key] !== null) base[key] = saved[key];
+  });
+  return base;
+}
+
+// A dozen-plus fields at once is a lot to scan — grouped behind a
+// <details>/<summary> accordion, same collapsible pattern already used for
+// PromotionPage's per-class groups (see index.css's .remarks-section).
+function CommentsSection({
+  title, hint, fields, values, onChange, disabled, defaultOpen,
+}) {
+  return (
+    <details className="remarks-section" open={defaultOpen}>
+      <summary>{title}</summary>
+      <p className="form-field-hint">{hint}</p>
+      <div className="remarks-section-body">
+        {fields.map(({ key, label }) => (
+          <div className="form-field" key={key}>
+            <label htmlFor={`remarks-comment-${key}`}>{label}</label>
+            <textarea
+              id={`remarks-comment-${key}`}
+              rows={2}
+              value={values[key] || ''}
+              onChange={(e) => onChange(key, e.target.value)}
+              disabled={disabled}
+            />
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function BehaviorProgressSection({
+  values, onChange, disabled, defaultOpen,
+}) {
+  return (
+    <details className="remarks-section" open={defaultOpen}>
+      <summary>Behavior Progress</summary>
+      <p className="form-field-hint">A 0-100 progress figure per category, printed as a bar on the report card.</p>
+      <div className="remarks-behavior-grid">
+        {BEHAVIOR_PROGRESS_FIELDS.map(({ key, label }) => (
+          <div className="form-field" key={key}>
+            <label htmlFor={`remarks-behavior-${key}`}>{label}</label>
+            <input
+              id={`remarks-behavior-${key}`}
+              type="number"
+              min="0"
+              max="100"
+              value={values[key] ?? ''}
+              onChange={(e) => onChange(key, e.target.value)}
+              disabled={disabled}
+              placeholder="0–100"
+            />
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 export function RemarksFormPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { hasRole } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
@@ -46,6 +123,10 @@ export function RemarksFormPage() {
 
   const [form, setForm] = useState(emptyForm);
   const [headteacherRemark, setHeadteacherRemark] = useState('');
+  const [behaviorProgress, setBehaviorProgress] = useState(() => emptyValues(BEHAVIOR_PROGRESS_FIELDS));
+  const [generalComments, setGeneralComments] = useState(() => emptyValues(GENERAL_COMMENTS_FIELDS));
+  const [learningBehaviourComments, setLearningBehaviourComments] = useState(() => emptyValues(LEARNING_BEHAVIOUR_FIELDS));
+  const [growthMindsetComments, setGrowthMindsetComments] = useState(() => emptyValues(GROWTH_MINDSET_FIELDS));
 
   const { data: allClasses = EMPTY_ARRAY } = useQuery({ queryKey: ['classes'], queryFn: () => fetchClasses() });
   const { data, isLoading } = useQuery({
@@ -65,10 +146,17 @@ export function RemarksFormPage() {
       nextTermStartDate: data.nextTermStartDate || '',
     });
     setHeadteacherRemark(data.headteacherRemark || '');
+    setBehaviorProgress(normalizeValues(data.behaviorProgress, BEHAVIOR_PROGRESS_FIELDS));
+    setGeneralComments(normalizeValues(data.generalComments, GENERAL_COMMENTS_FIELDS));
+    setLearningBehaviourComments(normalizeValues(data.learningBehaviourComments, LEARNING_BEHAVIOUR_FIELDS));
+    setGrowthMindsetComments(normalizeValues(data.growthMindsetComments, GROWTH_MINDSET_FIELDS));
   }, [data]);
 
   const isPublished = data?.status === 'PUBLISHED';
 
+  // Behavior progress numbers are typed as strings (native number input
+  // value type) — blank stays null rather than being coerced to 0, which
+  // would read as a real (and wrong) score.
   const saveMutation = useMutation({
     mutationFn: () => updateRemarks(studentId, termId, {
       conduct: form.conduct || null,
@@ -77,6 +165,16 @@ export function RemarksFormPage() {
       promotionStatus: form.promotionStatus,
       promotedToClassId: form.promotionStatus === 'PROMOTED' ? (form.promotedToClassId || null) : null,
       nextTermStartDate: form.nextTermStartDate || null,
+      behaviorProgress: Object.fromEntries(
+        BEHAVIOR_PROGRESS_FIELDS.map(({ key }) => [key, behaviorProgress[key] === '' ? null : Number(behaviorProgress[key])]),
+      ),
+      generalComments: Object.fromEntries(GENERAL_COMMENTS_FIELDS.map(({ key }) => [key, generalComments[key] || null])),
+      learningBehaviourComments: Object.fromEntries(
+        LEARNING_BEHAVIOUR_FIELDS.map(({ key }) => [key, learningBehaviourComments[key] || null]),
+      ),
+      growthMindsetComments: Object.fromEntries(
+        GROWTH_MINDSET_FIELDS.map(({ key }) => [key, growthMindsetComments[key] || null]),
+      ),
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['report-card-remarks', studentId, termId] });
@@ -121,18 +219,25 @@ export function RemarksFormPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <CertificateIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><CertificateIcon /></span>
+        <div className="page-header-text">
           <h2>Remarks — {studentName}</h2>
-          <p className="dashboard-subhead">
-            Conduct, interest, class teacher and headteacher remarks, promotion status, and next term&apos;s start date
-            for this student&apos;s report card. All of this prints straight onto the report card, so it&apos;s worth
-            getting the wording right before publishing.
+          <p className="page-subhead">
+            Conduct, interest, class teacher and headteacher remarks, promotion status, behavior progress, and
+            comments for this student&apos;s report card. All of this prints straight onto the report card, so it&apos;s
+            worth getting the wording right before publishing.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? (
@@ -209,15 +314,44 @@ export function RemarksFormPage() {
                   )}
                   <div className="form-field">
                     <label htmlFor="remarks-next-term">Next term starts</label>
-                    <input
+                    <DatePicker
                       id="remarks-next-term"
-                      type="date"
                       value={form.nextTermStartDate || ''}
                       onChange={(e) => setForm({ ...form, nextTermStartDate: e.target.value })}
                       disabled={isPublished}
                     />
                   </div>
                 </div>
+
+                <BehaviorProgressSection
+                  values={behaviorProgress}
+                  onChange={(key, value) => setBehaviorProgress((prev) => ({ ...prev, [key]: value }))}
+                  disabled={isPublished}
+                />
+                <CommentsSection
+                  title="General Comments"
+                  hint="A short paragraph per category."
+                  fields={GENERAL_COMMENTS_FIELDS}
+                  values={generalComments}
+                  onChange={(key, value) => setGeneralComments((prev) => ({ ...prev, [key]: value }))}
+                  disabled={isPublished}
+                />
+                <CommentsSection
+                  title="Comments on Learning Behaviour"
+                  hint="A short paragraph per category."
+                  fields={LEARNING_BEHAVIOUR_FIELDS}
+                  values={learningBehaviourComments}
+                  onChange={(key, value) => setLearningBehaviourComments((prev) => ({ ...prev, [key]: value }))}
+                  disabled={isPublished}
+                />
+                <CommentsSection
+                  title="Comments on Growth Mindset"
+                  hint="A short paragraph per category."
+                  fields={GROWTH_MINDSET_FIELDS}
+                  values={growthMindsetComments}
+                  onChange={(key, value) => setGrowthMindsetComments((prev) => ({ ...prev, [key]: value }))}
+                  disabled={isPublished}
+                />
               </PageCard.Body>
 
               <PageCard.Footer>

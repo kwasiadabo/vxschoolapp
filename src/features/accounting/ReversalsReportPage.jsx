@@ -15,7 +15,8 @@ import { useAuth } from '../../store/AuthContext';
 import { useTheme } from '../../store/ThemeContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { UndoIcon } from '../../app/AppLayout';
+import { ChevronIcon, UndoIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -78,6 +79,7 @@ function ChartTooltip({ active, payload, label }) {
 // "who/when/why" is never separately tracked — it's just this report's view
 // of ledgerPoster.js's existing reversalOfEntryId chain.
 export function ReversalsReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   const { theme } = useTheme();
@@ -181,36 +183,41 @@ export function ReversalsReportPage() {
   };
 
   return (
-    <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <UndoIcon />
-        </div>
-        <div className="dashboard-hero-body">
+    <div className="report-page-cards-blue">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><UndoIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Reversals Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every reversed transaction across the system — fee, levy, transport, and expense payments,
             transport invoices, and manual journal corrections — with who reversed it, and when. Filter by source or
             date range, then export the results to CSV or PDF for an audit record.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="table-toolbar">
         <div className="form-field">
           <label htmlFor="reversals-from">From</label>
-          <input
+          <DatePicker
             id="reversals-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="reversals-to">To</label>
-          <input
+          <DatePicker
             id="reversals-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

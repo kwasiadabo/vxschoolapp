@@ -12,7 +12,8 @@ import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
-import { MoneyDocIcon } from '../../app/AppLayout';
+import { ChevronIcon, MoneyDocIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -600,6 +601,7 @@ function CashFlowTable({ from, to }) {
 // general ledger — nothing here is stored, every number is a query over
 // JournalLine as of/between the chosen date(s).
 export function StatementsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [tab, setTab] = useState('trial-balance');
   const [asOf, setAsOf] = useState(new Date().toISOString().slice(0, 10));
   const [from, setFrom] = useState(new Date(new Date().getFullYear(), 0, 1).toISOString().slice(0, 10));
@@ -607,18 +609,25 @@ export function StatementsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <MoneyDocIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><MoneyDocIcon /></span>
+        <div className="page-header-text">
           <h2>Financial Statements</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Trial Balance, Income Statement, Balance Sheet, and Cash Flow Statement — generated live from the general
             ledger. Every statement can be printed, downloaded as a PDF, or exported as a CSV. Switch between the four
             with the tabs below, and set a date range to recalculate any of them for exactly that period.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="tabs">
@@ -638,18 +647,18 @@ export function StatementsPage() {
         {(tab === 'trial-balance' || tab === 'balance-sheet') && (
           <div className="form-field">
             <label htmlFor="statement-as-of">As of</label>
-            <input id="statement-as-of" type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} />
+            <DatePicker id="statement-as-of" value={asOf} onChange={(e) => setAsOf(e.target.value)} />
           </div>
         )}
         {(tab === 'income-statement' || tab === 'cash-flow' || tab === 'general-ledger') && (
           <>
             <div className="form-field">
               <label htmlFor="statement-from">From (optional)</label>
-              <input id="statement-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <DatePicker id="statement-from" value={from} onChange={(e) => setFrom(e.target.value)} />
             </div>
             <div className="form-field">
               <label htmlFor="statement-to">To (optional)</label>
-              <input id="statement-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+              <DatePicker id="statement-to" value={to} onChange={(e) => setTo(e.target.value)} />
             </div>
           </>
         )}

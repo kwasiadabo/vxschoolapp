@@ -11,8 +11,9 @@ import { StudentForm, emptyStudentForm, studentFormFromRecord } from './StudentF
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { EnrollmentIcon, PencilIcon } from '../../app/AppLayout';
+import { PencilIcon, EnrollmentIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
 
 const STATUS_LABELS = {
   ACTIVE: 'Active',
@@ -32,6 +33,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const emptyFilters = { search: '', from: earliestAdmissionDate(), to: today() };
 
 export function EnrollmentPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   useClearPrintClassAfterPrint();
@@ -113,50 +115,57 @@ export function EnrollmentPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <EnrollmentIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><EnrollmentIcon /></span>
+        <div className="page-header-text">
           <h2>Enrollment</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every enrolled student — edit their details, review their admission stage, and print or download
             the enrollment report for a date range.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={() => setShowReportPreview(true)}>Print / Download</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
         <PageCard.Header>
-          <div className="table-toolbar">
-            <input
-              className="table-search"
-              placeholder="Search by name or student #"
-              value={filters.search}
-              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-            />
-            <div className="form-field">
-              <label htmlFor="enrollment-from">Admission date from</label>
+          <div className="table-toolbar-stack">
+            <div className="table-toolbar">
               <input
-                id="enrollment-from"
-                type="date"
-                value={filters.from}
-                onChange={(e) => setFilters({ ...filters, from: e.target.value })}
+                className="table-search"
+                placeholder="Search by name or student #"
+                value={filters.search}
+                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
               />
+              <div className="form-field">
+                <label htmlFor="enrollment-from">Admission date from</label>
+                <DatePicker
+                  id="enrollment-from"
+                  value={filters.from}
+                  onChange={(e) => setFilters({ ...filters, from: e.target.value })}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="enrollment-to">to</label>
+                <DatePicker
+                  id="enrollment-to"
+                  value={filters.to}
+                  onChange={(e) => setFilters({ ...filters, to: e.target.value })}
+                />
+              </div>
+              <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
             </div>
-            <div className="form-field">
-              <label htmlFor="enrollment-to">to</label>
-              <input
-                id="enrollment-to"
-                type="date"
-                value={filters.to}
-                onChange={(e) => setFilters({ ...filters, to: e.target.value })}
-              />
+            <div className="table-toolbar-actions">
+              <button type="button" className="button-info" onClick={() => setShowReportPreview(true)}>Print / Download</button>
             </div>
-            <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
           </div>
         </PageCard.Header>
 
@@ -168,7 +177,7 @@ export function EnrollmentPage() {
               <table>
                 <thead>
                   <tr>
-                    <th>#</th>
+                    <th className="table-index-col">#</th>
                     <th></th>
                     <th>Student #</th>
                     <th>Name</th>
@@ -183,7 +192,7 @@ export function EnrollmentPage() {
                 <tbody>
                   {filteredStudents.map((student, index) => (
                     <tr key={student.id}>
-                      <td className="cell-muted">{index + 1}</td>
+                      <td className="cell-muted table-index-col">{index + 1}</td>
                       <td>
                         <span className="avatar avatar-sm">
                           {student.photoUrl ? <img src={student.photoUrl} alt="" /> : student.firstName.charAt(0)}

@@ -5,8 +5,9 @@ import { fetchStudents } from '../students/api';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { formatDate } from '../../lib/formatDate';
 import { formatGHS } from '../../lib/formatCurrency';
-import { LedgerIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, LedgerIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const startOfYear = () => `${new Date().getFullYear()}-01-01`;
@@ -43,6 +44,7 @@ function buildStatementEntries(invoices, payments, openingBalancePesewas) {
 }
 
 export function TransportStatementPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [studentId, setStudentId] = useState('');
   const [range, setRange] = useState({ from: startOfYear(), to: today() });
 
@@ -71,17 +73,24 @@ export function TransportStatementPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <LedgerIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><LedgerIcon /></span>
+        <div className="page-header-text">
           <h2>Transport Statement</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             A student's transport invoices against payments over a date range, with a running balance. Same idea as
             the school-fees statement, just scoped to transport invoices and payments only.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -99,18 +108,16 @@ export function TransportStatementPage() {
             </div>
             <div className="form-field">
               <label htmlFor="transport-statement-from">From</label>
-              <input
+              <DatePicker
                 id="transport-statement-from"
-                type="date"
                 value={range.from}
                 onChange={(e) => setRange({ ...range, from: e.target.value })}
               />
             </div>
             <div className="form-field">
               <label htmlFor="transport-statement-to">To</label>
-              <input
+              <DatePicker
                 id="transport-statement-to"
-                type="date"
                 value={range.to}
                 onChange={(e) => setRange({ ...range, to: e.target.value })}
               />

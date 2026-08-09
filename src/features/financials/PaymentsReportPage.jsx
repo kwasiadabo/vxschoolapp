@@ -5,10 +5,11 @@ import { fetchLevels, fetchClasses } from '../academic/api';
 import { PaymentsReportDocument } from './PaymentsReportDocument';
 import { generatePaymentsReportPdf } from './reportPdf';
 import { loadImageAsDataUrl } from './billPdf';
+import { DatePicker } from '../../components/DatePicker';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { DocumentChartIcon } from '../../app/AppLayout';
+import { ChevronIcon, DocumentChartIcon } from '../../app/AppLayout';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyRange = {
@@ -24,6 +25,7 @@ function printReport() {
 }
 
 export function PaymentsReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
 
@@ -79,35 +81,40 @@ export function PaymentsReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <DocumentChartIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><DocumentChartIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Fee Payments Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Generate a printable, downloadable PDF report of fee payments collected over a date range,
             optionally scoped to a level or class. Each payment&apos;s method, receipt number, and date are listed,
             with a total for the period.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="payments-report-from">From</label>
-          <input
+          <DatePicker
             id="payments-report-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="payments-report-to">To</label>
-          <input
+          <DatePicker
             id="payments-report-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

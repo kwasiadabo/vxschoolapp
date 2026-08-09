@@ -3,26 +3,35 @@ import { Link } from 'react-router-dom';
 import { fetchChildren } from './api';
 import { formatDate } from '../../lib/formatDate';
 import { formatGHS } from '../../lib/formatCurrency';
-import { UsersIcon } from '../../app/AppLayout';
+import { useState } from 'react';
+import { ChevronIcon, StudentIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
 export function MyChildrenPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { data: children = EMPTY_ARRAY, isLoading } = useQuery({ queryKey: ['parent-children'], queryFn: fetchChildren });
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <UsersIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><StudentIcon /></span>
+        <div className="page-header-text">
           <h2>My Children</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Select a child to view their report card, bills, statement and attendance. Everything you see after this
             is specific to that one child — switching between them never mixes up their records.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? (

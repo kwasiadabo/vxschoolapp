@@ -10,6 +10,7 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { DatePicker } from '../../components/DatePicker';
 
 const emptyForm = {
   amount: '',
@@ -151,9 +152,8 @@ export function NewLevyPaymentModal({
                 </div>
                 <div className="form-field">
                   <label htmlFor="levy-payment-date">Date of payment</label>
-                  <input
+                  <DatePicker
                     id="levy-payment-date"
-                    type="date"
                     value={form.paidDate}
                     onChange={(e) => setForm({ ...form, paidDate: e.target.value })}
                     disabled={recordPaymentMutation.isPending}

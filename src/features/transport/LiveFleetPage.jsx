@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchActiveVehicleTrips } from './api';
 import { LiveBusMap } from './LiveBusMap';
-import { LivePinIcon } from '../../app/AppLayout';
+import { ChevronIcon, LivePinIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const REFRESH_INTERVAL_MS = 15000;
@@ -15,6 +15,7 @@ function formatTime(dateTimeString) {
 // Admin overview of every vehicle currently mid-trip — same LiveBusMap and
 // polling shape as the parent-facing ChildTransportPage, just fleet-wide.
 export function LiveFleetPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [selectedVehicleId, setSelectedVehicleId] = useState(null);
 
   const { data: trips = EMPTY_ARRAY, isLoading } = useQuery({
@@ -27,17 +28,24 @@ export function LiveFleetPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <LivePinIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><LivePinIcon /></span>
+        <div className="page-header-text">
           <h2>Live Fleet</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Vehicles currently on a trip, updated every 15 seconds. Select one to see its live position on the map;
             a vehicle not currently on a trip simply won&apos;t appear here.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? (

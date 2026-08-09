@@ -9,9 +9,7 @@ import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import {
-  TransportIcon, SendIcon, PencilIcon, TrashIcon,
-} from '../../app/AppLayout';
+import { SendIcon, PencilIcon, TrashIcon, TransportIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -29,6 +27,7 @@ function toPesewasOrNull(value) {
 // driver, and this vehicle's termly/monthly transport fee rate (what a
 // student subscribed to it gets invoiced, see the Billing page).
 export function VehiclesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -152,18 +151,25 @@ export function VehiclesPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <TransportIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><TransportIcon /></span>
+        <div className="page-header-text">
           <h2>Vehicles</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             The school's transport fleet — buses and vans, their seat capacity, and the driver assigned to each. Student
             assignments and seat availability are managed on the Transport Subscriptions page. Add a vehicle here
             first, then set up its routes and pickup points under Transport → Routes.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

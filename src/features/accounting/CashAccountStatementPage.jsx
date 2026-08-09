@@ -10,8 +10,9 @@ import { generateAccountingReportPdf, formatAmount } from './reportPdf';
 import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
-import { BankIcon } from '../../app/AppLayout';
 import { useToast } from '../../store/ToastContext';
+import { BankIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -20,6 +21,7 @@ const EMPTY_ARRAY = [];
 // date order, with a running balance column. The cash-side counterpart
 // to a student's financial statement in Financials.
 export function CashAccountStatementPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { id } = useParams();
   const { user } = useAuth();
   const toast = useToast();
@@ -84,30 +86,37 @@ export function CashAccountStatementPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <BankIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><BankIcon /></span>
+        <div>
           <h2>Cash Statement {cashAccount ? `— ${cashAccount.name}` : ''}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every transaction that moved money in or out of this account, with a running balance. Choose a date range to
             narrow it down, then export the list as a CSV or download it as a PDF statement.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <Link to="/admin/accounting/cash-accounts" className="button-link">Back to Cash Accounts</Link>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="inline-form">
         <div className="form-field">
           <label htmlFor="statement-from">From</label>
-          <input id="statement-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <DatePicker id="statement-from" value={from} onChange={(e) => setFrom(e.target.value)} />
         </div>
         <div className="form-field">
           <label htmlFor="statement-to">To</label>
-          <input id="statement-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <DatePicker id="statement-to" value={to} onChange={(e) => setTo(e.target.value)} />
+        </div>
+        <div className="page-header-actions">
+          <Link to="/admin/accounting/cash-accounts" className="button-link">Back to Cash Accounts</Link>
         </div>
       </div>
 

@@ -15,8 +15,9 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { CoinsIcon, CloseIcon } from '../../app/AppLayout';
+import { CloseIcon, CoinsIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -150,9 +151,8 @@ function NewDisbursementModal({
       <form className="modal-form modal-form-grid" onSubmit={(e) => { e.preventDefault(); mutation.mutate(); }}>
         <div className="form-field">
           <label htmlFor="pcv-date">Date</label>
-          <input
+          <DatePicker
             id="pcv-date"
-            type="date"
             value={form.voucherDate}
             onChange={(e) => setForm({ ...form, voucherDate: e.target.value })}
             disabled={mutation.isPending}
@@ -279,9 +279,8 @@ function TopUpModal({ open, onClose, onToppedUp }) {
         </div>
         <div className="form-field">
           <label htmlFor="pctu-date">Date</label>
-          <input
+          <DatePicker
             id="pctu-date"
-            type="date"
             value={form.topUpDate}
             onChange={(e) => setForm({ ...form, topUpDate: e.target.value })}
             disabled={mutation.isPending}
@@ -349,9 +348,8 @@ function ReplenishModal({
         </div>
         <div className="form-field">
           <label htmlFor="pcr-date">Date</label>
-          <input
+          <DatePicker
             id="pcr-date"
-            type="date"
             value={form.replenishmentDate}
             onChange={(e) => setForm({ ...form, replenishmentDate: e.target.value })}
             disabled={mutation.isPending}
@@ -379,6 +377,7 @@ function ReplenishModal({
 }
 
 export function PettyCashPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { hasRole } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
@@ -434,19 +433,12 @@ export function PettyCashPage() {
   if (!fund) {
     return (
       <div>
-        <div className="dashboard-hero">
-          <div className="dashboard-hero-icon" aria-hidden="true">
-            <CoinsIcon />
-          </div>
-          <div className="dashboard-hero-body">
-            <h2>Petty Cash</h2>
-            <p className="dashboard-subhead">
-              Set up the school's petty cash float — who holds it, and how much it should always be topped back up to.
-              A school only needs one fund; once it&apos;s set up, this becomes the disbursement and replenishment
-              page below.
-            </p>
-          </div>
-        </div>
+        <h2>Petty Cash</h2>
+        <p className="page-subhead">
+          Set up the school's petty cash float — who holds it, and how much it should always be topped back up to.
+          A school only needs one fund; once it&apos;s set up, this becomes the disbursement and replenishment
+          page below.
+        </p>
         {isSchoolAdmin ? (
           <SetUpFundForm onCreated={invalidateAll} />
         ) : (
@@ -458,33 +450,24 @@ export function PettyCashPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <CoinsIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><CoinsIcon /></span>
+        <div>
           <h2>Petty Cash</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             {fund.name} · Custodian: {fund.custodian?.fullName || 'Unassigned'} — record disbursements as they happen
             and replenish the float from a cash/bank account whenever it runs low.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <div className="row-actions">
-            {canDisburse && <button type="button" onClick={() => setDisbursementModalOpen(true)}>New disbursement</button>}
-            {isSchoolAdmin && <button type="button" onClick={() => setTopUpModalOpen(true)}>Top up float</button>}
-            {isSchoolAdmin && (
-              <button
-                type="button"
-                onClick={() => setReplenishModalOpen(true)}
-                disabled={fund.unreimbursedTotalPesewas === 0}
-                title={fund.unreimbursedTotalPesewas === 0 ? 'Nothing to replenish yet' : undefined}
-              >
-                Replenish
-              </button>
-            )}
-          </div>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="report-summary-grid">
@@ -505,6 +488,20 @@ export function PettyCashPage() {
       <PageCard>
         <PageCard.Header>
           <h3>Vouchers</h3>
+          <div className="page-header-actions">
+            {canDisburse && <button type="button" onClick={() => setDisbursementModalOpen(true)}>New disbursement</button>}
+            {isSchoolAdmin && <button type="button" onClick={() => setTopUpModalOpen(true)}>Top up float</button>}
+            {isSchoolAdmin && (
+              <button
+                type="button"
+                onClick={() => setReplenishModalOpen(true)}
+                disabled={fund.unreimbursedTotalPesewas === 0}
+                title={fund.unreimbursedTotalPesewas === 0 ? 'Nothing to replenish yet' : undefined}
+              >
+                Replenish
+              </button>
+            )}
+          </div>
         </PageCard.Header>
         <PageCard.Body flush>
           {vouchersLoading ? (

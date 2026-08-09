@@ -7,8 +7,9 @@ import { PAYMENT_METHOD_LABELS } from '../financials/paymentMethods';
 import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { WalletIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
+import { ChevronIcon, WalletIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { PAID: 'Paid', PARTIAL: 'Partial', UNPAID: 'Unpaid' };
@@ -25,6 +26,7 @@ const emptyBatch = {
 // filters only narrow what's *visible*, selection itself is independent of
 // the current filter (same convention as LevyCollectionPage's filteredRows).
 export function TakeLevyFeesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
@@ -136,18 +138,25 @@ export function TakeLevyFeesPage() {
       <div className="page-header-row">
         <button type="button" className="link-button" onClick={() => navigate(`/admin/levies/${id}`)}>← Back to levy</button>
       </div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <WalletIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><WalletIcon /></span>
+        <div className="page-header-text">
           <h2>Take fees — {levy?.name || 'Levy'}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Record the same-period payment for several students at once — students currently owing are pre-selected.
             Untick anyone who isn&apos;t paying this time before submitting; the rest are recorded as fully paid for
             the period.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isClosed && (
@@ -188,9 +197,8 @@ export function TakeLevyFeesPage() {
             <div className="fee-amount-scope-row">
               <div className="form-field">
                 <label htmlFor="take-fees-date">Date of payment</label>
-                <input
+                <DatePicker
                   id="take-fees-date"
-                  type="date"
                   value={batch.paidDate}
                   onChange={(e) => setBatch({ ...batch, paidDate: e.target.value })}
                   disabled={isClosed || bulkMutation.isPending}

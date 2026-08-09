@@ -14,10 +14,9 @@ import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import {
-  LeviesIcon, EyeIcon, PencilIcon, CloseIcon, RepeatIcon, TrashIcon,
-} from '../../app/AppLayout';
+import { EyeIcon, PencilIcon, CloseIcon, RepeatIcon, TrashIcon, LeviesIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -36,6 +35,7 @@ const emptyForm = {
 };
 
 export function LeviesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const navigate = useNavigate();
   const toast = useToast();
   const confirm = useConfirm();
@@ -245,18 +245,25 @@ export function LeviesPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <LeviesIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><LeviesIcon /></span>
+        <div className="page-header-text">
           <h2>Levies</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Arbitrary, scoped, time-bound fees — graduation fee, canteen fee, trip levy, and the like. Collection here is
             kept separate from school fees. Set a one-time or recurring frequency and which students it applies to,
             then collect payments from the Collect Payments page.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <form className="page-card" onSubmit={handleSubmit}>
@@ -341,9 +348,8 @@ export function LeviesPage() {
           <label htmlFor="levy-start-date">
             {form.frequency === 'ONE_TIME' ? 'Collection starts (optional)' : 'Collection starts — periods start counting from here'}
           </label>
-          <input
+          <DatePicker
             id="levy-start-date"
-            type="date"
             value={form.startDate}
             onChange={(e) => setForm({ ...form, startDate: e.target.value })}
             disabled={isSaving}
@@ -352,9 +358,8 @@ export function LeviesPage() {
         </div>
         <div className="form-field">
           <label htmlFor="levy-due-date">Due date (optional)</label>
-          <input
+          <DatePicker
             id="levy-due-date"
-            type="date"
             value={form.dueDate}
             onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
             disabled={isSaving}

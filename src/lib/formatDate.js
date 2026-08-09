@@ -1,10 +1,10 @@
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const FULL_MONTHS = [
+export const FULL_MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
-function ordinal(day) {
+export function ordinal(day) {
   if (day >= 11 && day <= 13) return `${day}th`;
   switch (day % 10) {
     case 1: return `${day}st`;
@@ -34,11 +34,11 @@ function parseLocalDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-// Formats any date-ish value as "2nd Jan, 2026".
+// Formats any date-ish value as "2nd Jan 2026".
 export function formatDate(value) {
   const date = parseLocalDate(value);
   if (!date) return '';
-  return `${ordinal(date.getDate())} ${MONTHS[date.getMonth()]}, ${date.getFullYear()}`;
+  return `${ordinal(date.getDate())} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 // Same as formatDate, but with a "—" fallback for a falsy/invalid value —

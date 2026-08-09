@@ -7,8 +7,9 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { Modal } from '../../components/Modal';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { DiaryIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, DiaryIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const DAILY_RATING_OPTIONS = [
@@ -31,6 +32,7 @@ function todayIso() {
 // Class-teacher scoped, no confirm/lock step — a teacher can freely revise
 // any day's entries, unlike the termly ActivityRatingPage.
 export function ActivityDailyLogPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
   const { hasRole } = useAuth();
@@ -164,19 +166,26 @@ export function ActivityDailyLogPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <DiaryIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><DiaryIcon /></span>
+        <div className="page-header-text">
           <h2>Daily Activity Log</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Record how each child did on today&apos;s pre-school activities. Entries are visible to parents right away and
             can be corrected any time. Pick a date, then tap any cell to set a rating and an optional note for that child
             and activity — every activity shows for every child each day, so a blank cell just means it hasn&apos;t been
             recorded yet.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {noAnyClasses ? (
@@ -221,9 +230,8 @@ export function ActivityDailyLogPage() {
               </div>
               <div className="form-field">
                 <label htmlFor="daily-log-date">Date</label>
-                <input
+                <DatePicker
                   id="daily-log-date"
-                  type="date"
                   value={date}
                   max={todayIso()}
                   onChange={(e) => setDate(e.target.value)}

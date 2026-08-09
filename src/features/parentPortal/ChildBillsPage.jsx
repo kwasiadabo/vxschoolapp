@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import { fetchChildren, fetchChildBills } from './api';
+import { fetchChildren, fetchChildBills, initializeFeePayment } from './api';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { Modal } from '../../components/Modal';
@@ -10,7 +10,7 @@ import { generateClassBillsPdf, loadImageAsDataUrl } from '../financials/billPdf
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { ReceiptIcon, EyeIcon } from '../../app/AppLayout';
+import { EyeIcon, ReceiptIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -24,6 +24,7 @@ function printBill() {
 }
 
 export function ChildBillsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
   const { user } = useAuth();
   const toast = useToast();
@@ -37,6 +38,14 @@ export function ChildBillsPage() {
     queryKey: ['parent-child-bills', studentId],
     queryFn: () => fetchChildBills(studentId),
     enabled: !!studentId,
+  });
+
+  const payMutation = useMutation({
+    mutationFn: () => initializeFeePayment(studentId),
+    onSuccess: (data) => {
+      window.location.href = data.authorizationUrl;
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Could not start payment.')),
   });
 
   const logoUrl = user?.schoolLogoUrl || null;
@@ -58,6 +67,11 @@ export function ChildBillsPage() {
         bills: [previewBill],
         schoolName: user?.schoolName,
         logoDataUrl,
+        schoolAddress: user?.schoolAddress,
+        schoolPhone: user?.schoolPhone,
+        schoolEmail: user?.schoolEmail,
+        brandColor: user?.schoolBrandColor,
+        brandColorSecondary: user?.schoolBrandColorSecondary,
         className: child?.className,
         academicYearName: previewBill.AcademicYear?.name,
         termName: previewBill.Term?.name,
@@ -72,17 +86,35 @@ export function ChildBillsPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ReceiptIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ReceiptIcon /></span>
+        <div className="page-header-text">
           <h2>Bills — {child?.fullName || ''}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Fee bills posted by the school, one per term. Each one lists how many items it includes and the total —
             open it to see every item that makes up that total.
           </p>
         </div>
+        {child && child.balancePesewas > 0 && (
+          <div className="page-header-actions">
+            <button
+              type="button"
+              onClick={() => payMutation.mutate()}
+              disabled={payMutation.isPending}
+            >
+              {payMutation.isPending ? 'Redirecting…' : `Pay Now — ${formatGHS(child.balancePesewas)}`}
+            </button>
+          </div>
+        )}
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? (
@@ -169,6 +201,8 @@ export function ChildBillsPage() {
                 schoolAddress={user?.schoolAddress}
                 schoolPhone={user?.schoolPhone}
                 schoolEmail={user?.schoolEmail}
+                brandColor={user?.schoolBrandColor}
+                brandColorSecondary={user?.schoolBrandColorSecondary}
                 className={child?.className}
                 academicYearName={previewBill.AcademicYear?.name}
                 termName={previewBill.Term?.name}

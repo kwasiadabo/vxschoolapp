@@ -4,7 +4,7 @@ import { createSubject, deleteSubject, fetchSubjects, updateSubject } from './ap
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { SubjectsIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PencilIcon, TrashIcon, SubjectsIcon, ChevronIcon } from '../../app/AppLayout';
 
 // Same first swatch as the app's validated categorical chart palette (see
 // DashboardPage.jsx's CATEGORICAL) — a sensible default for a brand-new
@@ -13,6 +13,7 @@ const DEFAULT_COLOR = '#2a78d6';
 const emptyForm = { name: '', code: '', color: DEFAULT_COLOR };
 
 export function SubjectsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const [form, setForm] = useState(emptyForm);
@@ -89,17 +90,24 @@ export function SubjectsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <SubjectsIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><SubjectsIcon /></span>
+        <div className="page-header-text">
           <h2>Subjects</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every subject taught at the school, each with a code and a color used throughout timetables,
             assessments, and reports.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <form

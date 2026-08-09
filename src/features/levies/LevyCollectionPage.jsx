@@ -10,9 +10,7 @@ import { LevyReceiptPreviewModal } from './LevyReceiptPreviewModal';
 import { LevyRevisionHistoryModal } from './LevyRevisionHistoryModal';
 import { LevyCollectionReportDocument } from './LevyCollectionReportDocument';
 import { generateLevyCollectionReportPdf } from './levyReportPdf';
-import {
-  LeviesIcon, EyeIcon, PencilIcon, TrashIcon, HistoryIcon,
-} from '../../app/AppLayout';
+import { EyeIcon, PencilIcon, TrashIcon, HistoryIcon, LeviesIcon, ChevronIcon } from '../../app/AppLayout';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { PAYMENT_METHOD_LABELS } from '../financials/paymentMethods';
 import { FREQUENCY_LABELS } from './frequencyLabels';
@@ -38,6 +36,7 @@ function issuedByLabel(payment) {
 }
 
 export function LevyCollectionPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, hasRole } = useAuth();
@@ -142,29 +141,21 @@ export function LevyCollectionPage() {
       <div className="page-header-row">
         <button type="button" className="link-button" onClick={() => navigate('/admin/levies')}>← All levies</button>
       </div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <LeviesIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><LeviesIcon /></span>
+        <div>
           <h2>{levy?.name || 'Levy'}</h2>
-          {levy?.description && <p className="dashboard-subhead">{levy.description}</p>}
+          {levy?.description && <p className="page-subhead">{levy.description}</p>}
         </div>
-        {levy && (
-          <div className="dashboard-hero-actions">
-            {levy.frequency !== 'ONE_TIME' && (
-              <>
-                <button type="button" onClick={() => navigate(`/admin/levies/${id}/take-fees`)}>Take fees</button>
-                <button type="button" onClick={() => navigate(`/admin/levies/${id}/period-report`)}>Period report</button>
-              </>
-            )}
-            {levy.status === 'ACTIVE' ? (
-              <button type="button" onClick={() => closeMutation.mutate()} disabled={closeMutation.isPending}>Close levy</button>
-            ) : (
-              <button type="button" onClick={() => reopenMutation.mutate()} disabled={reopenMutation.isPending}>Reopen levy</button>
-            )}
-          </div>
-        )}
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
       {levy && levy.frequency !== 'ONE_TIME' && (
         <p className="cell-muted">
@@ -231,6 +222,17 @@ export function LevyCollectionPage() {
               <div className="report-preview-toolbar">
                 <p className="cell-muted">{filteredRows.length} student{filteredRows.length === 1 ? '' : 's'}</p>
                 <div className="row-actions">
+                  {levy && levy.frequency !== 'ONE_TIME' && (
+                    <>
+                      <button type="button" onClick={() => navigate(`/admin/levies/${id}/take-fees`)}>Take fees</button>
+                      <button type="button" onClick={() => navigate(`/admin/levies/${id}/period-report`)}>Period report</button>
+                    </>
+                  )}
+                  {levy && (levy.status === 'ACTIVE' ? (
+                    <button type="button" onClick={() => closeMutation.mutate()} disabled={closeMutation.isPending}>Close levy</button>
+                  ) : (
+                    <button type="button" onClick={() => reopenMutation.mutate()} disabled={reopenMutation.isPending}>Reopen levy</button>
+                  ))}
                   <button type="button" onClick={printReport}>Print</button>
                   <button type="button" onClick={handleDownload} disabled={exporting}>
                     {exporting ? 'Preparing PDF…' : 'Download PDF'}

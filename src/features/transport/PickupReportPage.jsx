@@ -4,8 +4,9 @@ import { fetchStudentPickupHistory, fetchStudentTransport } from './api';
 import { fetchStudents } from '../students/api';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { formatDate } from '../../lib/formatDate';
-import { ClipboardCheckIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, ClipboardCheckIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { PICKED_UP: 'Picked up', MISSED: 'Missed' };
@@ -18,6 +19,7 @@ function monthsAgo(n) {
 }
 
 export function PickupReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [studentId, setStudentId] = useState('');
   const [from, setFrom] = useState(monthsAgo(1));
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
@@ -42,17 +44,24 @@ export function PickupReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ClipboardCheckIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ClipboardCheckIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Pickup Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             A student's recorded pickups and misses over a date range, drawn from the daily Pickup Records check-in.
             A run of misses in a row is usually the first sign something&apos;s wrong with a pickup arrangement.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -70,11 +79,11 @@ export function PickupReportPage() {
             </div>
             <div className="form-field">
               <label htmlFor="pickup-report-from">From</label>
-              <input id="pickup-report-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <DatePicker id="pickup-report-from" value={from} onChange={(e) => setFrom(e.target.value)} />
             </div>
             <div className="form-field">
               <label htmlFor="pickup-report-to">To</label>
-              <input id="pickup-report-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+              <DatePicker id="pickup-report-to" value={to} onChange={(e) => setTo(e.target.value)} />
             </div>
           </div>
         </PageCard.Header>

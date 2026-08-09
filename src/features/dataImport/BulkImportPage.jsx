@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { downloadImportTemplate, previewImport, confirmImport, cancelImport } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { ImportIcon } from '../../app/AppLayout';
+import { ChevronIcon, ImportIcon } from '../../app/AppLayout';
 
 const TYPES = [
   {
@@ -195,21 +195,29 @@ function ImportSection({ type, title, description, invalidates }) {
 }
 
 export function BulkImportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ImportIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ImportIcon /></span>
+        <div className="page-header-text">
           <h2>Bulk Data Import</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             For onboarding a new school: bring in your existing student roster, fee balances, and transport
             subscribers from a spreadsheet. Download a template, fill it in Excel (or export a Google Sheet to
             .xlsx/.csv), upload it, review the report, then confirm. Rows with errors are shown but skipped — only
             valid rows get imported when you confirm.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {TYPES.map((section) => (

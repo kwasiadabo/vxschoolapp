@@ -13,10 +13,9 @@ import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import {
-  RepeatIcon, CashIcon, PersonExitIcon, TrashIcon,
-} from '../../app/AppLayout';
+import { CashIcon, PersonExitIcon, TrashIcon, RepeatIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -31,6 +30,7 @@ const STATUS_LABELS = {
 };
 
 export function TransportSubscriptionsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -248,13 +248,11 @@ export function TransportSubscriptionsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <RepeatIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><RepeatIcon /></span>
+        <div className="page-header-text">
           <h2>Transport Subscriptions</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Check one or more students and subscribe them all to a bus or van set up under Vehicles. A new subscription
             starts <strong>Awaiting payment</strong> — right after assigning, you'll go straight into taking payment for
             it; the status only becomes <strong>Subscribed</strong>, holding a seat and appearing on the roster, once
@@ -263,6 +261,15 @@ export function TransportSubscriptionsPage() {
             their seat for someone else.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="report-summary-grid">
@@ -361,9 +368,8 @@ export function TransportSubscriptionsPage() {
             </div>
             <div className="form-field">
               <label htmlFor="transport-start-date">Start date</label>
-              <input
+              <DatePicker
                 id="transport-start-date"
-                type="date"
                 value={form.startDate}
                 onChange={(e) => setForm({ ...form, startDate: e.target.value })}
                 disabled={assignMutation.isPending}

@@ -10,7 +10,8 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
-import { ScaleIcon } from '../../app/AppLayout';
+import { useState } from 'react';
+import { ChevronIcon, ScaleIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -24,6 +25,7 @@ function sourceLabel(sourceType) {
 // for a still-IN_PROGRESS reconciliation (a live preview) or a COMPLETED
 // one (the final, unchanging statement).
 export function BankReconciliationReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { id } = useParams();
   const { user } = useAuth();
   const toast = useToast();
@@ -102,21 +104,28 @@ export function BankReconciliationReportPage() {
   const isBalanced = report.differencePesewas === 0;
 
   return (
-    <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ScaleIcon />
-        </div>
-        <div className="dashboard-hero-body">
+    <div className="report-page-cards-blue">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ScaleIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Bank Reconciliation Report</h2>
-          <p className="dashboard-subhead">
-        {report.cashAccount.name}{report.cashAccount.bankName ? ` · ${report.cashAccount.bankName}` : ''}
-        {' '}· Statement date {formatDate(report.statementDate)}
-        {' '}· {report.reconciliation.status === 'COMPLETED' ? 'Completed' : 'In progress'}
-        {' '}— statement balance, adjusted bank balance, and balance per books below, plus every deposit in transit
-        and outstanding withdrawal still keeping them apart.
+          <p className="page-subhead">
+            {report.cashAccount.name}{report.cashAccount.bankName ? ` · ${report.cashAccount.bankName}` : ''}
+            {' '}· Statement date {formatDate(report.statementDate)}
+            {' '}· {report.reconciliation.status === 'COMPLETED' ? 'Completed' : 'In progress'}
+            {' '}— statement balance, adjusted bank balance, and balance per books below, plus every deposit in transit
+            and outstanding withdrawal still keeping them apart.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="dashboard-grid">

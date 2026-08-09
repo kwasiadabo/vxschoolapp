@@ -8,9 +8,7 @@ import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { roleDisplayLabel } from '../../lib/permissions';
-import {
-  UsersIcon, PencilIcon, CloseIcon, RepeatIcon, UndoIcon,
-} from '../../app/AppLayout';
+import { PencilIcon, CloseIcon, RepeatIcon, UndoIcon, UsersIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const emptyFilters = { search: '', status: 'all', role: 'all' };
@@ -84,6 +82,7 @@ function RoleMultiSelect({
 }
 
 export function UsersPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const [editingUserId, setEditingUserId] = useState(null);
@@ -187,18 +186,25 @@ export function UsersPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <UsersIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><UsersIcon /></span>
+        <div className="page-header-text">
           <h2>Users</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Accounts are created from a staff member&apos;s profile (Setup → Staff) or a student&apos;s linked parent —
             this page is for managing existing logins: roles, status, and password resets. Suspending an account
             blocks sign-in immediately without deleting it, so it can be restored later.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

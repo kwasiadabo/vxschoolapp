@@ -5,7 +5,8 @@ import {
 } from 'recharts';
 import { fetchDropoffAnalytics, fetchVehicles } from './api';
 import { useTheme } from '../../store/ThemeContext';
-import { PieChartIcon } from '../../app/AppLayout';
+import { ChevronIcon, PieChartIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -60,6 +61,7 @@ function ChartTooltip({ active, payload, label }) {
 // coordinates (see getDropoffAnalytics), not the student's nominal pickup
 // point — busiest/quietest reflects where drop-offs are really happening.
 export function DropoffAnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -93,19 +95,26 @@ export function DropoffAnalyticsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PieChartIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PieChartIcon /></span>
+        <div className="page-header-text">
           <h2>Drop-off Analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Busiest and quietest drop-off locations, and drop-off timing, across the fleet for the selected period.
             Locations are clusters of the actual GPS recorded at drop-off, each named after whichever pickup point most
             of its own students are assigned to — shown as "Unnamed location" when none of them have one set. Useful
             for spotting a stop that&apos;s consistently running late.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
@@ -120,18 +129,16 @@ export function DropoffAnalyticsPage() {
         </div>
         <div className="form-field">
           <label htmlFor="dropoff-analytics-from">From</label>
-          <input
+          <DatePicker
             id="dropoff-analytics-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="dropoff-analytics-to">To</label>
-          <input
+          <DatePicker
             id="dropoff-analytics-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

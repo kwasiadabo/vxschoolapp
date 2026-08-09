@@ -90,3 +90,23 @@ export async function fetchStaffAttritionAnalytics({ from, to } = {}) {
   });
   return data;
 }
+
+export async function fetchMyLeaveRequests() {
+  const { data } = await apiClient.get('/api/v1/staff/my-leave-requests');
+  return data;
+}
+
+export async function createMyLeaveRequest(payload) {
+  const { data } = await apiClient.post('/api/v1/staff/my-leave-requests', payload);
+  return data;
+}
+
+export async function fetchStaffLeaveRequests(staffId) {
+  const { data } = await apiClient.get(`/api/v1/staff/${staffId}/leave-requests`);
+  return data;
+}
+
+export async function updateLeaveRequestStatus(id, payload) {
+  const { data } = await apiClient.patch(`/api/v1/staff/leave-requests/${id}`, payload);
+  return data;
+}

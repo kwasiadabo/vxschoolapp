@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, Cell,
@@ -10,8 +10,8 @@ import { useTheme } from '../../store/ThemeContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { formatDate } from '../../lib/formatDate';
-import { AnalyticsIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { AnalyticsIcon, ChevronIcon } from '../../app/AppLayout';
 
 // Same validated palette + theme wiring reused verbatim across every
 // analytics page in this app (DashboardPage.jsx, PaymentAnalyticsPage.jsx,
@@ -60,6 +60,7 @@ function daysLeft(expiresAt) {
 }
 
 export function AnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -115,18 +116,28 @@ export function AnalyticsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AnalyticsIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AnalyticsIcon /></span>
+        <div>
           <h2>Platform Analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Revenue, tenant health, and usage across every school on the platform. See revenue by plan tier and by
             month, plus how many new schools are onboarding each month.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
+      </div>
+
+      <div className="table-toolbar">
+        <div className="table-toolbar-actions">
           <button type="button" onClick={() => sweepMutation.mutate()} disabled={sweepMutation.isPending}>
             {sweepMutation.isPending ? 'Running…' : 'Run reminder sweep now'}
           </button>

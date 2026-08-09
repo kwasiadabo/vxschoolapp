@@ -6,7 +6,7 @@ import {
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { TagMinusIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PencilIcon, TrashIcon, TagMinusIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -25,6 +25,7 @@ const EXPENSE_CATEGORY_LABELS = {
 // fees/FeesPage.jsx's fee-item CRUD table exactly, just without the
 // fee-amount grid (an expense item has no per-class/term amount matrix).
 export function ExpenseItemsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -103,18 +104,25 @@ export function ExpenseItemsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <TagMinusIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><TagMinusIcon /></span>
+        <div className="page-header-text">
           <h2>Expense Item</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Define the expense items your school spends on — utilities, supplies, maintenance, and anything else staff
             can request against. Each request on the Requests page must pick one of these items, so set them up here
             first.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

@@ -7,7 +7,8 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { ClipboardIcon } from '../../app/AppLayout';
+import { ChevronIcon, ClipboardIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyRange = { from: today(), to: today(), expenseItemId: 'all' };
@@ -21,6 +22,7 @@ function printReport() {
 }
 
 export function ExpenseReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
 
@@ -72,35 +74,40 @@ export function ExpenseReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ClipboardIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ClipboardIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Expense Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Generate a printable, downloadable PDF report of approved (recorded) expenses over a date range, optionally
             scoped to one expense item. Only approved requests are included — pending and rejected ones never posted
             to the ledger.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="expense-report-from">From</label>
-          <input
+          <DatePicker
             id="expense-report-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="expense-report-to">To</label>
-          <input
+          <DatePicker
             id="expense-report-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

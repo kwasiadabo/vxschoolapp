@@ -12,9 +12,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import {
-  InventoryIcon, PencilIcon, CloseIcon, CheckIcon, SwapIcon,
-} from '../../app/AppLayout';
+import { PencilIcon, CloseIcon, CheckIcon, SwapIcon, InventoryIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -24,6 +22,7 @@ const STATUS_BADGE_CLASS = {
 };
 
 export function InventoryRequestsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user, hasRole } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
@@ -104,24 +103,26 @@ export function InventoryRequestsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <InventoryIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><InventoryIcon /></span>
+        <div>
           <h2>Inventory Requests</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every consumable request, from submission through approval and issue. A request only leaves the store once a
             school admin or head teacher approves it and it&apos;s issued — nobody can approve their own request.
             Approving and issuing are two separate steps, so an approved request can still be waiting for stock to be
             handed over.
           </p>
         </div>
-        {canRequest && (
-          <div className="dashboard-hero-actions">
-            <button type="button" onClick={handleNewRequest}>New request</button>
-          </div>
-        )}
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -147,6 +148,11 @@ export function InventoryRequestsPage() {
               </select>
             </div>
           </div>
+          {canRequest && (
+            <div className="page-header-actions">
+              <button type="button" onClick={handleNewRequest}>New request</button>
+            </div>
+          )}
         </PageCard.Header>
 
         <PageCard.Body flush>

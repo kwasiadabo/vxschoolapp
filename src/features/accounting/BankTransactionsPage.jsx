@@ -9,8 +9,9 @@ import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { exportRowsAsCsv } from '../../lib/exportCsv';
 import { VoidBankTransactionModal } from './VoidBankTransactionModal';
-import { SwapIcon, CloseIcon } from '../../app/AppLayout';
+import { CloseIcon, SwapIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -36,6 +37,7 @@ const emptyForm = {
 // account, ...); a withdrawal does the reverse. See
 // accounting/service.js#createBankTransaction for the posting logic.
 export function BankTransactionsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
   const [form, setForm] = useState(emptyForm);
@@ -112,22 +114,26 @@ export function BankTransactionsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <SwapIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><SwapIcon /></span>
+        <div>
           <h2>Bank Deposits &amp; Withdrawals</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Record money moving between a bank account and an external party — a cash deposit, a grant, a bank charge, or
             any withdrawal not already captured by another module. To move money between the school&apos;s own accounts,
             use Cash Transfer instead. Every transaction here posts straight to the general ledger and updates the
             account&apos;s balance immediately.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={handleExportCsv} disabled={transactions.length === 0}>Export CSV</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -171,9 +177,8 @@ export function BankTransactionsPage() {
         </div>
         <div className="form-field">
           <label htmlFor="bank-transaction-date">Date</label>
-          <input
+          <DatePicker
             id="bank-transaction-date"
-            type="date"
             value={form.transactionDate}
             onChange={(e) => setForm({ ...form, transactionDate: e.target.value })}
             disabled={createMutation.isPending}
@@ -226,9 +231,8 @@ export function BankTransactionsPage() {
             </div>
             <div className="form-field">
               <label htmlFor="bank-transaction-cheque-date">Cheque date (optional)</label>
-              <input
+              <DatePicker
                 id="bank-transaction-cheque-date"
-                type="date"
                 value={form.chequeDate}
                 onChange={(e) => setForm({ ...form, chequeDate: e.target.value })}
                 disabled={createMutation.isPending}
@@ -252,6 +256,9 @@ export function BankTransactionsPage() {
           Record {TYPE_LABELS[form.type].toLowerCase()}
         </button>
       </form>
+          <div className="page-header-actions">
+            <button type="button" onClick={handleExportCsv} disabled={transactions.length === 0}>Export CSV</button>
+          </div>
         </PageCard.Header>
 
         <PageCard.Body flush>

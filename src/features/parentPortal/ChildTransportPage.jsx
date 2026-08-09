@@ -4,7 +4,8 @@ import { fetchChildren, fetchChildTransport, fetchChildLiveTransport } from './a
 import { LiveBusMap } from '../transport/LiveBusMap';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
-import { TransportIcon } from '../../app/AppLayout';
+import { useState } from 'react';
+import { ChevronIcon, TransportIcon } from '../../app/AppLayout';
 
 const LIVE_TRANSPORT_REFRESH_MS = 15000;
 
@@ -15,6 +16,7 @@ const LIVE_TRIP_BANNERS = {
 };
 
 export function ChildTransportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
 
   const { data: children = [] } = useQuery({ queryKey: ['parent-children'], queryFn: fetchChildren });
@@ -36,18 +38,28 @@ export function ChildTransportPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <TransportIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><TransportIcon /></span>
+        <div>
           <h2>Transport — {child?.fullName || ''}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Bus/van assignment, recent pickups, and the transport fee balance. A red balance means it&apos;s overdue —
             the full pickup and drop-off history is one link away.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
+      </div>
+
+      <div className="table-toolbar">
+        <div className="table-toolbar-actions">
           <Link to={`/parent/children/${studentId}/transport-history`} className="landing-link">
             View full pickup &amp; drop-off history
           </Link>

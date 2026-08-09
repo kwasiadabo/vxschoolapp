@@ -8,7 +8,7 @@ import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { RosterIcon } from '../../app/AppLayout';
+import { ChevronIcon, ClassesIcon, RosterIcon } from '../../app/AppLayout';
 
 // Printing reuses the shared "printing-document" print mechanism (see
 // index.css's @media print block) — reveals .report-print-area rather than
@@ -50,6 +50,7 @@ function groupByClass(assignments) {
 }
 
 export function ClassListReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
 
@@ -134,17 +135,24 @@ export function ClassListReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <RosterIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><RosterIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Class List</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every class&apos;s student roster for a selected academic year, grouped by level and class — print or
             download a copy for the whole school.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
@@ -212,7 +220,10 @@ export function ClassListReportPage() {
           ) : (
             classGroups.map((group) => (
               <div key={group.classId} className="table-scroll class-list-group">
-                <h3>{group.levelName} — {group.className} <span className="cell-muted">({group.students.length})</span></h3>
+                <div className="class-list-group-header">
+                  <span className="class-list-group-icon" aria-hidden="true"><ClassesIcon /></span>
+                  <h3>{group.levelName} — {group.className} <span className="cell-muted">({group.students.length})</span></h3>
+                </div>
                 <table>
                   <thead>
                     <tr>

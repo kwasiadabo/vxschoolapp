@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
@@ -13,21 +13,36 @@ import {
   Cell,
   AreaChart,
   Area,
+  PieChart,
+  Pie,
+  Legend,
 } from 'recharts';
 import { fetchAcademicYears, fetchLevels } from '../academic/api';
 import { fetchStudents } from '../students/api';
 import { fetchStaff } from '../staff/api';
-import { fetchBillAnalytics, fetchPaymentAnalytics } from '../financials/api';
+import { fetchBillAnalytics, fetchPaymentAnalytics, fetchDebtors } from '../financials/api';
 import {
   fetchMyAttendanceAnalytics,
   fetchMyRegisterStatus,
+  fetchDailyOverview,
 } from '../attendance/api';
 import { fetchMyExamAnalytics } from '../assessment/api';
 import { fetchDutyRoster } from '../duties/api';
 import { useAuth } from '../../store/AuthContext';
 import { useTheme } from '../../store/ThemeContext';
-import { formatDate, formatMonthYear } from '../../lib/formatDate';
-import { DashboardIcon } from '../../app/AppLayout';
+import { formatDate } from '../../lib/formatDate';
+import {
+  CalendarIcon,
+  ClassesIcon,
+  StudentIcon,
+  StaffIcon,
+  AttendanceIcon,
+  MarkSheetIcon,
+  DocumentChartIcon,
+  GaugeIcon,
+  DashboardIcon,
+  ChevronIcon,
+} from '../../app/AppLayout';
 
 // Levels are now a single merged "Pre-school" Level per school (see
 // utils/defaultLevels.js) — grouped by category rather than hardcoded to one
@@ -40,15 +55,6 @@ const LEVEL_GROUPS = [
   { label: 'PRIMARY', categories: ['PRIMARY'] },
   { label: 'JHS', categories: ['JHS'] },
 ];
-
-// Matches config/plans.js's population-tiered codes (features/platform/
-// AnalyticsPage.jsx keeps its own copy of this same mapping).
-const PLAN_NAMES = {
-  trial: 'Trial',
-  tier_small: 'Starter',
-  tier_medium: 'Growth',
-  tier_large: 'Enterprise',
-};
 
 const ROLE_LABELS = {
   SCHOOL_ADMIN: 'System Admin',
@@ -141,7 +147,7 @@ function getCurrentWeekDates() {
     return {
       iso,
       weekdayName: WEEKDAY_NAMES[d.getDay()],
-      dayLabel: formatDate(iso),
+      dayNumber: d.getDate(),
       isToday: iso === todayIso,
     };
   });
@@ -207,6 +213,43 @@ function MoneyTooltip({ active, payload, label }) {
   );
 }
 
+// Same horizontal ranked-bar shape as CountBarChart below, but every bar is
+// one fixed color instead of a rainbow-per-category — for charts like the
+// present/late/absent trio where the color itself carries meaning (e.g.
+// "this is the present chart"), so every class's bar should read the same.
+function SingleColorBarChart({ data, chrome, color, unit, labelWidth = 110 }) {
+  return (
+    <ResponsiveContainer width="100%" height={Math.max(160, data.length * 36)}>
+      <BarChart data={data} layout="vertical" margin={{ left: 8, right: 40 }}>
+        <CartesianGrid horizontal={false} stroke={chrome.grid} />
+        <XAxis
+          type="number"
+          allowDecimals={false}
+          tick={{ fill: chrome.tick, fontSize: 12 }}
+        />
+        <YAxis
+          type="category"
+          dataKey="name"
+          width={labelWidth}
+          tick={{ fill: chrome.tick, fontSize: 12 }}
+        />
+        <Tooltip
+          content={<CountTooltip unit={unit} />}
+          cursor={{ fill: chrome.grid }}
+        />
+        <Bar dataKey="count" name={unit} fill={color} radius={[0, 4, 4, 0]}>
+          <LabelList
+            dataKey="count"
+            position="right"
+            fill={chrome.tick}
+            fontSize={11}
+          />
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
 // A horizontal ranked-bar chart, reused across every breakdown on this page
 // (level/status/gender/funnel/position are all "N categories, each with a
 // count" — same shape, same chart, so one component instead of six copies).
@@ -251,6 +294,7 @@ export function DashboardPage() {
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
+  const [headerExpanded, setHeaderExpanded] = useState(true);
 
   const isSchoolAdmin = hasRole('SCHOOL_ADMIN');
   const canSeeFinance = hasRole('SCHOOL_ADMIN', 'ACCOUNTANT', 'HEAD_TEACHER');
@@ -263,7 +307,7 @@ export function DashboardPage() {
   // so the subhead explains the specific slice this signed-in user is
   // looking at, not a one-size-fits-all blurb.
   const dashboardGuidance = isSchoolAdmin
-    ? "This overview tracks enrollment, staff, and this week's duty roster, plus billing and collections if you handle finance. Further down, the charts break students down by level, status, gender, and admission stage, and show staff by position and this year's admission trend — open any card's link for the fuller report."
+    ? "This overview tracks enrollment, staff, and this week's duty roster, plus billing and collections if you handle finance. Further down, the charts break students down by level, status, gender, and admission stage, show staff by position, and which classes owe the most — open any card's link for the fuller report."
     : isTeacher
       ? "This is your view of the classes and subjects you teach — today's attendance status, your attendance rate by class, and your average exam score by subject for the current term. Use the link below each chart to reach the full attendance and exam analytics."
       : canSeeFinance
@@ -300,6 +344,23 @@ export function DashboardPage() {
   const { data: dutyRoster = [], isLoading: dutyRosterLoading } = useQuery({
     queryKey: ['duty-roster'],
     queryFn: fetchDutyRoster,
+    enabled: isSchoolAdmin,
+  });
+
+  // Same debtors list DebtorsReportPage draws its table from — every
+  // student with an outstanding balance, grouped here by class instead of
+  // listed per-student, for an at-a-glance "which classes owe the most".
+  const { data: debtorsData, isLoading: debtorsLoading } = useQuery({
+    queryKey: ['debtors', 'all'],
+    queryFn: () => fetchDebtors(),
+    enabled: isSchoolAdmin,
+  });
+
+  // Today's per-class register — same endpoint DailyAttendanceOverviewPage
+  // pulls its table from, read here for a same-day snapshot chart instead.
+  const { data: dailyOverview, isLoading: dailyOverviewLoading } = useQuery({
+    queryKey: ['attendance-daily-overview', 'dashboard', today()],
+    queryFn: () => fetchDailyOverview({ date: today() }),
     enabled: isSchoolAdmin,
   });
 
@@ -368,8 +429,6 @@ export function DashboardPage() {
     count: levels.filter((l) => categories.includes(l.category)).length,
   }));
 
-  const planLabel = PLAN_NAMES[user?.schoolPlanCode] || 'No plan yet';
-
   const studentStats = useMemo(() => {
     const activeStudents = students.filter((s) => s.status === 'ACTIVE');
 
@@ -389,26 +448,6 @@ export function DashboardPage() {
         s.currentClassAssignment?.Class?.Level?.name || 'Unassigned';
       levelCountsMap.set(levelName, (levelCountsMap.get(levelName) || 0) + 1);
       stageCounts[s.admissionStage] = (stageCounts[s.admissionStage] || 0) + 1;
-    });
-
-    // Last 12 calendar months, oldest first, keyed by admissionDate — same
-    // "new admissions per month" signal a school would use to judge intake
-    // growth/seasonality.
-    const now = new Date();
-    const months = [];
-    for (let i = 11; i >= 0; i -= 1) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push({
-        key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
-        label: formatMonthYear(d, { short: true }),
-      });
-    }
-    const admissionsByMonth = new Map(months.map((m) => [m.key, 0]));
-    students.forEach((s) => {
-      if (!s.admissionDate) return;
-      const key = String(s.admissionDate).slice(0, 7);
-      if (admissionsByMonth.has(key))
-        admissionsByMonth.set(key, admissionsByMonth.get(key) + 1);
     });
 
     return {
@@ -432,12 +471,72 @@ export function DashboardPage() {
         name,
         count: stageCounts[stage] || 0,
       })),
-      admissionsByMonth: months.map((m) => ({
-        month: m.label,
-        count: admissionsByMonth.get(m.key),
-      })),
     };
   }, [students]);
+
+  // Every debtor grouped by class and summed, for the "owings per class"
+  // pie chart — same classInfo shape DebtorsReportPage's table renders,
+  // just aggregated instead of listed per-student.
+  const owingsByClass = useMemo(() => {
+    const debtors = debtorsData?.debtors || [];
+    const byClassMap = new Map();
+    debtors.forEach((d) => {
+      const name = d.classInfo
+        ? [d.classInfo.levelName, d.classInfo.className].filter(Boolean).join(' — ')
+        : 'Unassigned';
+      byClassMap.set(name, (byClassMap.get(name) || 0) + (d.balancePesewas || 0));
+    });
+    return [...byClassMap.entries()]
+      .map(([name, balancePesewas]) => ({ name, amount: toGHS(balancePesewas) }))
+      .filter((c) => c.amount > 0)
+      .sort((a, b) => b.amount - a.amount);
+  }, [debtorsData]);
+
+  const attendanceByClassToday = useMemo(
+    () =>
+      (dailyOverview?.classes || []).map((c) => ({
+        name: c.className,
+        present: c.present,
+        late: c.late,
+        absent: c.absent,
+      })),
+    [dailyOverview],
+  );
+  const presentByClassToday = useMemo(
+    () => attendanceByClassToday.map(({ name, present }) => ({ name, count: present })),
+    [attendanceByClassToday],
+  );
+  const lateByClassToday = useMemo(
+    () => attendanceByClassToday.map(({ name, late }) => ({ name, count: late })),
+    [attendanceByClassToday],
+  );
+  const absentByClassToday = useMemo(
+    () => attendanceByClassToday.map(({ name, absent }) => ({ name, count: absent })),
+    [attendanceByClassToday],
+  );
+  const attendanceTotalsToday = useMemo(() => {
+    const present = attendanceByClassToday.reduce((sum, c) => sum + c.present, 0);
+    const late = attendanceByClassToday.reduce((sum, c) => sum + c.late, 0);
+    const absent = attendanceByClassToday.reduce((sum, c) => sum + c.absent, 0);
+    const marked = present + late + absent;
+    return {
+      present,
+      late,
+      absent,
+      attendanceRatePercent: marked > 0 ? Math.round((present / marked) * 100) : 0,
+    };
+  }, [attendanceByClassToday]);
+  const attendanceOutliersToday = useMemo(() => {
+    const mostAbsent = attendanceByClassToday.reduce(
+      (max, c) => (c.absent > (max?.absent ?? 0) ? c : max),
+      null,
+    );
+    const mostLate = attendanceByClassToday.reduce(
+      (max, c) => (c.late > (max?.late ?? 0) ? c : max),
+      null,
+    );
+    return { mostAbsent, mostLate };
+  }, [attendanceByClassToday]);
 
   const staffStats = useMemo(() => {
     const byPositionMap = new Map();
@@ -512,18 +611,25 @@ export function DashboardPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <DashboardIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><DashboardIcon /></span>
+        <div className="page-header-text">
           <h2>Dashboard</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Welcome back{user?.fullName ? `, ${user.fullName}` : ''}
             {roleLabel ? ` · ${roleLabel}` : ''}.
             {dashboardGuidance ? ` ${dashboardGuidance}` : ''}
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {!isSchoolAdmin && !canSeeFinance && !isTeacher && (
@@ -546,24 +652,8 @@ export function DashboardPage() {
       )}
 
       <div className="dashboard-grid">
-        {isSchoolAdmin && (
-          <div className="dashboard-card">
-            <span className="dashboard-card-label">Subscription</span>
-            <p className="dashboard-card-main">
-              {planLabel} <span className="badge">{user?.schoolStatus}</span>
-            </p>
-            <p className="dashboard-card-meta">
-              {user?.subscriptionExpiresAt
-                ? `Renews ${formatDate(user.subscriptionExpiresAt)}`
-                : 'No active subscription period'}
-            </p>
-            <Link to="/billing/choose-plan" className="dashboard-card-link">
-              Manage plan
-            </Link>
-          </div>
-        )}
-
         <div className="dashboard-card">
+          <span className="dashboard-card-icon" aria-hidden="true"><CalendarIcon /></span>
           <span className="dashboard-card-label">Academic year</span>
           {yearsLoading ? (
             <p className="dashboard-card-main">Loading…</p>
@@ -587,6 +677,7 @@ export function DashboardPage() {
         </div>
 
         <div className="dashboard-card">
+          <span className="dashboard-card-icon" aria-hidden="true"><ClassesIcon /></span>
           <span className="dashboard-card-label">Levels</span>
           <p className="dashboard-card-main">
             {levelsLoading ? 'Loading…' : `${levels.length} configured`}
@@ -603,6 +694,7 @@ export function DashboardPage() {
 
         {isSchoolAdmin && (
           <div className="dashboard-card">
+            <span className="dashboard-card-icon" aria-hidden="true"><StudentIcon /></span>
             <span className="dashboard-card-label">Students</span>
             <p className="dashboard-card-main">
               {studentsLoading ? 'Loading…' : studentStats.activeTotal}
@@ -623,6 +715,7 @@ export function DashboardPage() {
 
         {isSchoolAdmin && (
           <div className="dashboard-card">
+            <span className="dashboard-card-icon" aria-hidden="true"><StaffIcon /></span>
             <span className="dashboard-card-label">Staff</span>
             <p className="dashboard-card-main">
               {staffLoading ? 'Loading…' : staffStats.total}
@@ -640,6 +733,7 @@ export function DashboardPage() {
 
         {isTeacher && currentYear && currentTermInfo && (
           <div className="dashboard-card">
+            <span className="dashboard-card-icon" aria-hidden="true"><AttendanceIcon /></span>
             <span className="dashboard-card-label">
               My classes — attendance rate
             </span>
@@ -668,6 +762,7 @@ export function DashboardPage() {
 
         {isTeacher && currentYear && currentTermInfo && (
           <div className="dashboard-card">
+            <span className="dashboard-card-icon" aria-hidden="true"><MarkSheetIcon /></span>
             <span className="dashboard-card-label">
               My subjects — average score
             </span>
@@ -696,6 +791,7 @@ export function DashboardPage() {
 
         {canSeeFinance && currentYear && currentTermInfo && (
           <div className="dashboard-card">
+            <span className="dashboard-card-icon" aria-hidden="true"><DocumentChartIcon /></span>
             <span className="dashboard-card-label">
               Billing coverage (this term)
             </span>
@@ -712,6 +808,7 @@ export function DashboardPage() {
 
         {canSeeFinance && (
           <div className="dashboard-card gauge-card">
+            <span className="dashboard-card-icon" aria-hidden="true"><GaugeIcon /></span>
             <span className="dashboard-card-label">
               Collection rate (all-time)
             </span>
@@ -741,6 +838,65 @@ export function DashboardPage() {
                 </span>
               </div>
             )}
+          </div>
+        )}
+
+        {isSchoolAdmin && (
+          <div className="dashboard-card">
+            <span className="dashboard-card-icon" aria-hidden="true"><AttendanceIcon /></span>
+            <span className="dashboard-card-label">Attendance summary (today)</span>
+            <p className="dashboard-card-main">
+              {dailyOverviewLoading ? 'Loading…' : `${attendanceTotalsToday.attendanceRatePercent}%`}
+            </p>
+            <ul className="dashboard-level-counts">
+              <li>
+                <span>Present</span>
+                <span>{dailyOverviewLoading ? '—' : attendanceTotalsToday.present}</span>
+              </li>
+              <li>
+                <span>Late</span>
+                <span>{dailyOverviewLoading ? '—' : attendanceTotalsToday.late}</span>
+              </li>
+              <li>
+                <span>Absent</span>
+                <span>{dailyOverviewLoading ? '—' : attendanceTotalsToday.absent}</span>
+              </li>
+            </ul>
+            <Link to="/admin/attendance/daily-overview" className="dashboard-card-link">
+              Full daily overview
+            </Link>
+          </div>
+        )}
+
+        {isSchoolAdmin && (
+          <div className="dashboard-card">
+            <span className="dashboard-card-icon" aria-hidden="true"><AttendanceIcon /></span>
+            <span className="dashboard-card-label">Today&apos;s attendance outliers</span>
+            <ul className="dashboard-level-counts">
+              <li>
+                <span>Most absent</span>
+                <span>
+                  {dailyOverviewLoading
+                    ? '…'
+                    : attendanceOutliersToday.mostAbsent
+                      ? `${attendanceOutliersToday.mostAbsent.name} (${attendanceOutliersToday.mostAbsent.absent})`
+                      : '—'}
+                </span>
+              </li>
+              <li>
+                <span>Most late</span>
+                <span>
+                  {dailyOverviewLoading
+                    ? '…'
+                    : attendanceOutliersToday.mostLate
+                      ? `${attendanceOutliersToday.mostLate.name} (${attendanceOutliersToday.mostLate.late})`
+                      : '—'}
+                </span>
+              </li>
+            </ul>
+            <Link to="/admin/attendance/daily-overview" className="dashboard-card-link">
+              Full daily overview
+            </Link>
           </div>
         )}
       </div>
@@ -801,56 +957,81 @@ export function DashboardPage() {
                 />
               </div>
               <div className="chart-card chart-card-wide">
-                <h3>Admissions by month (last 12 months)</h3>
-                <ResponsiveContainer width="100%" height={240}>
-                  <AreaChart
-                    data={studentStats.admissionsByMonth}
-                    margin={{ left: 8, right: 16, top: 8 }}
-                  >
-                    <defs>
-                      <linearGradient
-                        id="dashboardEnrollmentTrendFill"
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
+                <h3>Student owings per class</h3>
+                {debtorsLoading ? (
+                  <p>Loading…</p>
+                ) : owingsByClass.length === 0 ? (
+                  <p className="cell-muted">No outstanding balances.</p>
+                ) : (
+                  <ResponsiveContainer width="100%" height={280}>
+                    <PieChart>
+                      <Pie
+                        data={owingsByClass}
+                        dataKey="amount"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={100}
+                        paddingAngle={2}
+                        stroke="none"
+                        label={({ percent }) => (percent >= 0.05 ? `${Math.round(percent * 1000) / 10}%` : '')}
+                        labelLine={false}
                       >
-                        <stop
-                          offset="0%"
-                          stopColor={categorical[0]}
-                          stopOpacity={0.35}
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor={categorical[0]}
-                          stopOpacity={0.02}
-                        />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid vertical={false} stroke={chrome.grid} />
-                    <XAxis
-                      dataKey="month"
-                      tick={{ fill: chrome.tick, fontSize: 11 }}
-                    />
-                    <YAxis
-                      allowDecimals={false}
-                      tick={{ fill: chrome.tick, fontSize: 12 }}
-                    />
-                    <Tooltip content={<CountTooltip unit="admission" />} />
-                    <Area
-                      type="monotone"
-                      dataKey="count"
-                      name="Admissions"
-                      stroke={categorical[0]}
-                      strokeWidth={2}
-                      fill="url(#dashboardEnrollmentTrendFill)"
-                      dot={{ r: 3, fill: categorical[0] }}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                        {owingsByClass.map((entry, i) => (
+                          <Cell key={entry.name} fill={categorical[i % categorical.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip content={<MoneyTooltip />} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                )}
               </div>
             </div>
           )}
+
+          <h3 className="dashboard-section-title">Attendance today — by class</h3>
+          {dailyOverviewLoading ? (
+            <p>Loading…</p>
+          ) : attendanceByClassToday.length === 0 ? (
+            <p className="cell-muted">No classes have been set up yet.</p>
+          ) : (
+            <div className="chart-grid">
+              <div className="chart-card">
+                <h3>Present</h3>
+                <SingleColorBarChart
+                  data={presentByClassToday}
+                  chrome={chrome}
+                  color={categorical[3]}
+                  unit="student"
+                />
+              </div>
+              <div className="chart-card">
+                <h3>Late</h3>
+                <SingleColorBarChart
+                  data={lateByClassToday}
+                  chrome={chrome}
+                  color={categorical[2]}
+                  unit="student"
+                />
+              </div>
+              <div className="chart-card">
+                <h3>Absent</h3>
+                <SingleColorBarChart
+                  data={absentByClassToday}
+                  chrome={chrome}
+                  color={categorical[5]}
+                  unit="student"
+                />
+              </div>
+            </div>
+          )}
+          <p className="dashboard-section-links">
+            <Link to="/admin/attendance/daily-overview" className="dashboard-card-link">
+              Full daily overview →
+            </Link>
+          </p>
 
           <h3 className="dashboard-section-title">Staff</h3>
           {staffLoading ? (
@@ -886,48 +1067,41 @@ export function DashboardPage() {
           {dutyRosterLoading ? (
             <p>Loading…</p>
           ) : (
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Day</th>
-                    <th>Assignments</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {weekDates.map((day) => {
-                    const entries = dutyRosterByDate.get(day.iso) || [];
-                    return (
-                      <tr
-                        key={day.iso}
-                        className={day.isToday ? 'row-active' : undefined}
-                      >
-                        <td>
-                          {day.weekdayName}{' '}
-                          {day.isToday && <span className="badge">Today</span>}
-                          <div className="cell-muted">{day.dayLabel}</div>
-                        </td>
-                        <td>
-                          {entries.length === 0 ? (
-                            <span className="cell-muted">
-                              No duties assigned
-                            </span>
-                          ) : (
-                            <div className="dashboard-duty-chips">
-                              {entries.map((entry) => (
-                                <span key={entry.id} className="chip chip-blue">
-                                  {entry.duty?.name || '—'}:{' '}
-                                  {entry.Staff?.fullName || '—'}
-                                </span>
-                              ))}
+            <div className="calendar-scroll">
+              <div className="calendar-grid">
+                {weekDates.map((day) => (
+                  <div className="calendar-weekday" key={`label-${day.iso}`}>
+                    {day.weekdayName.slice(0, 3)}
+                  </div>
+                ))}
+                {weekDates.map((day) => {
+                  const entries = dutyRosterByDate.get(day.iso) || [];
+                  return (
+                    <div
+                      key={day.iso}
+                      className={`calendar-day${day.isToday ? ' calendar-day-today' : ''}`}
+                    >
+                      <span className="calendar-day-number">{day.dayNumber}</span>
+                      <div className="calendar-day-entries">
+                        {entries.length === 0 ? (
+                          <span className="cell-muted">No duties</span>
+                        ) : (
+                          entries.map((entry) => (
+                            <div
+                              className="calendar-entry"
+                              key={entry.id}
+                              title={`${entry.duty?.name || ''} — ${entry.Staff?.fullName || ''}`}
+                            >
+                              <span className="calendar-entry-duty">{entry.duty?.name || '—'}</span>
+                              <span className="calendar-entry-staff">{entry.Staff?.fullName || '—'}</span>
                             </div>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
           <p className="dashboard-section-links">

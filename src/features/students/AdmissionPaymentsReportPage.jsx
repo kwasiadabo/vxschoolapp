@@ -9,7 +9,8 @@ import { printReport, useClearPrintClassAfterPrint } from '../accounting/usePrin
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { AdmissionReceiptIcon } from '../../app/AppLayout';
+import { AdmissionReceiptIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const startOfYear = () => `${new Date().getFullYear()}-01-01`;
@@ -18,6 +19,7 @@ const emptyRange = {
 };
 
 export function AdmissionPaymentsReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   useClearPrintClassAfterPrint();
@@ -68,35 +70,40 @@ export function AdmissionPaymentsReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AdmissionReceiptIcon />
-        </div>
-        <div className="dashboard-hero-body">
-          <h2 className="report-page-title">Admission Fee Payments Report</h2>
-          <p className="dashboard-subhead">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AdmissionReceiptIcon /></span>
+        <div className="page-header-text">
+          <h2 className="report-page-title report-page-title-green">Admission Fee Payments Report</h2>
+          <p className="page-subhead">
             Generate a printable, downloadable PDF report of admission fee payments collected over a date range,
             optionally scoped to a level or class. Useful for tracking new-intake revenue separately from regular
             term fee collections.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="admission-payments-report-from">From</label>
-          <input
+          <DatePicker
             id="admission-payments-report-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="admission-payments-report-to">To</label>
-          <input
+          <DatePicker
             id="admission-payments-report-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

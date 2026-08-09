@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  fetchGradingSettings, updateGradingWeights, updateGradeBands, updateClassworkSource,
+  fetchGradingSettings, updateGradingWeights, updateGradeBands, updateClassworkSource, updateAssessmentSettings,
 } from '../assessment/api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { AssessmentIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { AssessmentIcon, ChevronIcon } from '../../app/AppLayout';
 
 function makeBandId() {
   return Math.random().toString(36).slice(2);
@@ -18,6 +18,7 @@ function makeBandId() {
 const WEIGHT_PRESETS = [30, 40, 50, 60, 70];
 
 export function GradingSettingsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -27,6 +28,8 @@ export function GradingSettingsPage() {
   const [classworkSourceMode, setClassworkSourceMode] = useState('MANUAL');
   const [classworkPercent, setClassworkPercent] = useState('50');
   const [projectPercent, setProjectPercent] = useState('50');
+  const [passMarkPercent, setPassMarkPercent] = useState('');
+  const [bestAggregateSubjectCount, setBestAggregateSubjectCount] = useState('');
 
   const { data, isLoading } = useQuery({ queryKey: ['grading-settings'], queryFn: fetchGradingSettings });
 
@@ -38,7 +41,16 @@ export function GradingSettingsPage() {
     setClassworkSourceMode(data.classworkSourceMode);
     setClassworkPercent(String(Math.round(data.classworkWeight * 100)));
     setProjectPercent(String(Math.round(data.projectWeight * 100)));
+    setPassMarkPercent(data.passMarkPercent === null ? '' : String(data.passMarkPercent));
+    setBestAggregateSubjectCount(data.bestAggregateSubjectCount === null ? '' : String(data.bestAggregateSubjectCount));
   }, [data]);
+
+  // Every grade band's own label doubles as its grade-point value on a
+  // numeric (BECE-style 1-9) scale — the "best N" aggregate only makes
+  // sense there; on a letter scale (A/B/C...) there's no point value to
+  // sum, so the report card omits that line regardless of this setting
+  // (see reportCards/service.js#buildReportCardPayload).
+  const bandsAreNumeric = bands.length > 0 && bands.every((b) => Number.isInteger(Number(b.grade)));
 
   const weightsMutation = useMutation({
     mutationFn: updateGradingWeights,
@@ -65,6 +77,15 @@ export function GradingSettingsPage() {
       toast.success('Grade scale saved.');
     },
     onError: (err) => toast.error(getErrorMessage(err, 'Failed to save grade scale.')),
+  });
+
+  const assessmentSettingsMutation = useMutation({
+    mutationFn: updateAssessmentSettings,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['grading-settings'] });
+      toast.success('Report card settings saved.');
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to save report card settings.')),
   });
 
   const handleCaChange = (value) => {
@@ -114,22 +135,37 @@ export function GradingSettingsPage() {
     bandsMutation.mutate(bands.map(({ key: _key, ...band }) => band));
   };
 
+  const handleSaveAssessmentSettings = (e) => {
+    e.preventDefault();
+    assessmentSettingsMutation.mutate({
+      passMarkPercent: passMarkPercent === '' ? null : Number(passMarkPercent),
+      bestAggregateSubjectCount: bestAggregateSubjectCount === '' ? null : Number(bestAggregateSubjectCount),
+    });
+  };
+
   if (isLoading) return <p>Loading…</p>;
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AssessmentIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AssessmentIcon /></span>
+        <div className="page-header-text">
           <h2>Grading Settings</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Configure how classwork and exam marks are weighted, and the grade scale used on report cards and mark
             sheets. The two weights must add up to 100%, and grade bands should cover the full 0–100 range with no
             gaps or overlaps.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -341,6 +377,60 @@ export function GradingSettingsPage() {
               <button type="button" onClick={addBand}>Add band</button>
               <button type="submit" disabled={bandsMutation.isPending}>
                 {bandsMutation.isPending ? 'Saving…' : 'Save grade scale'}
+              </button>
+            </div>
+          </PageCard.Footer>
+        </form>
+      </PageCard>
+
+      <PageCard>
+        <form onSubmit={handleSaveAssessmentSettings}>
+          <PageCard.Header>
+            <div>
+              <h3>Report card settings</h3>
+              <p className="form-field-hint">
+                Both optional — the report card simply omits a line it drives until it&apos;s set.
+              </p>
+            </div>
+          </PageCard.Header>
+          <PageCard.Body style={{ maxWidth: 480 }} className="modal-form">
+            <div className="fee-amount-scope-row">
+              <div className="form-field">
+                <label htmlFor="pass-mark-percent">Pass mark (%)</label>
+                <input
+                  id="pass-mark-percent"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={passMarkPercent}
+                  onChange={(e) => setPassMarkPercent(e.target.value)}
+                  placeholder="e.g. 50"
+                />
+                <p className="form-field-hint">Drives the Subjects Passed/Failed counts on the report card.</p>
+              </div>
+              <div className="form-field">
+                <label htmlFor="best-aggregate-count">Best subjects (aggregate)</label>
+                <input
+                  id="best-aggregate-count"
+                  type="number"
+                  min="1"
+                  value={bestAggregateSubjectCount}
+                  onChange={(e) => setBestAggregateSubjectCount(e.target.value)}
+                  placeholder="e.g. 6"
+                  disabled={!bandsAreNumeric}
+                />
+                <p className="form-field-hint">
+                  {bandsAreNumeric
+                    ? 'How many of the student\'s best grade-point subjects to sum for the aggregate.'
+                    : 'Only applies once every grade in the scale above is a plain number (e.g. a 1-9 scale) — grade-point aggregate has no meaning on a letter scale.'}
+                </p>
+              </div>
+            </div>
+          </PageCard.Body>
+          <PageCard.Footer>
+            <div className="modal-actions">
+              <button type="submit" disabled={assessmentSettingsMutation.isPending}>
+                {assessmentSettingsMutation.isPending ? 'Saving…' : 'Save report card settings'}
               </button>
             </div>
           </PageCard.Footer>

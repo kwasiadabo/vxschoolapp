@@ -10,8 +10,15 @@ import { formatDateTime } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { PromotionIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import {
+  ChevronIcon, EyeIcon, InfoIcon, LightbulbIcon, PromotionIcon,
+} from '../../app/AppLayout';
+import { useAuth } from '../../store/AuthContext';
+import { printReport, useClearPrintClassAfterPrint } from '../accounting/usePrintDocument';
+import { exportRowsAsCsv } from '../../lib/exportCsv';
+import { loadImageAsDataUrl } from '../financials/billPdf';
+import { generatePromotionBatchPdf } from './promotionPdf';
 
 const EMPTY_ARRAY = [];
 const emptyForm = { fromClassId: '', fromAcademicYearId: '', toClassId: '', toAcademicYearId: '' };
@@ -107,12 +114,17 @@ function BulkPromotionSection() {
     <PageCard>
       <PageCard.Header>
         <h3>Promote entire school</h3>
-        <p className="dashboard-subhead">
-          Moves every selected student from their current class into that class's mapped "promotes to" class in the
-          next academic year (set per-class under Academic Setup &gt; Classes), or graduates them if their class is
-          marked as the final one. Untick anyone who should repeat the year instead — only checked students move
-          up when you run this.
-        </p>
+        <div className="promotion-instruction-card">
+          <span className="promotion-instruction-card-icon" aria-hidden="true">
+            <LightbulbIcon />
+          </span>
+          <p>
+            Moves every selected student from their current class into that class's mapped "promotes to" class in the
+            next academic year (set per-class under Academic Setup &gt; Classes), or graduates them if their class is
+            marked as the final one. Untick anyone who should repeat the year instead — only checked students move
+            up when you run this.
+          </p>
+        </div>
       </PageCard.Header>
 
       <PageCard.Body>
@@ -267,12 +279,17 @@ function ManualPromotionSection() {
   return (
     <details className="promotion-advanced">
       <summary><h3 style={{ display: 'inline' }}>Advanced: promote one class manually</h3></summary>
-      <p className="dashboard-subhead">
-        Move every actively-assigned student from one class/year into another class/year — for one-off corrections
-        (e.g. a mid-year transfer). Subject to the same rules as the bulk action: only in the third term, and only
-        into an academic year after the source year. Use this for a single class needing a fix, not as a
-        replacement for the bulk promotion above.
-      </p>
+      <div className="promotion-instruction-card promotion-instruction-card-blue">
+        <span className="promotion-instruction-card-icon" aria-hidden="true">
+          <InfoIcon />
+        </span>
+        <p>
+          Move every actively-assigned student from one class/year into another class/year — for one-off corrections
+          (e.g. a mid-year transfer). Subject to the same rules as the bulk action: only in the third term, and only
+          into an academic year after the source year. Use this for a single class needing a fix, not as a
+          replacement for the bulk promotion above.
+        </p>
+      </div>
 
       <form
         className="inline-form"
@@ -374,7 +391,13 @@ function ManualPromotionSection() {
 // ---- Promotion history / analytics ----
 
 function PromotionHistorySection() {
+  const { user } = useAuth();
+  const toast = useToast();
   const [openBatchId, setOpenBatchId] = useState(null);
+  const [classFilter, setClassFilter] = useState('all');
+  const [classSortDir, setClassSortDir] = useState('asc');
+
+  useClearPrintClassAfterPrint();
 
   const { data: batches = EMPTY_ARRAY, isLoading } = useQuery({
     queryKey: ['promotion-batches'],
@@ -387,9 +410,64 @@ function PromotionHistorySection() {
     enabled: !!openBatchId,
   });
 
+  // Reset the per-run filter/sort whenever a different (or no) batch is open
+  // — otherwise a class filter picked while viewing one run would silently
+  // carry over and hide rows the next time a different run is opened.
+  useEffect(() => {
+    setClassFilter('all');
+    setClassSortDir('asc');
+  }, [openBatchId]);
+
+  const classOptions = useMemo(() => {
+    if (!detail?.items) return EMPTY_ARRAY;
+    return [...new Set(detail.items.map((item) => item.fromClassName).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  }, [detail]);
+
+  const displayedItems = useMemo(() => {
+    if (!detail?.items) return EMPTY_ARRAY;
+    const filtered = classFilter === 'all'
+      ? detail.items
+      : detail.items.filter((item) => item.fromClassName === classFilter);
+    return [...filtered].sort((a, b) => {
+      const cmp = (a.fromClassName || '').localeCompare(b.fromClassName || '');
+      return classSortDir === 'asc' ? cmp : -cmp;
+    });
+  }, [detail, classFilter, classSortDir]);
+
+  const toggleClassSort = () => setClassSortDir((dir) => (dir === 'asc' ? 'desc' : 'asc'));
+
+  const handleExportCsv = () => exportRowsAsCsv({
+    filename: `promotion-run-${openBatchId}`,
+    columns: [
+      { label: 'Student', accessor: (r) => r.studentName },
+      { label: 'Student #', accessor: (r) => r.studentNumber },
+      { label: 'From class', accessor: (r) => r.fromClassName },
+      { label: 'To class', accessor: (r) => r.toClassName || '' },
+      { label: 'Outcome', accessor: (r) => OUTCOME_LABELS[r.outcome] || r.outcome },
+      { label: 'Reason', accessor: (r) => r.skipReason || '' },
+    ],
+    rows: displayedItems,
+  });
+
+  const handleDownloadPdf = async () => {
+    try {
+      const logoDataUrl = await loadImageAsDataUrl(user?.schoolLogoUrl);
+      generatePromotionBatchPdf({
+        schoolName: user?.schoolName,
+        logoDataUrl,
+        batch: detail.batch,
+        byClass: detail.byClass,
+        items: displayedItems,
+        filenameParts: [detail.batch.toAcademicYear?.name],
+      });
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to generate PDF.'));
+    }
+  };
+
   return (
     <PageCard>
-      <PageCard.Header>
+      <PageCard.Header className="page-card-header-compact">
         <h3>Promotion history</h3>
       </PageCard.Header>
       <PageCard.Body flush>
@@ -401,7 +479,8 @@ function PromotionHistorySection() {
               <thead>
                 <tr>
                   <th>Date</th><th>From year</th><th>To year</th><th>Run by</th>
-                  <th className="cell-amount">Promoted</th><th className="cell-amount">Graduated</th><th className="cell-amount">Skipped</th><th></th>
+                  <th className="cell-amount">Promoted</th><th className="cell-amount">Graduated</th><th className="cell-amount">Skipped</th>
+                  <th className="promotion-history-view-col"></th>
                 </tr>
               </thead>
               <tbody>
@@ -414,8 +493,18 @@ function PromotionHistorySection() {
                     <td className="cell-amount">{batch.promotedCount}</td>
                     <td className="cell-amount">{batch.graduatedCount}</td>
                     <td className="cell-amount">{batch.skippedCount}</td>
-                    <td>
-                      <button type="button" onClick={() => setOpenBatchId(batch.id)}>View</button>
+                    <td className="promotion-history-view-col">
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="row-icon-btn row-icon-btn-view"
+                          onClick={() => setOpenBatchId(batch.id)}
+                          aria-label={`View promotion run from ${formatDateTime(batch.createdAt)}`}
+                          title="View"
+                        >
+                          <EyeIcon />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -430,17 +519,30 @@ function PromotionHistorySection() {
         )}
       </PageCard.Body>
 
-      <Modal open={!!openBatchId} onClose={() => setOpenBatchId(null)} title="Promotion run detail" wide>
+      <Modal
+        open={!!openBatchId}
+        onClose={() => setOpenBatchId(null)}
+        title="Promotion run detail"
+        xwide
+        panelClassName="promotion-history-modal"
+      >
         {detailLoading ? (
           <p className="cell-muted">Loading…</p>
         ) : detail && (
           <>
-            <p className="cell-muted">
-              {detail.batch.fromAcademicYear?.name} → {detail.batch.toAcademicYear?.name} — {formatDateTime(detail.batch.createdAt)}
-              {detail.batch.runBy ? ` — run by ${detail.batch.runBy.fullName || detail.batch.runBy.email}` : ''}
-            </p>
+            <div className="report-preview-toolbar">
+              <p className="cell-muted">
+                {detail.batch.fromAcademicYear?.name} → {detail.batch.toAcademicYear?.name} — {formatDateTime(detail.batch.createdAt)}
+                {detail.batch.runBy ? ` — run by ${detail.batch.runBy.fullName || detail.batch.runBy.email}` : ''}
+              </p>
+              <div className="row-actions">
+                <button type="button" onClick={printReport}>Print</button>
+                <button type="button" onClick={handleExportCsv}>Export CSV</button>
+                <button type="button" onClick={handleDownloadPdf}>Download PDF</button>
+              </div>
+            </div>
 
-            <h4>By class</h4>
+            <div className="promotion-history-table-title"><h4>By class</h4></div>
             <div className="table-scroll">
               <table>
                 <thead>
@@ -462,16 +564,41 @@ function PromotionHistorySection() {
                 </tbody>
               </table>
             </div>
+            <hr className="promotion-history-table-divider" />
 
-            <h4>Students</h4>
+            <div className="promotion-history-table-title"><h4>Students</h4></div>
+            <div className="form-field promotion-history-class-filter">
+              <label htmlFor="promotion-history-class-filter">Filter by class</label>
+              <select
+                id="promotion-history-class-filter"
+                value={classFilter}
+                onChange={(e) => setClassFilter(e.target.value)}
+              >
+                <option value="all">All classes</option>
+                {classOptions.map((className) => (
+                  <option key={className} value={className}>{className}</option>
+                ))}
+              </select>
+            </div>
             <div className="table-scroll">
               <table>
                 <thead>
-                  <tr><th>Student</th><th>Student #</th><th>From</th><th>To</th><th>Outcome</th><th>Reason</th></tr>
+                  <tr>
+                    <th>#</th><th>Student</th><th>Student #</th>
+                    <th
+                      className="promotion-history-sortable-th"
+                      onClick={toggleClassSort}
+                      aria-sort={classSortDir === 'asc' ? 'ascending' : 'descending'}
+                    >
+                      From {classSortDir === 'asc' ? '▲' : '▼'}
+                    </th>
+                    <th>To</th><th>Outcome</th><th>Reason</th>
+                  </tr>
                 </thead>
                 <tbody>
-                  {detail.items.map((item) => (
+                  {displayedItems.map((item, index) => (
                     <tr key={item.studentId}>
+                      <td className="cell-muted">{index + 1}</td>
                       <td>{item.studentName}</td>
                       <td className="cell-muted">{item.studentNumber}</td>
                       <td className="cell-muted">{item.fromClassName}</td>
@@ -480,9 +607,15 @@ function PromotionHistorySection() {
                       <td className="cell-muted">{item.skipReason || '—'}</td>
                     </tr>
                   ))}
+                  {displayedItems.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="cell-muted">No students match this filter.</td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
+            <hr className="promotion-history-table-divider" />
           </>
         )}
       </Modal>
@@ -491,19 +624,27 @@ function PromotionHistorySection() {
 }
 
 export function PromotionPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PromotionIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PromotionIcon /></span>
+        <div className="page-header-text">
           <h2>Promotion</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Move students up to the next class at the end of the academic year. Promote the whole school at once,
             handle one-off corrections for a single class, and review past promotion runs below.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <BulkPromotionSection />

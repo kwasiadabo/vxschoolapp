@@ -3,7 +3,8 @@ import { fetchStatutorySettings } from './api';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { SetupIcon } from '../../app/AppLayout';
+import { useState } from 'react';
+import { ChevronIcon, SetupIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -14,6 +15,7 @@ const EMPTY_ARRAY = [];
 // Statutory Settings screen under /platform (see
 // modules/platform/service.js#setSsnitRate/setPayeTaxBands), not per-tenant.
 export function StatutorySettingsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['statutory-settings'],
     queryFn: fetchStatutorySettings,
@@ -22,18 +24,25 @@ export function StatutorySettingsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <SetupIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><SetupIcon /></span>
+        <div className="page-header-text">
           <h2>Statutory Settings</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Where SSNIT contributions and PAYE income tax are configured for every payroll run. These are national rates
             set by SSNIT/the Ghana Revenue Authority, not something each school configures individually — this page is
             read-only; a VX School platform admin updates the rates here for every school at once.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? <p>Loading…</p> : isError ? (

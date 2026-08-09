@@ -10,9 +10,8 @@ import { fetchStudents } from '../students/api';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { Modal } from '../../components/Modal';
 import { SearchableSelect } from '../../components/SearchableSelect';
-import {
-  HealthIcon, PencilIcon, TrashIcon,
-} from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
+import { PencilIcon, TrashIcon, HealthIcon, ChevronIcon } from '../../app/AppLayout';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { useAuth } from '../../store/AuthContext';
@@ -556,11 +555,11 @@ function ImmunizationTab({ students, canRecord }) {
           </div>
           <div className="form-field">
             <label htmlFor="imm-date">Date administered</label>
-            <input id="imm-date" type="date" value={form.administeredDate} onChange={(e) => setForm((p) => ({ ...p, administeredDate: e.target.value }))} disabled={saving} required />
+            <DatePicker id="imm-date" value={form.administeredDate} onChange={(e) => setForm((p) => ({ ...p, administeredDate: e.target.value }))} disabled={saving} required />
           </div>
           <div className="form-field">
             <label htmlFor="imm-next-due">Next due (optional)</label>
-            <input id="imm-next-due" type="date" value={form.nextDueDate} onChange={(e) => setForm((p) => ({ ...p, nextDueDate: e.target.value }))} disabled={saving} />
+            <DatePicker id="imm-next-due" value={form.nextDueDate} onChange={(e) => setForm((p) => ({ ...p, nextDueDate: e.target.value }))} disabled={saving} />
           </div>
           <div className="form-field form-field-span-2">
             <label htmlFor="imm-notes">Notes</label>
@@ -588,6 +587,7 @@ const TABS = [
 ];
 
 export function HealthPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { hasRole } = useAuth();
   const canRecord = hasRole('SCHOOL_ADMIN', 'ADMINISTRATOR');
   const [tab, setTab] = useState('SICK_BAY');
@@ -595,17 +595,24 @@ export function HealthPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <HealthIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><HealthIcon /></span>
+        <div className="page-header-text">
           <h2>Health Management</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Sick bay visits, medication given at school, and immunization records for students. Switch between the
             three tabs below to record or review each one.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="table-toolbar">

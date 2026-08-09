@@ -10,10 +10,11 @@ import { PAYMENT_METHOD_LABELS } from '../financials/paymentMethods';
 import { formatGHS } from '../../lib/formatCurrency';
 import { formatDate } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
-import { ClipboardCheckIcon } from '../../app/AppLayout';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
+import { ChevronIcon, ClipboardCheckIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const STATUS_LABELS = { PAID: 'Paid', PARTIAL: 'Partial', UNPAID: 'Unpaid' };
@@ -24,6 +25,7 @@ function printReport() {
 }
 
 export function LevyPeriodReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -90,20 +92,24 @@ export function LevyPeriodReportPage() {
       <div className="page-header-row">
         <button type="button" className="link-button" onClick={() => navigate(`/admin/levies/${id}`)}>← Back to levy</button>
       </div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ClipboardCheckIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ClipboardCheckIcon /></span>
+        <div>
           <h2 className="report-page-title">Period report — {levy?.name || 'Levy'}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Payments collected and defaulters for a single period of this recurring levy. Switch periods below to
             see who paid and who was still owing at the end of each one.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={() => navigate(`/admin/levies/${id}/take-fees`)}>Take fees</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -122,9 +128,8 @@ export function LevyPeriodReportPage() {
             ) : (
               <div className="form-field">
                 <label htmlFor="period-report-date">As of</label>
-                <input
+                <DatePicker
                   id="period-report-date"
-                  type="date"
                   value={asOfDate}
                   onChange={(e) => setAsOfDate(e.target.value)}
                 />
@@ -167,6 +172,7 @@ export function LevyPeriodReportPage() {
               <div className="report-preview-toolbar">
                 <p className="cell-muted">{defaulters.length} defaulter{defaulters.length === 1 ? '' : 's'}</p>
                 <div className="row-actions">
+                  <button type="button" onClick={() => navigate(`/admin/levies/${id}/take-fees`)}>Take fees</button>
                   <button type="button" onClick={printReport}>Print</button>
                   <button type="button" onClick={handleDownload} disabled={exporting}>
                     {exporting ? 'Preparing PDF…' : 'Download PDF'}

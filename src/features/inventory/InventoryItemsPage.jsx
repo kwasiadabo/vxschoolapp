@@ -8,9 +8,7 @@ import { StockMovementHistoryModal } from './StockMovementHistoryModal';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import {
-  BoxIcon, InboxDownIcon, HistoryIcon, PencilIcon, TrashIcon,
-} from '../../app/AppLayout';
+import { InboxDownIcon, HistoryIcon, PencilIcon, TrashIcon, BoxIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -30,6 +28,7 @@ const emptyForm = { name: '', category: 'OTHER', unit: 'pcs', reorderLevel: '0' 
 // and a restock action added since a consumable item also tracks quantity
 // on hand, unlike an expense item.
 export function InventoryItemsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -121,18 +120,25 @@ export function InventoryItemsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <BoxIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><BoxIcon /></span>
+        <div className="page-header-text">
           <h2>Inventory Item</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Define the consumables your store carries — uniforms, textbooks, stationery, and anything else staff can
             request from stock. Add received stock here; issuing against an approved request reduces it automatically.
             Each item on the Requests page must pick one of these, so set them up here first.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

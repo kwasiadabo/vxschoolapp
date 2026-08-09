@@ -3,8 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchPickupReport, fetchDropoffReport, fetchVehicles } from './api';
 import { fetchAcademicYears, fetchTerms } from '../academic/api';
 import { formatDate } from '../../lib/formatDate';
-import { ActivityPulseIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ActivityPulseIcon, ChevronIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const PICKUP_LABELS = { PICKED_UP: 'Picked up', MISSED: 'Missed' };
@@ -31,6 +32,7 @@ function formatTime(dateTimeString) {
 // transport/service.js#getPickupReport/getDropoffReport, extended to accept
 // driverStaffId/academicYearId/termId alongside the existing vehicleId/from/to.
 export function DriverActivityHistoryPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [vehicleId, setVehicleId] = useState('all');
   const [driverStaffId, setDriverStaffId] = useState('all');
   const [academicYearId, setAcademicYearId] = useState('');
@@ -81,17 +83,24 @@ export function DriverActivityHistoryPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ActivityPulseIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ActivityPulseIcon /></span>
+        <div className="page-header-text">
           <h2>Driver Activity History</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every pickup and drop-off recorded across the fleet, filterable by vehicle, driver, and period. Useful for
             checking a specific driver&apos;s activity, not just one student&apos;s history.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
@@ -142,9 +151,8 @@ export function DriverActivityHistoryPage() {
         </div>
         <div className="form-field">
           <label htmlFor="activity-from">From</label>
-          <input
+          <DatePicker
             id="activity-from"
-            type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
             disabled={usingPeriodFilter}
@@ -152,9 +160,8 @@ export function DriverActivityHistoryPage() {
         </div>
         <div className="form-field">
           <label htmlFor="activity-to">To</label>
-          <input
+          <DatePicker
             id="activity-to"
-            type="date"
             value={to}
             onChange={(e) => setTo(e.target.value)}
             disabled={usingPeriodFilter}

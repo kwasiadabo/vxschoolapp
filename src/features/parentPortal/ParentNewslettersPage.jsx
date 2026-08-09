@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchParentNewsletters } from './api';
 import { formatDate } from '../../lib/formatDate';
 import { renderMiniMarkdown } from '../../lib/miniMarkdown';
-import { NewsletterIcon } from '../../app/AppLayout';
+import { ChevronIcon, NewsletterIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -27,6 +27,7 @@ function NewsletterCard({ newsletter }) {
 // "View past newsletters" link so the page opens on what's current instead
 // of a long scroll of history.
 export function ParentNewslettersPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { data: newsletters = EMPTY_ARRAY, isLoading } = useQuery({
     queryKey: ['parent-newsletters'],
     queryFn: fetchParentNewsletters,
@@ -38,17 +39,24 @@ export function ParentNewslettersPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <NewsletterIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><NewsletterIcon /></span>
+        <div className="page-header-text">
           <h2>Newsletters</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Newsletters published by the school. New ones appear here as soon as the school publishes them, newest
             first.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? (

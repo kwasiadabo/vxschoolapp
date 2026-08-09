@@ -10,10 +10,10 @@ import { OUTCOME_LABELS, VACCINE_LABELS } from '../health/constants';
 import { printReport, useClearPrintClassAfterPrint } from '../accounting/usePrintDocument';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
 import { formatGHS } from '../../lib/formatCurrency';
-import { HistoryIcon } from '../../app/AppLayout';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
+import { ChevronIcon, HistoryIcon } from '../../app/AppLayout';
 
 const TREND_LABELS = {
   IMPROVING: { label: 'Improving', className: 'badge-status-active' },
@@ -37,6 +37,7 @@ function classLabel(assignment) {
 }
 
 export function StudentFullHistoryPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
   const { user } = useAuth();
   const toast = useToast();
@@ -76,19 +77,30 @@ export function StudentFullHistoryPage() {
     <div>
       <Link to={`/admin/students/directory/${studentId}`} className="back-link">← Back to profile</Link>
 
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <HistoryIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><HistoryIcon /></span>
+        <div className="page-header-text">
           <h2>{profile.fullName} · Full History</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every record on file for this student — admission, classes, billing, academics, attendance, health, and
             incidents. Useful when a parent asks for a full picture, or before a transfer/withdrawal, rather than
             checking each module separately.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
+      </div>
+
+      <div className="report-preview-toolbar">
+        <span />
+        <div className="row-actions">
           <button type="button" onClick={printReport}>Print</button>
           <button type="button" onClick={handleDownload} disabled={exporting}>
             {exporting ? 'Preparing PDF…' : 'Download PDF'}
@@ -201,6 +213,10 @@ export function StudentFullHistoryPage() {
                 <span className="report-stat-value">{attendance.summary.present}</span>
               </div>
               <div className="report-stat">
+                <span className="report-stat-label">Late</span>
+                <span className="report-stat-value">{attendance.summary.late}</span>
+              </div>
+              <div className="report-stat">
                 <span className="report-stat-label">Absent</span>
                 <span className="report-stat-value">{attendance.summary.absent}</span>
               </div>
@@ -210,17 +226,18 @@ export function StudentFullHistoryPage() {
               </div>
             </div>
             <table className="chart-data-table">
-              <thead><tr><th>Term</th><th>Present</th><th>Absent</th></tr></thead>
+              <thead><tr><th>Term</th><th>Present</th><th>Late</th><th>Absent</th></tr></thead>
               <tbody>
                 {attendance.byTerm.map((t) => (
                   <tr key={t.termId}>
                     <td>{t.academicYearName} {t.termName}</td>
                     <td>{t.present}</td>
+                    <td>{t.late}</td>
                     <td>{t.absent}</td>
                   </tr>
                 ))}
                 {attendance.byTerm.length === 0 && (
-                  <tr><td colSpan={3} className="cell-muted">No attendance recorded yet.</td></tr>
+                  <tr><td colSpan={4} className="cell-muted">No attendance recorded yet.</td></tr>
                 )}
               </tbody>
             </table>

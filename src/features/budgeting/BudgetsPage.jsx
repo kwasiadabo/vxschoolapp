@@ -14,7 +14,7 @@ import { formatDateTime } from '../../lib/formatDate';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { BudgetIcon, EyeIcon } from '../../app/AppLayout';
+import { EyeIcon, BudgetIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -25,6 +25,7 @@ const emptyForm = { academicYearId: '', name: '', lines: [{ ...emptyLine }] };
 // general ledger actually recorded — "actual" is never stored, it's always
 // a live sum over JournalLine for the period the line covers.
 export function BudgetsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -145,23 +146,25 @@ export function BudgetsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <BudgetIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><BudgetIcon /></span>
+        <div>
           <h2>Budgets</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Set a spending/income target per account for the year (or a specific term), then compare against what
             actually posted to the general ledger. The variance column shows exactly how far over or under target
             each account is running, and the CSV export mirrors what&apos;s on screen.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={() => setShowForm((v) => !v)}>
-            {showForm ? 'Cancel' : 'New budget'}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {showForm && (
@@ -236,6 +239,13 @@ export function BudgetsPage() {
       )}
 
       <PageCard>
+        <PageCard.Header>
+          <div className="page-header-actions">
+            <button type="button" onClick={() => setShowForm((v) => !v)}>
+              {showForm ? 'Cancel' : 'New budget'}
+            </button>
+          </div>
+        </PageCard.Header>
         <PageCard.Body flush>
           {isLoading ? <p style={{ padding: '24px' }}>Loading…</p> : isError ? (
             <p className="form-error" style={{ padding: '24px' }}>{getErrorMessage(error, 'Failed to load budgets.')}</p>

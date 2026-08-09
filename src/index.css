@@ -113,22 +113,48 @@
 	--feature-cyan-fg: #0e7fb8;
 	--feature-navy-bg: rgba(30, 58, 138, 0.1);
 	--feature-navy-fg: #1e3a8a;
-	/* White/light sidebar palette (switched from the earlier fixed-dark-green
-     nav column per explicit request) — deliberately not theme-dependent
-     (same value in light and dark app theme), matching the reference
-     image's white sidebar with green text/icon accents and a solid-green
-     active-item pill. No longer shares a color family with the login
-     page's green diagonal panel or the dashboard/parent hero banners —
-     those were intentionally left as-is, so the sidebar now reads as a
-     distinct surface from them. */
-	--sidebar-gradient: var(--sidebar-bg);
-	--sidebar-bg: #ffffff;
-	--sidebar-active-bg: #059669;
-	--sidebar-hover-bg: rgba(5, 150, 105, 0.08);
-	--sidebar-text: #475569;
+	/* Premium emerald sidebar palette — deliberately not theme-dependent
+     (same value in light and dark app theme). Each named color keeps one
+     job so nothing competes for attention: Primary/Top/Bottom form the
+     background gradient, Card Surface is the glass-card tint (header, open
+     nav groups, footer), Hover/Active drive interactive feedback, and
+     Accent Gold is the sidebar's one deliberate pop color — reserved for
+     the selected item's label/icon/indicator, never combined with the
+     Active green on the same element (the "one accent color" rule).
+     Active (#12955A) and Hover (#10834E) are used as low-alpha tints
+     rather than solid fills wherever text sits on top of them directly:
+     at full strength both are too light for white/gold text to clear
+     WCAG AA, so they read as soft highlights instead of solid blocks. */
+	--sidebar-gradient: linear-gradient(180deg, #0a7a48 0%, #046738 45%, #035430 100%);
+	--sidebar-bg: #046738;
+	--sidebar-card-bg: rgba(255, 255, 255, 0.04);
+	/* Tint, not a solid fill: --sidebar-hover-bg also doubles as the sidebar
+     footer buttons' *resting* background (not just :hover), so a fully
+     saturated Hover green there would drop the white label below AA
+     contrast. A 40%-alpha tint over the dark gradient stays clearly
+     visible as feedback while keeping text legible in both roles. */
+	--sidebar-hover-bg: rgba(16, 131, 78, 0.4);
+	/* Solid — used only where the backdrop isn't the sidebar's own gradient
+     (the topbar bar, the footer buttons' :hover fill), so it needs enough
+     contrast on its own for white text. Primary Background clears AA
+     comfortably (~7:1); Active/Hover as given do not. */
+	--sidebar-active-bg: #046738;
+	--sidebar-nav-active-bg: rgba(18, 149, 90, 0.18);
+	--sidebar-active-accent: #f4c542;
+	/* Accent Gold reserved for the selected nav item's own text/icon/
+     indicator — the sidebar's one deliberate accent, never mixed with the
+     Active green on the same element. */
+	--sidebar-selected-text: #f4c542;
+	--sidebar-active-glow: 0 0 0 1px rgba(18, 149, 90, 0.32), 0 6px 18px -4px rgba(18, 149, 90, 0.35);
+	--sidebar-badge-bg: #84cc16;
+	--sidebar-badge-text: #035430;
+	--sidebar-text: rgba(255, 255, 255, 0.75);
 	--sidebar-text-active: #ffffff;
-	--sidebar-border: #e5e7eb;
-	--sidebar-label: #94a3b8;
+	--sidebar-border: rgba(255, 255, 255, 0.08);
+	--sidebar-card-border: rgba(255, 255, 255, 0.05);
+	--sidebar-label: rgba(255, 255, 255, 0.55);
+	--sidebar-shadow: none;
+	--sidebar-radius: 0;
 	color-scheme: light;
 	font: 15px/1.5 var(--font-body);
 }
@@ -220,6 +246,25 @@ h4 {
 	color: var(--text-primary);
 }
 
+/* h4 that carries a leading info icon (e.g. Staff's "Statutory
+   identifiers"/"Bank details") — the explanatory copy sits right below it
+   in a .form-section-hint rather than in the heading text itself. */
+.form-section-heading {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.form-section-heading svg {
+	flex: none;
+	color: var(--text-secondary);
+}
+
+p.form-section-hint {
+	margin-top: -2px;
+	color: var(--info);
+}
+
 h5,
 h6 {
 	font-weight: 600;
@@ -253,6 +298,13 @@ h2 {
    app's existing --info blue token rather than a new one-off color. */
 .report-page-title {
 	color: var(--info);
+}
+
+/* Green variant of .report-page-title — opt in per page via this class
+   rather than changing the shared blue rule above (e.g. Admission Fee
+   Payments Report). */
+.report-page-title-green {
+	color: var(--success);
 }
 
 /* Bare <h3> defaults to the "card title" tier — the most common role it
@@ -347,13 +399,16 @@ input[type='submit'],
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 52px;
-	height: 52px;
+	width: 96px;
+	height: 96px;
 	margin: 0 auto 16px;
-	border-radius: 50%;
-	background: var(--muted);
 	color: var(--accent);
-	border: 1px solid var(--border);
+}
+
+.auth-crest img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
 }
 
 .auth-card-header {
@@ -780,46 +835,72 @@ input[type='submit'],
 	display: flex;
 }
 
-/* Parent portal only: a fixed dark-navy sidebar (inspired by a reference
-   HR-portal screenshot) instead of the admin shell's light/dark-theme-
-   reactive one — re-declares the same --sidebar-* custom properties every
-   .app-sidebar/.app-nav rule already reads, so it cascades to all of them
-   without touching AppLayout's (admin) sidebar or its own theme switching. */
-.parent-shell {
-	--sidebar-bg: #1a2030;
-	--sidebar-gradient: var(--sidebar-bg);
-	--sidebar-active-bg: var(--accent);
-	--sidebar-hover-bg: rgba(255, 255, 255, 0.06);
-	--sidebar-text: #a9b4c7;
-	--sidebar-text-active: #ffffff;
-	--sidebar-border: rgba(255, 255, 255, 0.08);
-	--sidebar-label: #7c88a0;
-}
-
-/* .app-sidebar .app-brand .app-brand-name below hardcodes var(--text) (the
-   page-body text color) rather than a --sidebar-* variable, so it isn't
-   covered by the override above — on the dark-navy parent sidebar that
-   resolved to near-black-on-navy and was effectively invisible. */
-.parent-shell .app-sidebar .app-brand .app-brand-name {
-	color: var(--sidebar-text-active);
-}
-
-/* 20% narrower than the admin sidebar's 280px. */
+/* Narrower than the admin sidebar's own 272px — kept as its own fixed value
+   (not a percentage of the admin width) since the parent shell's brand row
+   has nothing else competing for space in it. */
 .parent-shell .app-sidebar {
 	width: 224px;
 }
 
+/* Flush, full-height panel: no inset margin, no rounded corners, edge to
+   edge from the top of the viewport to the bottom — a single right border
+   separates it from the content column instead of a floating-card shadow.
+   The mobile off-canvas drawer further down shares this same flush shape. */
 .app-sidebar {
 	display: flex;
 	flex-direction: column;
-	width: 280px;
+	width: 272px;
 	flex: none;
 	background: var(--sidebar-gradient);
+	border: none;
 	border-right: 1px solid var(--sidebar-border);
+	border-radius: var(--sidebar-radius);
+	box-shadow: var(--sidebar-shadow);
 	height: 100vh;
+	margin: 0;
 	position: sticky;
 	top: 0;
-	transition: width 200ms ease;
+	overflow: hidden;
+	/* Animating width (not transform) is deliberate here, not an oversight:
+     the collapse toggle needs the content column next to it to actually
+     reflow into the reclaimed space, which only a real width change
+     produces — a transform-based sidebar would need to fake that with
+     absolute positioning and a matching content-column margin animation,
+     more moving parts for the same result. It's also an infrequent,
+     user-initiated toggle (not a hot-path animation like a hover), so the
+     layout cost of a single 240ms transition is negligible. */
+	transition: width 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Layered light over the flat gradient: a soft radial glow from the top
+   (like light catching the inside of a glass panel) plus a faint diagonal
+   sheen, both purely decorative so they sit behind every real child —
+   .app-brand/.app-nav/.app-sidebar-footer are left unpositioned (no
+   `position` of their own), which per the paint-order spec puts static
+   content above positioned descendants regardless of DOM order or z-index,
+   so no explicit z-index bookkeeping is needed here. */
+.app-sidebar::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background:
+		radial-gradient(120% 55% at 50% -8%, rgba(255, 255, 255, 0.14), transparent 62%),
+		linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 32%);
+}
+
+/* Faint grain — a self-contained noise SVG (no image request, no extra
+   dependency) at very low opacity, blended with the gradient beneath it
+   rather than sitting flatly on top, so the panel reads as textured glass
+   instead of a plain color fill. */
+.app-sidebar::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	opacity: 0.05;
+	mix-blend-mode: overlay;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Desktop icons-only collapse. The mobile off-canvas drawer rules further
@@ -827,14 +908,19 @@ input[type='submit'],
    (.app-shell:not(.parent-shell) .app-sidebar), so they win over this at
    the mobile breakpoint regardless of the collapsed class. */
 .app-sidebar.collapsed {
-	width: 76px;
+	width: 84px;
 }
 
 .app-sidebar.collapsed .app-brand-name,
 .app-sidebar.collapsed .app-nav-group-items,
 .app-sidebar.collapsed .app-nav-group-chevron,
-.app-sidebar.collapsed .app-user-email {
+.app-sidebar.collapsed .app-user-email,
+.app-sidebar.collapsed .app-sidebar-identity-text {
 	display: none;
+}
+
+.app-sidebar.collapsed .app-sidebar-identity {
+	justify-content: center;
 }
 
 .app-sidebar.collapsed .app-nav a,
@@ -860,7 +946,7 @@ input[type='submit'],
 
 .app-sidebar-tooltip {
 	position: fixed;
-	left: 84px;
+	left: 108px;
 	transform: translateY(-50%);
 	padding: 6px 10px;
 	background: var(--text);
@@ -924,7 +1010,7 @@ input[type='submit'],
 
 .app-sidebar-collapse-toggle:hover:not(:disabled) {
 	background: var(--sidebar-hover-bg);
-	color: var(--sidebar-active-bg);
+	color: var(--sidebar-active-accent);
 	box-shadow: none;
 	transform: none;
 }
@@ -958,21 +1044,25 @@ input[type='submit'],
 
 /* The sidebar's own brand mark (as opposed to the compact mobile-topbar/
    parent-mobile-header ones, which stay small and cropped on purpose) gets
-   a bigger box with object-fit: contain so a non-square school logo is
-   never cropped and reads clearly at the top of the nav. */
+   object-fit: contain so a non-square school logo is never cropped. A
+   white backing plate (not transparent) keeps the mark visible regardless
+   of the logo's own colors — most school crests/wordmarks are drawn for a
+   light background and were washing out against the dark green gradient. */
 .app-sidebar .app-brand-mark {
-	width: 64px;
-	height: 64px;
-	border-radius: var(--radius-sm);
-	background: transparent;
+	width: 72px;
+	height: 72px;
+	padding: 8px;
+	border-radius: var(--radius-md);
+	background: rgba(255, 255, 255, 0.92);
 }
 
 /* Shrinks back toward the compact mobile-topbar size — the full 64px mark
-   plus the brand row's own padding is wider than the entire 76px
+   plus the brand row's own padding is wider than the entire 84px
    collapsed sidebar, which clipped the logo image before this. */
 .app-sidebar.collapsed .app-brand-mark {
 	width: 32px;
 	height: 32px;
+	padding: 4px;
 }
 
 .app-sidebar.collapsed .app-brand {
@@ -989,38 +1079,65 @@ input[type='submit'],
 	object-fit: contain;
 }
 
-/* Parent portal only — a bigger school logo than the admin sidebar's, since
-   the parent shell's brand row has nothing else competing for space in it
-   (no collapsed-desktop nav groups to weigh against). */
+/* Parent portal only — sized down from the admin sidebar's mark since the
+   parent rail is narrower (224px vs 272px) and still has to leave room for
+   the collapse toggle beside it. */
 .parent-shell .app-sidebar .app-brand-mark {
-	width: 96px;
-	height: 96px;
-	border-radius: var(--radius-sm);
+	width: 60px;
+	height: 60px;
+	border-radius: var(--radius-md);
 }
 
 .parent-shell .app-sidebar.collapsed .app-brand-mark {
 	width: 32px;
 	height: 32px;
+	padding: 4px;
 	border-radius: var(--radius-sm);
 }
 
-/* Sidebar's own brand row, on the white sidebar surface — dark wordmark and
-   a teal mark (matching --accent, the app's regular brand color elsewhere
-   on light surfaces), with a thin divider separating it from the nav
-   below. Scoped to the sidebar's brand block, not the compact
-   mobile-topbar/parent-mobile-header ones, which already sit on the
-   regular light surface and need no override. */
+/* Sidebar's own brand row, on the permanently dark-green sidebar surface —
+   kept as a flush row (no card background/border of its own) now that the
+   mark itself carries a light backing plate for contrast. */
 .app-sidebar .app-brand {
-	border-bottom: 1px solid var(--sidebar-border);
-	margin-bottom: 0.4rem;
+	margin: 8px 8px 4px;
+	padding: 4px;
+	background: none;
+	border: none;
+	box-shadow: none;
 }
 
-.app-sidebar .app-brand .app-brand-name {
-	color: var(--text);
+/* Current term/academic year, echoing the reference design's school-name
+   pill under the logo — reuses data AppLayout already fetches for the
+   topbar's own period display, just surfaced a second time in a place
+   that's visible even when scrolled into a long nav list. Read-only by
+   design: there's no academic-year/campus switching endpoint in this app
+   to back an actual selector control, so this stays a status pill rather
+   than a fabricated dropdown. */
+.app-sidebar-period {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 16px 12px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: var(--sidebar-card-bg);
+	border: 1px solid var(--sidebar-card-border);
+	color: var(--sidebar-text);
+	font-size: 0.78rem;
+	font-weight: 500;
 }
 
-.app-sidebar .app-brand .app-brand-mark {
-	color: var(--accent);
+.app-sidebar-period svg {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	color: var(--sidebar-active-accent);
+}
+
+.app-sidebar-period span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .app-brand-name {
@@ -1035,59 +1152,111 @@ input[type='submit'],
 .app-nav {
 	display: flex;
 	flex-direction: column;
-	gap: 0.2rem;
-	padding: 0.5rem 1rem;
+	gap: 6px;
+	padding: 12px 16px;
 	flex: 1;
 	overflow-y: auto;
 }
 
 .app-nav a {
+	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 0.65rem;
-	padding: 0.6rem 0.75rem;
-	border-radius: var(--radius-sm);
+	gap: 14px;
+	height: 48px;
+	padding: 0 16px 0 18px;
+	border-radius: 14px;
 	color: var(--sidebar-text);
 	text-decoration: none;
 	font-size: 0.9rem;
-	font-weight: 400;
+	font-weight: 500;
 	transition:
-		background-color 200ms ease,
-		color 200ms ease;
+		background-color 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		color 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		box-shadow 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .app-nav a svg {
 	flex: none;
 }
 
+/* Icon box for the sidebar's top-level entries (standalone links and group
+   toggles) — just a sizing/alignment container now; color comes from the
+   parent link's own resting/hover/active color via currentColor, keeping a
+   single accent (gold) rather than a per-item color per item. The icon
+   itself lifts slightly on hover — a small state cue, not decoration —
+   while the row's own background does the heavier lifting. */
+.app-nav-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	flex: none;
+	transition: transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
 .app-nav a:hover {
 	background: var(--sidebar-hover-bg);
-	color: var(--sidebar-active-bg);
+	color: var(--sidebar-text-active);
+}
+
+.app-nav a:hover .app-nav-icon {
+	transform: translateY(-1px);
+}
+
+/* Press feedback only — a nav row hovers tens of times a session but is
+   pressed far less often, so the transform transition lives here (fast,
+   tight) rather than on the shared hover/color transition above. */
+.app-nav a:active {
+	transform: scale(0.98);
+	transition: transform 140ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .app-nav a.active {
-	background: var(--sidebar-active-bg);
-	color: var(--sidebar-text-active);
-	font-weight: 500;
+	background: var(--sidebar-nav-active-bg);
+	color: var(--sidebar-selected-text);
+	box-shadow: var(--sidebar-active-glow);
+}
+
+/* Thin left indicator on the true selected page — not applied to a group
+   toggle's own "something inside is selected" state below, which stays a
+   quieter tint with no indicator/glow so the two tiers of "active" remain
+   visually distinct. */
+.app-nav a.active::before {
+	content: '';
+	position: absolute;
+	left: -2px;
+	top: 10px;
+	bottom: 10px;
+	width: 3px;
+	border-radius: var(--radius-pill);
+	background: var(--sidebar-selected-text);
 }
 
 .app-nav-group-toggle {
+	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 0.65rem;
+	gap: 14px;
 	width: 100%;
-	padding: 0.6rem 0.75rem;
-	border-radius: var(--radius-sm);
+	height: 48px;
+	padding: 0 16px 0 18px;
+	border-radius: 14px;
 	background: transparent;
 	border: none;
 	box-shadow: none;
 	color: var(--sidebar-text);
 	font: inherit;
 	font-size: 0.9rem;
-	font-weight: 400;
+	font-weight: 500;
 	transition:
-		background-color 200ms ease,
-		color 200ms ease;
+		background-color 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		color 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.app-nav-group-toggle .app-nav-icon {
+	transition: transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 /* :not(:disabled) matches the global button:hover:not(:disabled) rule's
@@ -1096,37 +1265,59 @@ input[type='submit'],
    same "two pseudo-classes" weight otherwise beats a single-class one). */
 .app-nav-group-toggle:hover:not(:disabled) {
 	background: var(--sidebar-hover-bg);
-	color: var(--sidebar-active-bg);
+	color: var(--sidebar-text-active);
 	box-shadow: none;
-	transform: none;
+}
+
+.app-nav-group-toggle:hover:not(:disabled) .app-nav-icon {
+	transform: translateY(-1px);
+}
+
+.app-nav-group-toggle:active:not(:disabled) {
+	transform: scale(0.98);
+	transition: transform 140ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .app-nav-group-toggle.active {
 	background: var(--sidebar-hover-bg);
-	color: var(--sidebar-active-bg);
+	color: var(--sidebar-selected-text);
 }
 
 .app-nav-group-chevron {
 	margin-left: auto;
 	flex: none;
-	transition: transform 150ms ease;
+	transition: transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .app-nav-group-chevron.open {
 	transform: rotate(90deg);
 }
 
+/* Each open group's item list sits inside its own elevated glass card
+   rather than a plain indent — the sidebar's version of the reference
+   design's grouped section cards, scoped to the real nav groups that
+   already exist instead of inventing new top-level groupings. Extra
+   bottom margin (vs. the top) gives each card real separation from
+   whatever nav row follows it, echoing the brief's "space between cards"
+   without forcing every standalone link into its own card too. */
 .app-nav-group-items {
 	display: flex;
 	flex-direction: column;
-	gap: 0.15rem;
-	padding-left: 1.6rem;
-	margin-top: 0.15rem;
+	gap: 3px;
+	margin: 6px 0 12px;
+	padding: 6px;
+	border-radius: 16px;
+	background: var(--sidebar-card-bg);
+	border: 1px solid var(--sidebar-card-border);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .app-nav-group-items a {
-	padding: 0.45rem 0.75rem;
+	height: 40px;
+	padding: 0 14px 0 16px;
+	border-radius: 11px;
 	font-size: 0.87rem;
+	font-weight: 400;
 }
 
 /* A non-interactive caption breaking up a large merged menu (Academics,
@@ -1138,7 +1329,7 @@ input[type='submit'],
 	margin-top: 0.3rem;
 	border-top: 1px solid var(--sidebar-border);
 	font-size: 0.72rem;
-	font-weight: 600;
+	font-weight: 500;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	color: var(--sidebar-label);
@@ -1150,16 +1341,57 @@ input[type='submit'],
 }
 
 .app-sidebar-footer {
-	padding: 0.75rem;
-	border-top: 1px solid var(--sidebar-border);
+	margin: 4px 16px 16px;
+	padding: 12px;
+	border-radius: 16px;
+	background: var(--sidebar-card-bg);
+	border: 1px solid var(--sidebar-card-border);
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
+	gap: 0.6rem;
+}
+
+.app-sidebar-identity {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	padding: 0 0.15rem;
+}
+
+.app-sidebar-avatar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	flex: none;
+	border-radius: 50%;
+	background: var(--sidebar-hover-bg);
+	color: var(--sidebar-active-accent);
+	font-size: 0.78rem;
+	font-weight: 700;
+}
+
+.app-sidebar-identity-text {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
 }
 
 .app-user-email {
-	padding: 0 0.25rem;
 	font-size: 0.8rem;
+	font-weight: 500;
+	color: var(--sidebar-text-active);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.app-sidebar-role {
+	font-size: 0.72rem;
+	font-weight: 500;
 	color: var(--sidebar-label);
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -1179,12 +1411,17 @@ input[type='submit'],
 	gap: 0.4rem;
 	flex: 1;
 	padding: 0.4rem 0.7rem;
+	border-radius: 10px;
 	background: var(--sidebar-hover-bg);
 	color: var(--sidebar-text);
-	border: 1px solid var(--sidebar-border);
+	border: 1px solid var(--sidebar-card-border);
 	font-size: 0.8rem;
 	font-weight: 400;
 	box-shadow: none;
+	transition:
+		background-color 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		color 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		transform 140ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .app-sidebar-footer button:hover:not(:disabled) {
@@ -1193,6 +1430,10 @@ input[type='submit'],
 	border-color: transparent;
 	box-shadow: none;
 	transform: none;
+}
+
+.app-sidebar-footer button:active:not(:disabled) {
+	transform: scale(0.98);
 }
 
 .app-main {
@@ -1222,10 +1463,11 @@ input[type='submit'],
 	gap: 8px;
 	height: 36px;
 	padding: 0 32px;
-	/* Solid var(--sidebar-active-bg) — exactly the same green as the
-     sidebar's own selected-menu pill, no gradient. Every child element
-     below (period label, icon button, user name) is styled for this dark
-     background, not the light one this bar used to have. */
+	/* Solid var(--sidebar-active-bg) (the palette's "Secondary" emerald) — no
+     gradient, dark enough to keep the white text below it at AA contrast.
+     Every child element below (period label, icon button, user name) is
+     styled for this dark background, not the light one this bar used to
+     have. */
 	background: var(--sidebar-active-bg);
 	border-bottom: 1px solid var(--sidebar-active-bg);
 	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -1384,8 +1626,11 @@ input[type='submit'],
 		position: fixed;
 		inset: 0 auto 0 0;
 		z-index: 40;
-		width: min(300px, 84vw);
+		width: min(272px, 84vw);
 		height: 100dvh;
+		margin: 0;
+		border: none;
+		border-radius: 0;
 		flex-direction: column;
 		flex-wrap: nowrap;
 		align-items: stretch;
@@ -1644,6 +1889,25 @@ textarea {
 	max-width: 100%;
 }
 
+/* Safari draws <select> with its own native control (ignoring the custom
+   border/border-radius/background above) unless appearance is reset — left
+   as-is, a <select> sits next to a <input> in the same toolbar with a
+   visibly different height, corner radius and border, even though both
+   share the exact same box rules here. Chrome/Firefox already respect the
+   custom box without this, so this only changes rendering in Safari. The
+   background-image chevron replaces the native dropdown arrow that
+   appearance: none removes. */
+select {
+	appearance: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280' stroke-width='1.5'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 10px center;
+	background-size: 16px;
+	padding-right: 32px;
+}
+
 /* Default form-field height — components with their own compact sizing
    (.filter-search, .table-search, .row-actions button, etc.) already set a
    more specific min-height and keep winning via normal cascade; this only
@@ -1714,6 +1978,19 @@ button:disabled {
 	box-shadow: none;
 }
 
+/* Opt-in blue variant (var(--info)) for a button that should stand apart
+   from the app's default accent-colored buttons — e.g. Enrollment's
+   Print/Download, sitting next to accent-colored filter actions. */
+.button-info {
+	background: var(--info);
+	box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--info) 35%, transparent);
+}
+
+.button-info:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--info) 85%, black);
+	box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--info) 50%, transparent);
+}
+
 .inline-form {
 	display: flex;
 	flex-wrap: wrap;
@@ -1733,26 +2010,29 @@ table {
 	background: var(--surface);
 }
 
-/* Horizontal row separators only — no vertical grid lines — per the
-   enterprise-white spec; quieter than a full cell grid at this density. */
-
 th {
 	font-size: 12px;
 	font-weight: 600;
 	color: var(--text-primary);
+	border: 1px solid var(--border);
+	padding: 10px 12px;
 }
 
 td {
 	font-size: 12px;
 	font-weight: 400;
 	color: var(--text-secondary);
+	border: 1px solid var(--border);
+	padding: 10px 12px;
 }
 
 thead th {
 	font-size: 0.8rem; /* 12px at the 15px root */
 	font-weight: 500;
-	color: var(--text-secondary);
-	border-bottom: 1px solid var(--border);
+	color: #ffffff;
+	background: #16a34a;
+	border-bottom: 1px solid #16a34a;
+	text-align: left; /* browsers center <th> by default, but <td> is left — misaligns every column */
 }
 
 tbody tr {
@@ -1761,6 +2041,22 @@ tbody tr {
 
 tbody tr:hover:not(.row-active) {
 	background: #f8fafc;
+}
+
+/* Solid blue header row — opt in per table via this class rather than
+   changing the base thead rule everywhere (e.g. Class Assignment). */
+.table-header-blue thead th {
+	background: #2563eb;
+	color: #ffffff;
+	border-bottom: 1px solid #2563eb;
+}
+
+/* Solid green header row — opt in per table via this class rather than
+   changing the base thead rule everywhere (e.g. My Payslips). */
+.table-header-green thead th {
+	background: #16a34a;
+	color: #ffffff;
+	border-bottom: 1px solid #16a34a;
 }
 
 /* Section divider row inside an otherwise-plain table — e.g. the User
@@ -1886,6 +2182,22 @@ tbody tr:hover:not(.row-active) {
 	box-shadow: var(--card-shadow-hover);
 }
 
+/* Title + star/edit actions on one line instead of stacking (h3 and
+   .row-actions are plain block siblings otherwise) — wraps only if the
+   two truly don't fit (long year name on a narrow screen), not by default. */
+.year-card-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 16px;
+	margin-bottom: 16px;
+}
+
+.year-card-header h3 {
+	margin: 0;
+}
+
 .import-section-card {
 	border: 1px solid var(--card-border);
 	border-radius: var(--radius-md);
@@ -1896,9 +2208,9 @@ tbody tr:hover:not(.row-active) {
 }
 
 /* ---- Page-level content card (header/body/footer) ----
-   Wraps a page's main content (table + toolbar, or a form) below its
-   .dashboard-hero banner, which stays a separate, untouched element above
-   this. Mirrors the modal-header/modal-body/modal-actions three-part
+   Wraps a page's main content (table + toolbar, or a form) below its plain
+   <h2> title, which stays a separate, untouched element above this. Mirrors
+   the modal-header/modal-body/modal-actions three-part
    pattern already used for modals, at page scope instead. Not used on
    pages that already have their own card-based layout (KPI grids, chart
    cards, .year-card lists) — this would nest a card inside a card. */
@@ -1924,6 +2236,12 @@ tbody tr:hover:not(.row-active) {
 	gap: 12px 16px;
 	padding: 32px;
 	border-bottom: 1px solid var(--border);
+}
+
+/* Opt-in shrink for headers that are just a bare title (no toolbar/instruction
+   card beneath) — the default 32px padding reads as oversized on those. */
+.page-card-header-compact {
+	padding: 12px 32px;
 }
 
 .page-card-body {
@@ -1972,6 +2290,51 @@ tbody tr:hover:not(.row-active) {
 	background: var(--swatch-color, var(--muted));
 	border: 1px solid var(--border);
 	vertical-align: middle;
+}
+
+/* Brand color picker (School Settings > Branding) — swatch + its hex code,
+   editable either way (picking a color fills the hex text in; typing a
+   valid hex updates the swatch). */
+.brand-color-field {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.brand-color-hex-input {
+	width: 110px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	text-transform: uppercase;
+}
+
+/* Template picker (School Settings > Branding) — the radio options beside a
+   live preview of the currently-selected template, rendered with the
+   actual IdCardDocument component (not a static screenshot), so it always
+   reflects the colors/template combination the admin is about to save. */
+.id-card-template-picker {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 20px;
+}
+
+.id-card-template-options {
+	flex: 1 1 260px;
+	flex-direction: column;
+}
+
+.id-card-template-preview {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+}
+
+.id-card-template-preview-label {
+	margin: 0;
+	font-size: 0.75rem;
+	color: var(--text-tertiary);
 }
 
 .badge {
@@ -2343,6 +2706,319 @@ tbody tr:hover:not(.row-active) {
 	max-height: 480px;
 }
 
+/* Duty Roster's "assign" form: Staff reads bigger than the shared
+   .wide-select 320px default (it's the field people scan the roster
+   longest for), and the submit button pins to the row's far end via
+   margin-left: auto. That only has room to work with because the form
+   itself is forced to the header's full width below — by default
+   .inline-form is shrink-to-fit (sized to its content, not its flex
+   parent), so margin-left: auto had no slack to push into and the button
+   just sat flush after Staff. Duty deliberately keeps the shared
+   .wide-select's plain 320px basis (no flex-grow of its own beyond that)
+   so the freed-up width goes to Staff, not to both fields evenly. */
+.roster-assign-form {
+	width: 100%;
+}
+
+.roster-staff-field {
+	flex: 1 1 420px;
+}
+
+.roster-assign-btn {
+	margin-left: auto;
+}
+
+/* DatePicker — replaces the native `<input type="date">` app-wide. The
+   field itself is typeable ("search" a date by typing "4th Jan 2024"
+   instead of only clicking), and the year is its own searchable/scrollable
+   dropdown rather than the native picker's one-month-at-a-time nav, which
+   made reaching a date decades away (e.g. a birthdate) painful. */
+.date-picker {
+	position: relative;
+	display: inline-block;
+	width: 100%;
+}
+
+.date-picker-field {
+	display: flex;
+	align-items: center;
+	min-width: 190px;
+	min-height: 40px;
+	padding: 0 4px 0 8px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	transition:
+		border-color 150ms ease,
+		box-shadow 150ms ease;
+}
+
+.date-picker-field:focus-within {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.date-picker-field.disabled {
+	opacity: 0.6;
+}
+
+.date-picker-input {
+	flex: 1;
+	min-width: 0;
+	min-height: auto;
+	border: none;
+	padding: 4px;
+	background: transparent;
+}
+
+.date-picker-input:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.date-picker-trigger-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	flex: none;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: var(--text-tertiary);
+	box-shadow: none;
+}
+
+.date-picker-trigger-icon:hover:not(:disabled) {
+	color: var(--text);
+	background: var(--muted);
+	box-shadow: none;
+	transform: none;
+}
+
+.date-picker-panel {
+	position: absolute;
+	z-index: 30;
+	top: calc(100% + 0.3rem);
+	left: 0;
+	width: 280px;
+	padding: 10px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	box-shadow: var(--card-shadow);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.date-picker-header {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.date-picker-nav-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	flex: none;
+	min-height: auto;
+	padding: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-xs);
+	background: var(--surface);
+	color: var(--text-secondary);
+	font-size: 1rem;
+	line-height: 1;
+	box-shadow: none;
+}
+
+.date-picker-nav-btn:hover:not(:disabled) {
+	background: var(--muted);
+	color: var(--text);
+	box-shadow: none;
+	transform: none;
+}
+
+.date-picker-month-select {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 28px;
+	padding: 2px 26px 2px 6px;
+	font-size: 0.8rem;
+}
+
+.date-picker-year-field {
+	position: relative;
+	flex: none;
+}
+
+.date-picker-year-trigger {
+	min-height: 28px;
+	padding: 2px 8px;
+	font-size: 0.8rem;
+	font-weight: 400;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-xs);
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: none;
+}
+
+.date-picker-year-trigger:hover:not(:disabled) {
+	background: var(--muted);
+	box-shadow: none;
+	transform: none;
+}
+
+.date-picker-year-panel {
+	position: absolute;
+	z-index: 31;
+	top: calc(100% + 0.25rem);
+	right: 0;
+	width: 120px;
+	padding: 4px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-xs);
+	background: var(--surface);
+	box-shadow: var(--card-shadow);
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.date-picker-year-search {
+	width: 100%;
+	min-height: auto;
+	font-size: 0.8rem;
+	padding: 3px 6px;
+}
+
+.date-picker-year-options {
+	max-height: 180px;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+}
+
+.date-picker-year-option {
+	display: block;
+	width: 100%;
+	text-align: left;
+	padding: 3px 6px;
+	border-radius: var(--radius-xs);
+	font-size: 0.8rem;
+	font-weight: 400;
+	background: transparent;
+	color: var(--text-secondary);
+	border: none;
+	box-shadow: none;
+}
+
+.date-picker-year-option:hover:not(:disabled) {
+	background: var(--muted);
+	color: var(--text);
+	box-shadow: none;
+}
+
+.date-picker-year-option.selected {
+	color: var(--accent);
+	font-weight: 500;
+}
+
+.date-picker-year-empty {
+	margin: 0;
+	padding: 3px 6px;
+	font-size: 0.78rem;
+	color: var(--text-tertiary);
+}
+
+.date-picker-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 2px;
+}
+
+.date-picker-weekday {
+	text-align: center;
+	font-size: 0.72rem;
+	font-weight: 500;
+	color: var(--text-tertiary);
+	padding: 2px 0;
+}
+
+.date-picker-day {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	min-height: auto;
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-xs);
+	background: transparent;
+	color: var(--text);
+	font-size: 0.8rem;
+	font-weight: 400;
+	box-shadow: none;
+}
+
+.date-picker-day:hover:not(:disabled) {
+	background: var(--muted);
+	box-shadow: none;
+	transform: none;
+}
+
+.date-picker-day-outside {
+	color: var(--text-tertiary);
+}
+
+.date-picker-day-today {
+	border: 1px solid var(--accent);
+}
+
+.date-picker-day-selected,
+.date-picker-day-selected:hover {
+	background: var(--accent);
+	color: #fff;
+}
+
+.date-picker-day:disabled {
+	color: var(--text-tertiary);
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+.date-picker-footer {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	padding-top: 4px;
+	border-top: 1px solid var(--border);
+}
+
+.date-picker-footer-btn {
+	min-height: auto;
+	padding: 4px 8px;
+	font-size: 0.78rem;
+	font-weight: 400;
+	border: none;
+	background: transparent;
+	color: var(--accent);
+	box-shadow: none;
+}
+
+.date-picker-footer-btn:hover:not(:disabled) {
+	text-decoration: underline;
+	box-shadow: none;
+	transform: none;
+}
+
 .form-field-inline-label {
 	display: inline-flex;
 	align-items: center;
@@ -2406,6 +3082,58 @@ tbody tr:hover:not(.row-active) {
 	min-height: min(85vh, 760px);
 }
 
+/* Every Modal docks to the right edge as a full-height panel instead of
+   floating centered — the separate window.confirm-style ConfirmDialog
+   (.confirm-overlay/.confirm-panel in ConfirmContext.jsx) doesn't use this
+   component at all, so it's unaffected. Originated on the Promotion run
+   detail modal, then promoted here to apply to every modal. */
+.modal-overlay-drawer {
+	align-items: stretch;
+	justify-content: flex-end;
+	padding: 0;
+}
+
+.modal-panel-drawer {
+	width: 100%;
+	height: 100dvh;
+	max-height: 100dvh;
+	margin: 0;
+	border-radius: 0;
+	box-shadow: -12px 0 32px -8px rgba(15, 23, 42, 0.25);
+	animation: modal-drawer-in 650ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes modal-drawer-in {
+	from {
+		transform: translateX(100%);
+	}
+	to {
+		transform: translateX(0);
+	}
+}
+
+/* Green gradient header for the drawer variant, replacing the plain
+   surface-colored header used by centered dialogs — square corners (no
+   border-radius) to match the edge-to-edge drawer panel. */
+.modal-panel-drawer .modal-header {
+	background: linear-gradient(135deg, #059669, #10b981);
+	border-bottom: none;
+	color: #ffffff;
+}
+
+.modal-panel-drawer .modal-header h3 {
+	color: inherit;
+}
+
+.modal-panel-drawer .modal-close {
+	color: inherit;
+}
+
+.modal-panel-drawer .modal-close:hover:not(:disabled) {
+	background: rgba(255, 255, 255, 0.18);
+	color: inherit;
+}
+
 .modal-header {
 	display: flex;
 	align-items: center;
@@ -2417,6 +3145,15 @@ tbody tr:hover:not(.row-active) {
 
 .modal-header h3 {
 	margin: 0;
+}
+
+/* StudentIdCardModal's title carries the student's own name ("Student ID
+   Card — Jane Doe") rather than a generic action label like other modals —
+   toned down from the default h3 (22px/600) so the long combined string
+   reads as a quiet caption over the card, not a competing headline. */
+.id-card-preview-modal .modal-header h3 {
+	font-size: 14px;
+	font-weight: 400;
 }
 
 .modal-close {
@@ -2812,19 +3549,44 @@ tbody tr:hover:not(.row-active) {
 .table-toolbar {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
+	/* flex-end, not center — a .form-field stacks a label above its input,
+	   so centering the row leaves the label-less .table-search box floating
+	   mid-height instead of lining up with the date pickers' actual input
+	   boxes below their labels. Same fix as .inline-form. */
+	align-items: flex-end;
 	gap: 8px;
 	margin-bottom: 16px;
 }
 
 /* Pushes a primary action (e.g. User Access's "Save changes") to the far
    end of an otherwise left-aligned .table-toolbar, so it sits right above
-   the table it acts on instead of off in the hero banner — same
-   margin-left: auto trick as .dashboard-hero-actions. */
+   the table it acts on — same margin-left: auto trick as
+   .page-header-actions. */
 .table-toolbar-actions {
 	display: flex;
 	gap: 8px;
 	margin-left: auto;
+}
+
+/* Stacks the filter row above a separate, right-aligned action row (e.g.
+   Enrollment's "Print / Download") so the action sits on its own line
+   directly above the table instead of crowding the filters' line. */
+.table-toolbar-stack {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	gap: 12px;
+}
+
+.table-toolbar-stack .table-toolbar {
+	margin-bottom: 0;
+}
+
+/* Opt-in extra breathing room above the action row, e.g. Staff's "Add
+   staff" button, where the default 12px gap reads as too tight against
+   the filter row above it. */
+.table-toolbar-stack-spaced {
+	gap: 24px;
 }
 
 .tenant-action-buttons {
@@ -2855,6 +3617,12 @@ tbody tr:hover:not(.row-active) {
 	flex: 1 1 220px;
 	min-width: 180px;
 	max-width: 320px;
+}
+
+/* Wide enough to fit "Fully admitted" without the box resizing as the
+   selected option changes. */
+.admission-stage-filter {
+	min-width: 180px;
 }
 
 /* A search box that sits beside <select> filters in a .fee-amount-scope-row
@@ -2942,6 +3710,18 @@ tbody tr:hover:not(.row-active) {
 	min-width: 100%;
 }
 
+/* The lead column (almost always a "#" row-number, see td.cell-muted below)
+   otherwise sits flush against the table's — or, inside a flush
+   .page-card-body, the card's own — left edge with no breathing room.
+   Header and body are targeted together so the numbers stay aligned under
+   their "#". A handful of tables (report/print documents,
+   .table-bordered-grid, etc.) already set their own more specific padding
+   and keep winning via normal cascade. */
+.table-scroll thead th:first-child,
+.table-scroll tbody td:first-child {
+	padding-left: 16px;
+}
+
 @keyframes modal-fade-in {
 	from {
 		opacity: 0;
@@ -2962,9 +3742,59 @@ tbody tr:hover:not(.row-active) {
 	}
 }
 
+@keyframes modal-fade-out {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes modal-scale-out {
+	from {
+		opacity: 1;
+		transform: scale(1) translateY(0);
+	}
+	to {
+		opacity: 0;
+		transform: scale(0.97) translateY(4px);
+	}
+}
+
+@keyframes modal-drawer-out {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(100%);
+	}
+}
+
+/* Closing state — Modal.jsx keeps rendering with these classes for
+   CLOSE_ANIMATION_MS before actually unmounting, so there's time for an exit
+   transition to play (React would otherwise unmount instantly on open:
+   false). Durations are each entrance figure (180ms fade/scale-in, 650ms
+   drawer-in) slowed by 60%, so closing reads more deliberate than opening;
+   `forwards` holds the end state for that whole window instead of snapping
+   back after one animation cycle. */
+.modal-overlay-closing {
+	animation: modal-fade-out 288ms ease forwards;
+}
+
+.modal-panel-closing {
+	animation: modal-scale-out 288ms ease forwards;
+}
+
+.modal-panel-closing.modal-panel-drawer {
+	animation: modal-drawer-out 1040ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.modal-overlay,
-	.modal-panel {
+	.modal-panel,
+	.modal-overlay-closing,
+	.modal-panel-closing {
 		animation: none;
 	}
 }
@@ -3007,6 +3837,52 @@ tbody tr:hover:not(.row-active) {
 	background: transparent;
 }
 
+.row-actions .scan-id-btn {
+	padding: 8px 18px;
+	font-size: 0.9rem;
+	font-weight: 500;
+	color: white;
+	background: var(--accent);
+	border-color: transparent;
+}
+
+.row-actions .scan-id-btn:hover:not(:disabled) {
+	background: var(--accent-hover);
+	color: white;
+	border-color: transparent;
+}
+
+.row-actions .scan-id-btn:disabled {
+	background: var(--accent);
+	opacity: 0.5;
+}
+
+/* Gate Log's per-row Check in/out actions — outlined (not filled, unlike
+   .scan-id-btn) since these sit one per row down a whole table rather than
+   once in the header; color carries the state instead of a solid fill.
+   Icon inherits the button's own color via currentColor. */
+.row-actions .gate-log-checkin-btn {
+	color: var(--success-text);
+	border-color: var(--success-border);
+}
+
+.row-actions .gate-log-checkin-btn:hover:not(:disabled) {
+	background: var(--success-bg);
+	color: var(--success-text);
+	border-color: var(--success-border);
+}
+
+.row-actions .gate-log-checkout-btn {
+	color: var(--info);
+	border-color: color-mix(in srgb, var(--info) 35%, transparent);
+}
+
+.row-actions .gate-log-checkout-btn:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--info) 12%, transparent);
+	color: var(--info);
+	border-color: color-mix(in srgb, var(--info) 45%, transparent);
+}
+
 .row-icon-btn {
 	display: inline-flex;
 	align-items: center;
@@ -3020,36 +3896,43 @@ tbody tr:hover:not(.row-active) {
 	box-shadow: none;
 }
 
-.row-icon-btn-view {
+/* Prefixed with .row-actions to out-specificity ".row-actions button"'s
+   color: var(--text-secondary), which otherwise wins over these single-class
+   selectors and leaves every icon button gray regardless of variant. */
+.row-actions .row-icon-btn-view {
 	color: var(--info);
 }
 
-.row-icon-btn-edit {
+.row-actions .row-icon-btn-edit {
 	color: var(--warning);
 }
 
-.row-icon-btn-delete,
-.row-icon-btn-reject,
-.row-icon-btn-cancel,
-.row-icon-btn-void,
-.row-icon-btn-withdraw {
+.row-actions .row-icon-btn-delete,
+.row-actions .row-icon-btn-reject,
+.row-actions .row-icon-btn-cancel,
+.row-actions .row-icon-btn-void,
+.row-actions .row-icon-btn-withdraw {
 	color: var(--destructive);
 }
 
-.row-icon-btn-download,
-.row-icon-btn-export,
-.row-icon-btn-assign,
-.row-icon-btn-transfer {
+.row-actions .row-icon-btn-download,
+.row-actions .row-icon-btn-export,
+.row-actions .row-icon-btn-assign,
+.row-actions .row-icon-btn-transfer {
 	color: var(--accent);
 }
 
-.row-icon-btn-print {
+.row-actions .row-icon-btn-print {
 	color: var(--text-secondary);
 }
 
-.row-icon-btn-approve,
-.row-icon-btn-reactivate {
+.row-actions .row-icon-btn-approve,
+.row-actions .row-icon-btn-reactivate {
 	color: var(--success);
+}
+
+.row-icon-btn-wide {
+	width: 44px;
 }
 
 .row-icon-btn:hover:not(:disabled) {
@@ -3187,6 +4070,9 @@ tbody tr:hover:not(.row-active) {
 .attendance-status-option.status-present input[type='radio'] {
 	accent-color: var(--success-text);
 }
+.attendance-status-option.status-late input[type='radio'] {
+	accent-color: var(--chip-amber-fg);
+}
 .attendance-status-option.status-absent input[type='radio'] {
 	accent-color: var(--destructive-text);
 }
@@ -3197,10 +4083,34 @@ tbody tr:hover:not(.row-active) {
 	border-color: var(--success-border);
 }
 
+.attendance-status-option.status-late.checked {
+	background: var(--chip-amber-bg);
+	color: var(--chip-amber-fg);
+	border-color: var(--chip-amber-fg);
+}
+
 .attendance-status-option.status-absent.checked {
 	background: var(--destructive-bg);
 	color: var(--destructive-text);
 	border-color: var(--destructive-text);
+}
+
+/* Optional per-student Late/Absent reason, shown only under an unlocked
+   row's radio group — plain input, same size/weight as the radios above it
+   rather than the app's default form-field input, so it doesn't visually
+   dominate a table cell. */
+.attendance-reason-input {
+	display: block;
+	width: 100%;
+	margin-top: 4px;
+	padding: 3px 6px;
+	font-size: 0.76rem;
+}
+
+.attendance-saved-reason {
+	width: 100%;
+	margin: 2px 0 0;
+	font-size: 0.76rem;
 }
 
 /* Tints the whole register row by its selected status, not just the radio
@@ -3211,6 +4121,11 @@ tbody tr:hover:not(.row-active) {
 .attendance-row-present td,
 .attendance-row-present td:first-child {
 	background: var(--success-bg);
+}
+
+.attendance-row-late td,
+.attendance-row-late td:first-child {
+	background: var(--chip-amber-bg);
 }
 
 .attendance-row-absent td,
@@ -3243,6 +4158,12 @@ tbody tr:hover:not(.row-active) {
 	background: var(--success-bg);
 	color: var(--success-text);
 	border-color: var(--success-border);
+}
+
+.attendance-status-badge.status-late {
+	background: var(--chip-amber-bg);
+	color: var(--chip-amber-fg);
+	border-color: var(--chip-amber-fg);
 }
 
 .attendance-status-badge.status-absent {
@@ -3278,6 +4199,9 @@ tbody tr:hover:not(.row-active) {
 
 .attendance-report-icon.status-present {
 	color: var(--success-text);
+}
+.attendance-report-icon.status-late {
+	color: var(--chip-amber-fg);
 }
 .attendance-report-icon.status-absent {
 	color: var(--destructive-text);
@@ -3339,11 +4263,28 @@ tbody tr:hover:not(.row-active) {
 	min-height: 40px;
 }
 
-/* Native date/datetime-local pickers default to a cramped intrinsic width
-   (~140px) that squeezes the calendar icon against the date text — wide
-   enough everywhere they appear (filter toolbars, modal forms) without
-   overflowing on narrow screens thanks to the global max-width: 100%. */
-input[type='date'],
+/* Class/Level scope-and-filter selects otherwise shrink to fit whatever
+   option happens to be selected (e.g. "All levels" is much narrower than an
+   actual class name) — every such select in the app follows one of two
+   conventions: an id ending in "-class"/"-level" (the majority, e.g.
+   #attendance-class, #daily-overview-level), or — for the handful with no
+   id (plain filter-toolbar selects) — the .class-level-select class added
+   directly. Both get the same fixed-ish width so they read consistently
+   wherever they show up, rather than each having its own coincidental size.
+   Deliberately excludes the same kind of select rendered inline inside a
+   table row (e.g. ClassesPage's inline-edit level picker) — those stay
+   compact on purpose to fit the row. */
+select[id$='-class'],
+select[id$='-level'],
+.class-level-select {
+	min-width: 220px;
+}
+
+/* Native datetime-local picker (date-only fields now use the DatePicker
+   component instead) defaults to a cramped intrinsic width (~140px) that
+   squeezes the calendar icon against the date text — wide enough everywhere
+   it appears without overflowing on narrow screens thanks to the global
+   max-width: 100%. */
 input[type='datetime-local'] {
 	min-width: 190px;
 }
@@ -3412,6 +4353,23 @@ input[type='datetime-local'] {
 	object-fit: cover;
 }
 
+/* Larger variant for the school logo specifically (opt in via this class
+   rather than resizing .logo-preview itself, which the headteacher
+   signature upload also uses) — sized generously and with object-fit:
+   contain rather than cover, since a school logo's aspect ratio varies
+   (square crest, wide banner, etc.) and cropping it would hide part of it. */
+.logo-preview-large {
+	width: 220px;
+	height: 220px;
+	padding: 8px;
+	background: none;
+	border: none;
+}
+
+.logo-preview-large img {
+	object-fit: contain;
+}
+
 .logo-upload-controls {
 	display: flex;
 	flex-direction: column;
@@ -3458,6 +4416,14 @@ td.cell-amount,
 th.cell-amount {
 	text-align: right;
 	font-variant-numeric: tabular-nums;
+}
+
+/* First-column row number in a flush .table-scroll table (e.g. Enrollment)
+   — .page-card-body-flush drops all outer padding so the table reaches the
+   card edges, which otherwise leaves the numbering flush against the card's
+   left border with no breathing room. */
+.table-index-col {
+	padding-left: 16px;
 }
 
 td.cell-index,
@@ -4945,58 +5911,50 @@ th.cell-index {
 	text-decoration: underline;
 }
 
-/* Dashboard */
-
-/* Green gradient hero band for the dashboard header, reusing the same
-   deep-emerald radial-gradient recipe as the marketing landing page's hero
-   (see .landing-marketing .landing-hero) so the app's two deliberately
-   green surfaces read as one family rather than two different greens.
-   min-height + the subhead's line-clamp (below) keep every hero the same
-   size regardless of how much title/subhead copy a given page has — some
-   pages carry a two-line description, others none at all, but the banner
-   itself should never grow or shrink because of it. align-items: center
-   (rather than flex-start) centers the icon/copy within that fixed band
-   instead of pinning them to the top and leaving dead space underneath on
-   the shorter pages. */
-.dashboard-hero {
-	position: relative;
-	overflow: hidden;
+/* Compact icon + message card meant to sit inline next to a form's submit
+   button (e.g. in a .page-card-footer, which is already space-between —
+   this as the first child and the button group as the second lands it to
+   the button's left with no extra layout needed) — used for both Billing's
+   "already generated and confirmed" guard and its "generating…" progress
+   note, so a single class covers whichever of the two is showing. */
+.footer-hint-card {
 	display: flex;
 	align-items: center;
-	flex-wrap: wrap;
-	gap: 16px;
-	min-height: 108px;
-	padding: 16px 32px;
-	margin-bottom: 24px;
-	border-radius: var(--radius-md);
-	color: var(--text);
-	background-color: #ecfdf5;
-	background-image:
-		radial-gradient(
-			circle at 10% -15%,
-			rgba(110, 231, 183, 0.5) 0%,
-			transparent 50%
-		),
-		radial-gradient(
-			circle at 105% 10%,
-			rgba(52, 211, 153, 0.35) 0%,
-			transparent 55%
-		),
-		radial-gradient(
-			circle at 50% 115%,
-			rgba(16, 185, 129, 0.2) 0%,
-			transparent 50%
-		);
-	border: 1px solid var(--chip-green-bg);
-	box-shadow: var(--card-shadow);
+	gap: 8px;
+	padding: 8px 14px;
+	color: var(--destructive-text);
+	background: var(--destructive-bg);
+	border: 1px solid var(--destructive-border);
+	border-radius: var(--radius-sm);
+	font-size: 0.82rem;
 }
 
-/* Optional right-aligned slot for a page's primary action button(s), for
-   pages migrated off the old .page-header-row (title + button) pattern
-   onto this hero banner — pushes itself to the far end of the flex row via
-   margin-left: auto, wrapping onto its own line on narrow screens rather
-   than squeezing the title/description. */
-.dashboard-hero-actions {
+.footer-hint-card svg {
+	flex: none;
+}
+
+.footer-hint-card p {
+	margin: 0;
+	color: inherit;
+}
+
+/* Dashboard */
+
+/* Page title + one-line muted description, replacing the old .dashboard-hero
+   gradient banner — quieter than that banner (no gradient, no fixed-height
+   band), optionally sitting inside a .page-header-card (icon + title block)
+   below. */
+.page-subhead {
+	margin: 4px 0 24px;
+	color: var(--text-secondary);
+	font-size: 0.933rem; /* 14px at the 15px root */
+}
+
+/* Right-aligned slot for a page's primary action button(s)/badges, sitting
+   next to the title in a .page-header-row — pushes itself to the far end
+   via margin-left: auto, wrapping onto its own line on narrow screens
+   rather than squeezing the title/description. */
+.page-header-actions {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -5004,51 +5962,133 @@ th.cell-index {
 	margin-left: auto;
 }
 
-/* Solid, more saturated green swatch (readable against the hero's own pale
-   mint background, unlike a translucent-white chip which only worked when
-   the banner itself was dark) with the app's usual white icon-on-solid-
-   accent treatment — every .dashboard-hero across the app (admin pages and
-   the parent portal alike) uses this same icon chip. */
-.dashboard-hero-icon {
+/* Lightweight icon + title card for a page header — subtle surface/border/
+   shadow (the "elegant card" treatment, not the old hero's saturated
+   gradient band) with a solid-accent icon chip on the left. Piloted on the
+   Dashboard first; not yet applied to other pages pending approval. */
+.page-header-card {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 16px;
+	margin-bottom: 20px;
+	background: var(--chip-blue-bg);
+	border: 1px solid color-mix(in srgb, var(--chip-blue-fg) 25%, transparent);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--card-shadow);
+}
+
+/* Smaller variant of .page-header-card for pages where the full-size icon
+   chip and padding feel oversized relative to the page's content density. */
+.page-header-card-compact {
+	padding: 8px 12px;
+	margin-bottom: 16px;
+}
+
+.page-header-card-compact .page-header-icon {
+	width: 26px;
+	height: 26px;
+}
+
+.page-header-card-compact .page-header-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+.page-header-card-compact .page-header-text h2 {
+	font-size: 0.8rem;
+}
+
+.page-header-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 44px;
-	height: 44px;
+	width: 34px;
+	height: 34px;
 	flex: none;
 	border-radius: var(--radius-sm);
-	background: #10b981;
+	background: var(--chip-blue-fg);
 	color: #fff;
 }
 
-.dashboard-hero-body {
+.page-header-icon svg {
+	width: 17px;
+	height: 17px;
+}
+
+.page-header-text {
 	min-width: 0;
+	flex: 1;
 }
 
-.dashboard-hero h2 {
+.page-header-text h2 {
 	margin: 0 0 4px;
-	color: var(--text);
+	font-size: 0.867rem; /* 13px at the 15px root */
+	font-weight: 500;
 }
 
-/* Inside the hero, the subhead is just a line of copy on the light green
-   banner, not a card — reset every card property the base rule below adds
-   so a white box doesn't render nested inside the hero's own card-like
-   banner. Clamped to 2 lines (with the same min-height on .dashboard-hero
-   above) so a page with a long description doesn't grow taller than one
-   with a short description or none at all. */
-.dashboard-hero .dashboard-subhead {
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
+.page-header-text .page-subhead {
 	margin: 0;
+}
+
+/* Green page-header title — opt in per page via this class rather than
+   changing the shared near-black h2 rule above (e.g. Admission). */
+.page-header-text h2.page-title-green {
+	color: var(--success);
+}
+
+/* Small green card wrapping just the title text (e.g. Admission) —
+   reuses the app's --success badge tokens so it matches the tone of
+   .attendance-status-badge.status-present elsewhere. */
+.page-title-card {
+	display: inline-flex;
+	margin-bottom: 4px;
+	padding: 2px 12px;
+	background: var(--success-bg);
+	border: 1px solid var(--success-border);
+	border-radius: var(--radius-sm);
+}
+
+.page-title-card h2.page-title-green {
+	margin: 0;
+	color: var(--success-text);
+}
+
+/* Collapsed state hides the description, keeping just the icon + title row
+   — the toggle button itself lives in the card, right-aligned via
+   margin-left: auto so it doesn't disturb the icon/title's own layout. */
+.page-header-card.collapsed .page-header-text .page-subhead {
+	display: none;
+}
+
+.page-header-toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	flex: none;
+	margin-left: auto;
 	padding: 0;
-	background: none;
-	border: none;
-	border-radius: 0;
+	background: transparent;
+	border: 1px solid color-mix(in srgb, var(--chip-blue-fg) 30%, transparent);
+	border-radius: var(--radius-xs);
 	box-shadow: none;
-	color: var(--text-secondary);
+	color: var(--chip-blue-fg);
+}
+
+.page-header-toggle:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--chip-blue-fg) 12%, transparent);
+	box-shadow: none;
+	transform: none;
+}
+
+/* The shared ChevronIcon carries its own margin-left: auto for the sidebar
+   flex row it was designed for — neutralized here so it centers in this
+   button instead of pinning to the far edge. */
+.page-header-toggle .app-nav-group-chevron {
+	margin-left: 0;
 }
 
 .dashboard-subhead {
@@ -5081,11 +6121,50 @@ th.cell-index {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
-	transition: box-shadow 300ms ease;
+	transition:
+		box-shadow 300ms ease,
+		transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .dashboard-card:hover {
 	box-shadow: var(--card-shadow-hover);
+	transform: translateY(-2px);
+}
+
+/* Light blue gradient variant, opt in per page via .report-page-cards-blue
+   on the page root — scoped rather than changing .dashboard-card/.chart-card
+   directly, since those are shared by the main Dashboard and every Analytics
+   page too. Built on the same theme-aware blue tokens as the chip components
+   (see .promotion-instruction-card-blue) so it adapts in dark mode. */
+.report-page-cards-blue .dashboard-card,
+.report-page-cards-blue .chart-card {
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--chip-blue-fg) 10%, var(--surface)),
+		color-mix(in srgb, var(--chip-blue-fg) 4%, var(--surface))
+	);
+}
+
+/* Solid icon-on-accent idiom, scaled down for an individual stat tile —
+   gives each KPI card a quick-scan glyph (Students/Staff/Academic year/etc.)
+   instead of relying on the label text alone, without introducing a
+   per-card color (still one accent). */
+.dashboard-card-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	flex: none;
+	margin-bottom: 8px;
+	border-radius: var(--radius-sm);
+	background: var(--accent);
+	color: #fff;
+}
+
+.dashboard-card-icon svg {
+	width: 18px;
+	height: 18px;
 }
 
 .dashboard-card-label {
@@ -5098,7 +6177,8 @@ th.cell-index {
 
 .dashboard-card-main {
 	font-size: 1.15rem;
-	font-weight: 400;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 	margin: 0;
 	display: flex;
 	align-items: center;
@@ -5436,7 +6516,7 @@ th.cell-index {
 /* ---- Parent portal: Home (announcements landing) ---- */
 
 /* The term/year chip row, shared by ParentHomePage's greeting (below) and
-   the "My Children" CTA reused by ParentIssuesPage's .dashboard-hero-actions
+   the "My Children" CTA reused by ParentIssuesPage's .page-header-actions
    slot ("Raise an issue"). */
 .parent-hero-term {
 	display: flex;
@@ -5527,6 +6607,133 @@ th.cell-index {
 	}
 }
 
+/* ---- PromotionPage: bulk-promotion instruction card ---- */
+/* Same light-orange treatment as .parent-portal-banner — an informational
+   callout, not a warning, so it stays off the amber "needs attention" tone. */
+.promotion-instruction-card {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	padding: 14px 18px;
+	margin-bottom: 16px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, #ea7d31 7%, var(--surface)),
+		color-mix(in srgb, #f5964f 4%, var(--surface))
+	);
+	box-shadow: var(--card-shadow);
+}
+
+.promotion-instruction-card-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 36px;
+	height: 36px;
+	border-radius: var(--radius-sm);
+	background: linear-gradient(135deg, #f5964f, #e06a1c);
+	color: #fff;
+}
+
+.promotion-instruction-card p {
+	margin: 0;
+	color: var(--text-secondary);
+	font-size: 0.8rem;
+	line-height: 1.45;
+}
+
+/* Blue informational variant — used where the callout is neutral guidance
+   rather than the orange "heads up" tone above. Built on the same theme-aware
+   blue tokens as the chip components, so it adapts in dark mode. */
+.promotion-instruction-card-blue {
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--chip-blue-fg) 7%, var(--surface)),
+		color-mix(in srgb, var(--chip-blue-fg) 4%, var(--surface))
+	);
+}
+
+.promotion-instruction-card-blue .promotion-instruction-card-icon {
+	background: linear-gradient(135deg, var(--info), var(--chip-blue-fg));
+}
+
+.promotion-instruction-card-blue p {
+	color: var(--chip-blue-fg);
+}
+
+@media (max-width: 640px) {
+	.promotion-instruction-card {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+/* ---- PromotionPage: "Promotion run detail" modal ---- */
+/* Drawer shape/animation/header now come from the shared .modal-panel-drawer
+   rules (this modal is xwide) — only its own content styling stays here. */
+.promotion-history-modal .modal-body {
+	text-align: center;
+}
+
+.promotion-history-modal .modal-body table {
+	text-align: left;
+}
+
+/* Left/right alignment stays inherited from the base thead th / th.cell-amount
+   rules so each header lines up with the data beneath it (e.g. "Promoted"
+   sits right-aligned over its tabular-nums column, not centered above it). */
+.promotion-history-modal .modal-body thead th {
+	background: #16a34a;
+	color: #ffffff;
+	border-bottom: 1px solid #16a34a;
+}
+
+.promotion-history-class-filter {
+	max-width: 220px;
+	margin: 12px 0;
+}
+
+/* Breathing room between the right-aligned "Skipped" figure and the view
+   icon button — otherwise the two sit flush against each other since
+   .cell-amount's own right alignment gives them no natural gap. */
+.promotion-history-view-col {
+	padding-left: 20px;
+}
+
+/* Deep divider after each table in the run-detail modal — heavier than the
+   default hairline .border so the tables read as distinct blocks. */
+.promotion-history-table-divider {
+	margin: 20px 0;
+	border: none;
+	border-top: 2px solid var(--text-tertiary);
+}
+
+.promotion-history-table-title {
+	display: block;
+	width: 100%;
+	padding: 8px 14px;
+	margin-bottom: 10px;
+	background: var(--chip-green-bg);
+	border-radius: var(--radius-sm);
+	box-sizing: border-box;
+}
+
+.promotion-history-table-title h4 {
+	margin: 0;
+	color: var(--chip-green-fg);
+}
+
+/* Clickable "From" column header — toggles sort direction on the Students
+   table. select:none so repeated clicks don't highlight the arrow/text. */
+.promotion-history-sortable-th {
+	cursor: pointer;
+	user-select: none;
+	white-space: nowrap;
+}
+
 .parent-dashboard-greeting {
 	position: relative;
 	display: flex;
@@ -5556,17 +6763,6 @@ th.cell-index {
 .parent-dashboard-greeting > * {
 	position: relative;
 	z-index: 1;
-}
-
-/* Every other parent-portal page heads with the shared .dashboard-hero
-   banner instead — same divider treatment beneath it, scoped to the
-   parent shell so the admin side (which also uses .dashboard-hero) is
-   unaffected. Targets "whatever comes next" rather than each page's body
-   wrapper by name, since that varies (a list, a grid, a loading/empty
-   message) from page to page. */
-.parent-shell .dashboard-hero + * {
-	padding-top: 24px;
-	border-top: 1px solid var(--border);
 }
 
 .parent-dashboard-avatar {
@@ -5869,23 +7065,17 @@ th.cell-index {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
-	max-width: 720px;
 }
 
+/* The card itself — background/border/shadow live here (and are what the
+   newest-unread/read color modifiers below tint), while the click target is
+   the plain-reset button nested inside it (.notification-row-toggle). */
 .notification-row {
-	display: flex;
-	align-items: flex-start;
-	gap: 14px;
 	width: 100%;
-	padding: 16px 20px;
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: var(--radius-sm);
 	box-shadow: var(--card-shadow);
-	text-align: left;
-	font: inherit;
-	color: var(--text);
-	cursor: pointer;
 	transition:
 		box-shadow 180ms ease,
 		border-color 180ms ease,
@@ -5898,9 +7088,25 @@ th.cell-index {
 	transform: translateY(-1px);
 }
 
-.notification-row:focus-visible {
+.notification-row-toggle {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	width: 100%;
+	padding: 16px 20px;
+	background: none;
+	border: none;
+	box-shadow: none;
+	border-radius: var(--radius-sm);
+	text-align: left;
+	font: inherit;
+	color: var(--text);
+	cursor: pointer;
+}
+
+.notification-row-toggle:focus-visible {
 	outline: 2px solid var(--accent);
-	outline-offset: 2px;
+	outline-offset: -2px;
 }
 
 .notification-row-dot {
@@ -5914,6 +7120,86 @@ th.cell-index {
 
 .notification-row-unread .notification-row-dot {
 	background: var(--accent);
+}
+
+/* The single newest unread notification gets a stronger highlight than the
+   rest of the unread ones, so the one thing most worth opening stands out
+   at a glance instead of every unread row competing equally. */
+.notification-row-newest-unread {
+	background: var(--destructive-bg);
+}
+
+.notification-row-read {
+	background: var(--success-bg);
+}
+
+/* Left padding (20px toggle padding + 8px dot + 14px gap) lines the detail
+   text up under the title above it, not flush with the card edge. */
+.notification-row-detail {
+	padding: 12px 20px 16px 42px;
+	border-top: 1px solid var(--border);
+}
+
+.notification-row-detail-body {
+	margin: 0 0 8px;
+	font-size: 0.867rem; /* 13px at the 15px root */
+	color: var(--text-secondary);
+	white-space: pre-wrap;
+}
+
+.notification-row-detail-link {
+	font-size: 0.867rem; /* 13px at the 15px root */
+	font-weight: 500;
+	color: var(--accent);
+	text-decoration: none;
+}
+
+.notification-row-detail-link:hover {
+	text-decoration: underline;
+}
+
+.notification-legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+}
+
+.notification-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.8rem;
+	color: var(--text-secondary);
+}
+
+/* Solid colors here, not the pale -bg tints the rows themselves use — at
+   12px a pale tint against the toolbar background reads as blank, so the
+   legend swatches deliberately run a shade bolder than what they're
+   explaining. */
+.notification-legend-swatch {
+	display: inline-block;
+	flex: none;
+	width: 12px;
+	height: 12px;
+	border-radius: var(--radius-xs);
+	border: 1px solid var(--border);
+	background: var(--surface);
+}
+
+.notification-legend-swatch-newest {
+	background: var(--destructive);
+	border-color: var(--destructive);
+}
+
+.notification-legend-swatch-unread {
+	background: var(--accent);
+	border-color: var(--accent);
+}
+
+.notification-legend-swatch-read {
+	background: var(--success);
+	border-color: var(--success);
 }
 
 .notification-row-main {
@@ -6199,19 +7485,6 @@ th.cell-index {
 .dashboard-section-links {
 	margin-top: 16px;
 	font-size: 0.867rem; /* 13px at the 15px root */
-}
-
-/* This week's duty roster table — today's row picks up the same accent
-   tint used for an active nav link, and each day's assignments wrap as
-   chips rather than a comma-joined string so a busy day stays scannable. */
-.row-active {
-	background: var(--chip-green-bg, var(--muted));
-}
-
-.dashboard-duty-chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
 }
 
 /* Tabs */
@@ -6688,6 +7961,21 @@ th.cell-index {
 	color: var(--success-text);
 }
 
+.badge-status-pending {
+	background: var(--chip-amber-bg);
+	color: var(--chip-amber-fg);
+}
+
+.badge-status-approved {
+	background: var(--success-bg);
+	color: var(--success-text);
+}
+
+.badge-status-denied {
+	background: var(--destructive-bg);
+	color: var(--destructive-text);
+}
+
 .badge-severity-minor {
 	background: var(--muted);
 	color: var(--text-tertiary);
@@ -6807,6 +8095,106 @@ th.cell-index {
 	margin: 0;
 	color: var(--text);
 	font-size: 0.867rem; /* 13px at the 15px root */
+}
+
+/* Student profile page — a fixed-width identity card (photo, name, ID
+   card, quick facts) beside a tabbed content panel, rather than one long
+   centered stack. Mobile keeps both full-width and stacked; the two-column
+   split only kicks in once there's room for a sidebar-style card to sit
+   beside real content instead of squeezing it. */
+.student-profile-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 24px;
+	align-items: start;
+}
+
+@media (min-width: 900px) {
+	.student-profile-layout {
+		grid-template-columns: 320px minmax(0, 1fr);
+	}
+}
+
+.student-profile-card .page-card-body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	padding: 24px;
+}
+
+.student-profile-identity h3 {
+	/* A person's name, not a page/card title — same treatment as
+	   .ward-profile-name / .student-full-history-name elsewhere. */
+	font-family: var(--font-heading);
+	margin: 0;
+	font-size: 1.4rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--text);
+}
+
+.student-profile-identity p {
+	margin: 2px 0 0;
+}
+
+.student-profile-id-card {
+	display: flex;
+	justify-content: center;
+	margin-top: 20px;
+}
+
+.student-profile-blocks {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin-top: 20px;
+	padding-top: 20px;
+	border-top: 1px solid var(--border);
+	text-align: left;
+}
+
+.student-profile-block {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.student-profile-block-label {
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-tertiary);
+}
+
+.student-profile-block-value {
+	font-size: 0.867rem; /* 13px at the 15px root */
+	color: var(--text);
+}
+
+.student-profile-history-link {
+	width: 100%;
+	margin-top: 20px;
+}
+
+/* "Set by {name} on {date}" under the self-dismissal checkbox — provenance
+   for an audit trail, not something that needs to read at body-text weight;
+   indented to visually attach it to the checkbox/note above rather than
+   reading as its own new line of content. */
+.self-dismissal-meta {
+	margin: 4px 0 0;
+	padding-left: 24px;
+	font-size: 0.8rem;
+	color: var(--text-tertiary);
+}
+
+.student-profile-main {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
 }
 
 .student-summary-card {
@@ -6972,8 +8360,8 @@ th.cell-index {
 }
 
 .badge-stage-admitted {
-	background: var(--success-bg);
-	color: var(--success-text);
+	background: var(--chip-green-bg);
+	color: var(--chip-green-fg);
 }
 
 .student-profile-badges {
@@ -7084,8 +8472,40 @@ th.cell-index {
 	box-shadow: none;
 }
 
+/* Green card variant of .wizard-summary — opt in per step rather than
+   changing the shared rule above (e.g. the Pay admission fee step's
+   "Collecting fees for…" line). Uses the deeper --chip-green tokens
+   (rather than the paler --success-bg) so the tint reads clearly. */
+.wizard-summary-green {
+	padding: 8px 12px;
+	background: var(--chip-green-bg);
+	border: 1px solid color-mix(in srgb, var(--chip-green-fg) 30%, transparent);
+	border-radius: var(--radius-sm);
+	color: var(--chip-green-fg);
+}
+
 .wizard-panel .modal-actions {
 	justify-content: flex-start;
+}
+
+/* Light green info card under the Separate-staff modal's Cancel/Save
+   buttons — a brief HR-style definition of "separation", not an action
+   or warning, so it uses the same paler green card treatment as
+   .wizard-summary-green rather than a stronger alert color. */
+.separation-info-card {
+	margin-top: 28px;
+	padding: 12px 14px;
+	background: var(--chip-green-bg);
+	border: 1px solid color-mix(in srgb, var(--chip-green-fg) 30%, transparent);
+	border-radius: var(--radius-sm);
+	color: var(--chip-green-fg);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.separation-info-card strong {
+	display: block;
+	margin-bottom: 4px;
 }
 
 .wizard-done {
@@ -7406,36 +8826,108 @@ th.cell-index {
 	gap: 16px;
 }
 
+/* Bill — a branded invoice: a diagonal two-tone decor block (the school's
+   own saved primary/secondary colors, --bill-primary/--bill-secondary,
+   set inline per document by BillDocument.jsx) behind the contact info,
+   a colored title bar, a bordered fee table with a faint logo watermark,
+   and a matching footer bar bookending the header decor. */
 .bill-document {
+	position: relative;
+	overflow: hidden;
 	padding: 1.25rem;
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: var(--radius-sm);
+	/* Shared by .bill-document-decor's width and .bill-document-header's
+	   reserved padding-right (below) — one value, so the header text's
+	   safe zone can never drift out of sync with how wide the decor
+	   actually renders. */
+	--bill-decor-width: min(60%, 280px);
+}
+
+/* Mobile-first: the diagonal decor is a flourish, not load-bearing content
+   — hidden by default so it can never overlap the header text on a narrow
+   screen, then layered in once there's room for it. */
+.bill-document-decor {
+	display: none;
+}
+
+@media (min-width: 480px) {
+	.bill-document-decor {
+		display: block;
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: var(--bill-decor-width);
+		height: 56px;
+		pointer-events: none;
+	}
+}
+
+.bill-document-decor::before,
+.bill-document-decor::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+
+.bill-document-decor::before {
+	background: var(--bill-secondary, var(--accent));
+	clip-path: polygon(25% 0, 100% 0, 100% 60%, 0% 100%);
+}
+
+.bill-document-decor::after {
+	background: var(--bill-primary, var(--accent));
+	clip-path: polygon(58% 0, 100% 0, 100% 100%, 22% 100%);
+}
+
+.bill-document-decor-contact {
+	position: relative;
+	z-index: 1;
+	padding: 6px 14px 0 0;
+	text-align: right;
+}
+
+.bill-document-decor-contact p {
+	margin: 0;
+	font-size: 0.65rem;
+	font-weight: 600;
+	line-height: 1.5;
+	color: var(--bill-on-primary, #ffffff);
 }
 
 .bill-document-header {
 	display: flex;
-	flex-direction: column;
 	align-items: center;
-	text-align: center;
-	gap: 0.15rem;
-	padding-bottom: 0.85rem;
-	margin-bottom: 0.85rem;
-	border-bottom: 1px solid var(--border);
+	gap: 10px;
+	padding: 4px 0 1rem;
+	margin-bottom: 1rem;
+	border-bottom: 2px solid var(--bill-primary, var(--border));
+}
+
+@media (min-width: 480px) {
+	.bill-document-header {
+		padding-right: calc(var(--bill-decor-width) + 8px);
+	}
 }
 
 .bill-document-logo {
-	width: 48px;
-	height: 48px;
+	width: 44px;
+	height: 44px;
 	object-fit: contain;
 	border-radius: var(--radius-xs);
-	margin-bottom: 0.35rem;
+	flex: none;
 }
 
 .bill-document-school {
 	margin: 0;
 	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 	font-size: 1.05rem;
+	font-weight: 700;
+	color: var(--bill-primary, var(--text));
 }
 
 .bill-document-brand-line {
@@ -7444,11 +8936,29 @@ th.cell-index {
 	color: var(--text-secondary);
 }
 
+.bill-document-title-bar {
+	margin: 0 0 6px;
+	padding: 0.5rem 0.85rem;
+	background: color-mix(in srgb, var(--bill-primary, var(--accent)) 14%, var(--surface));
+	border-radius: var(--radius-xs);
+	font-size: 0.85rem;
+	font-weight: 700;
+	text-align: center;
+	color: var(--text);
+}
+
+.bill-document-issue-date {
+	margin: 0 0 1rem;
+	font-size: 0.82rem;
+}
+
 .bill-document-meta {
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
 	gap: 0.5rem 1.5rem;
-	margin-bottom: 1rem;
+	margin-bottom: 1.25rem;
+	padding-bottom: 1rem;
+	border-bottom: 1px dashed var(--border);
 	font-size: 0.85rem;
 }
 
@@ -7464,8 +8974,7 @@ th.cell-index {
 	gap: 0.15rem;
 }
 
-.bill-document-meta .cell-muted,
-.bill-document-payment-accounts .cell-muted {
+.bill-document-meta .cell-muted {
 	font-weight: 700;
 }
 
@@ -7474,60 +8983,60 @@ th.cell-index {
 	font-weight: 700;
 }
 
-.bill-document-divider {
-	border: none;
-	border-top: 2px solid var(--border);
-	margin: 0 0 1rem;
+.bill-document-table-wrap {
+	position: relative;
 }
 
-.bill-document-items {
-	display: flex;
-	flex-direction: column;
-	gap: 0.4rem;
+.bill-document-watermark {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 55%;
+	max-width: 180px;
+	transform: translate(-50%, -50%);
+	opacity: 0.05;
+	object-fit: contain;
+	pointer-events: none;
 }
 
-.bill-document-item-row {
-	display: flex;
-	align-items: baseline;
-	gap: 0.5rem;
+.bill-document-table {
+	position: relative;
+	width: 100%;
+	border-collapse: collapse;
 	font-size: 0.85rem;
 }
 
-.bill-document-item-row > span:first-child,
-.bill-document-item-row > span:last-child {
-	flex: 0 0 auto;
+.bill-document-table th,
+.bill-document-table td {
+	padding: 0.5rem 0.6rem;
+	border: 1px solid var(--border);
+	text-align: left;
 }
 
-.bill-document-item-dots {
-	flex: 1 1 auto;
-	border-bottom: 1px dotted var(--border);
-	margin-bottom: 0.3em;
+.bill-document-table thead th {
+	background: color-mix(in srgb, var(--bill-primary, var(--accent)) 10%, var(--surface));
+	font-size: 0.72rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	color: var(--text-tertiary);
 }
 
-.bill-document-item-row-arrears {
+.bill-document-table tfoot th {
+	background: color-mix(in srgb, var(--bill-primary, var(--accent)) 10%, var(--surface));
+	border-top: 2px solid var(--bill-primary, var(--border));
+	font-size: 0.95rem;
+	font-weight: 700;
+}
+
+.bill-document-row-arrears td {
 	color: #b45309;
 	font-weight: 500;
 }
 
-.bill-document-item-row-discount {
+.bill-document-row-discount td {
 	color: #15803d;
 	font-weight: 500;
-}
-
-.bill-document-total {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-	margin-top: 0.75rem;
-	padding-top: 0.75rem;
-	border-top: 2px solid var(--border);
-	font-size: 1.05rem;
-}
-
-.bill-document-total strong {
-	font-size: 1.2rem;
-	font-weight: 700;
 }
 
 .bill-document-footer {
@@ -7536,23 +9045,51 @@ th.cell-index {
 	align-items: flex-end;
 	justify-content: space-between;
 	gap: 1rem 1.5rem;
-	margin-top: 0.75rem;
-	padding-top: 0.75rem;
+	margin-top: 1rem;
+	padding-top: 1rem;
 	border-top: 1px dashed var(--border);
 }
 
 .bill-document-payment-info {
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
+	gap: 0.6rem;
 	min-width: 0;
 	font-size: 0.85rem;
 }
 
-.bill-document-payment-accounts {
+.bill-document-payment-heading {
+	margin: 0;
+	font-size: 0.72rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: var(--text-tertiary);
+}
+
+.bill-document-payment-groups {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 1.5rem;
+}
+
+.bill-document-payment-group {
 	display: flex;
 	flex-direction: column;
 	gap: 0.3rem;
+	min-width: 160px;
+}
+
+.bill-document-payment-group-heading {
+	margin: 0 0 0.1rem;
+	padding: 0.15rem 0.5rem;
+	display: inline-block;
+	width: fit-content;
+	background: color-mix(in srgb, var(--bill-primary, var(--accent)) 12%, var(--surface));
+	border-radius: var(--radius-xs);
+	font-size: 0.7rem;
+	font-weight: 700;
+	color: var(--bill-primary, var(--text));
 }
 
 .bill-document-payment-account-row {
@@ -7584,24 +9121,35 @@ th.cell-index {
 	object-fit: contain;
 }
 
+.bill-document-footer-bar {
+	height: 5px;
+	margin: 1rem -1.25rem -1.25rem;
+	background: linear-gradient(90deg, var(--bill-primary, var(--accent)) 0 70%, var(--bill-secondary, var(--accent)) 70%);
+}
+
 /* Reports (Bills Report / Fee Payments Report) */
 
 .report-document {
-	padding: 1rem 1.5rem 1.5rem;
+	padding: 0.85rem 1.5rem 1.25rem;
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: var(--radius-sm);
 }
 
+/* Same solid green as the app's default table header (thead th) — white
+   text for contrast, same reasoning as that rule. */
 .report-document-header {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	text-align: center;
-	gap: 0.15rem;
-	padding-bottom: 1rem;
-	margin-bottom: 1.25rem;
-	border-bottom: 1px solid var(--border);
+	gap: 0.05rem;
+	padding: 0.3rem 0.6rem 0.25rem;
+	margin: -0.85rem -1.5rem 0.4rem;
+	background: #16a34a;
+	color: #ffffff;
+	border-bottom: 1px solid #16a34a;
+	border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
 /* The untyped wrapper div around the school name/title/scope text, under
@@ -7613,8 +9161,8 @@ th.cell-index {
 }
 
 .report-document-logo {
-	width: 140px;
-	height: 84px;
+	width: 49px;
+	height: 29px;
 	object-fit: contain;
 	border-radius: var(--radius-xs);
 	flex: none;
@@ -7622,20 +9170,49 @@ th.cell-index {
 
 .report-document-school {
 	margin: 0;
-	font-size: 1.05rem;
+	font-size: 0.75rem;
+	color: inherit;
 }
 
 .report-document-title {
-	margin: 0.15rem 0 0;
-	font-size: 1.3rem;
+	margin: 0.05rem 0 0;
+	font-size: 0.92rem;
 	font-weight: 600;
 	letter-spacing: -0.01em;
+	color: inherit;
 }
 
 .report-document-scope {
-	margin: 0.2rem 0 0;
-	font-size: 0.85rem;
-	color: var(--text-secondary);
+	margin: 0.1rem 0 0;
+	font-size: 0.68rem;
+	color: inherit;
+	opacity: 0.9;
+}
+
+/* "By class" / "All provisional bills" section headings sit right on top
+   of their table (minimal gap) rather than the usual .page-header-row
+   spacing, and read smaller/lighter than the app's default h4. */
+.report-document-section-row {
+	margin-bottom: 4px;
+}
+
+.report-document-section-row h4 {
+	font-size: 0.8rem; /* 12px at the 15px root */
+	font-weight: 500;
+	color: #16a34a;
+}
+
+/* Same green as the table headers (thead th) — opt in per heading via this
+   class rather than recoloring every h4 app-wide (e.g. the Confirm Bills
+   modal's "By fee item"/"By level / class" section headings). */
+.table-section-heading {
+	color: #16a34a;
+}
+
+.report-document-section-row .table-search {
+	flex: 1 1 320px;
+	min-width: 260px;
+	max-width: 440px;
 }
 
 /* Report card — its own layout, deliberately not built on the shared
@@ -7651,21 +9228,6 @@ th.cell-index {
 	padding-top: 1rem;
 }
 
-/* Flex, not absolute-positioning + a guessed min-height — a row's height
-   naturally follows its tallest child, so there's no reserved empty space
-   when a school's address/contact block happens to be shorter than the
-   photo. */
-.report-card-header {
-	display: flex;
-	align-items: flex-start;
-	gap: 1rem;
-	margin-bottom: 0.75rem;
-}
-
-/* Student photo at the header's right edge, independent of the centered
-   brand block beside it — plain image, no card-style frame (no
-   background/border/shadow), just a rounded-rectangle crop. Sized down
-   from .avatar-lg's 144px square to a more proportionate ID-photo shape. */
 .report-card-photo {
 	flex: none;
 	width: 88px;
@@ -7674,73 +9236,6 @@ th.cell-index {
 	border: none;
 	box-shadow: none;
 	border-radius: var(--radius-xs);
-}
-
-.report-card-brand {
-	flex: 1;
-	min-width: 0;
-	text-align: center;
-}
-
-.report-card-logo {
-	width: 72px;
-	height: 72px;
-	object-fit: contain;
-	border-radius: var(--radius-xs);
-	margin-bottom: 0.35rem;
-}
-
-.report-card-school-name {
-	margin: 0;
-	font-size: 1.15rem;
-	font-weight: 700;
-}
-
-.report-card-brand-line {
-	margin: 0.15rem 0 0;
-	font-size: 0.82rem;
-	color: var(--text-secondary);
-}
-
-.report-card-title-box {
-	display: flex;
-	justify-content: center;
-	margin: 0.5rem 0 1rem;
-}
-
-.report-card-title-box span {
-	padding: 0.4rem 1.5rem;
-	border: 1px solid var(--border);
-	border-radius: var(--radius-xs);
-	font-size: 1.1rem;
-	font-weight: 700;
-	letter-spacing: 0.02em;
-}
-
-.report-card-idrow {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 0.5rem 1.5rem;
-	margin-bottom: 1rem;
-}
-
-.report-card-idrow p {
-	margin: 0.2rem 0;
-	font-size: 0.95rem;
-}
-
-.report-card-idrow-right {
-	text-align: right;
-}
-
-.report-card-grading-legend {
-	margin: 0 0 1.25rem;
-	padding-bottom: 1rem;
-	font-size: 0.78rem;
-	line-height: 1.6;
-	color: var(--text-secondary);
-	border-bottom: 1px solid var(--border);
 }
 
 /* Quieter borders than the default <table> — horizontal row dividers only,
@@ -7763,9 +9258,9 @@ th.cell-index {
 	border-right: none;
 }
 
-/* Clear separation between the 100% total and the Grade column — padding
-   from both sides of the gap, not just one, so it reads as a deliberate
-   gap rather than the table's normal cell spacing. */
+/* Clear separation between the Total and Grade columns — padding from both
+   sides of the gap, not just one, so it reads as a deliberate gap rather
+   than the table's normal cell spacing. */
 .report-card-table .report-card-total-cell {
 	padding-right: 1.5rem;
 }
@@ -7779,45 +9274,1172 @@ th.cell-index {
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: 0.03em;
-	color: var(--text-tertiary);
-	border-bottom: 1px solid var(--text-tertiary);
+	color: var(--rc-primary, var(--text-tertiary));
+	background: color-mix(in srgb, var(--rc-primary, var(--accent)) 8%, var(--surface));
+	border-bottom: 2px solid var(--rc-primary, var(--text-tertiary));
 }
 
-.report-card-section-heading {
-	margin: 1.5rem 0 0.85rem;
-	font-size: 1rem;
-	font-weight: 700;
-	text-decoration: underline;
-}
-
-.report-card-line {
-	margin: 0 0 0.6rem;
-	font-size: 0.9rem;
-}
-
-.report-card-info-row {
+/* Header — logo + school name on the left, a colored contact "ribbon" on
+   the right (matches the reference document's slanted banner), instead of
+   the previous diagonal corner decor. Stacks on mobile since a slanted
+   banner next to a two-line school name has nowhere to go on a narrow
+   screen. */
+.report-card-header {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem 2rem;
-	margin: 0.85rem 0;
-	font-size: 0.9rem;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 0.75rem;
 }
 
-/* The app-wide reset (see body's h1-h6/strong/b rule) knocks <strong> down
-   to font-weight: 400 for heading consistency elsewhere — these field
-   labels need their emphasis back, scoped to just this section. */
-.report-card-line strong,
-.report-card-info-row strong {
+.report-card-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-width: 0;
+}
+
+.report-card-logo {
+	width: 56px;
+	height: 56px;
+	object-fit: contain;
+	border-radius: 50%;
+	flex: none;
+}
+
+.report-card-school-name {
+	margin: 0;
+	font-size: 1.05rem;
+	font-weight: 700;
+	color: var(--rc-primary, var(--text));
+}
+
+.report-card-ribbon {
+	flex: none;
+	max-width: 100%;
+	padding: 0.4rem 0.85rem;
+	background: var(--rc-primary, var(--accent));
+	clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%);
+	color: var(--rc-on-primary, #fff);
+}
+
+.report-card-ribbon p {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	margin: 0;
+	font-size: 0.68rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.report-card-ribbon svg {
+	flex: none;
+}
+
+.report-card-title {
+	margin: 0.5rem 0 1rem;
+	font-size: 1.3rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	text-align: center;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	color: var(--rc-primary, var(--text));
+}
+
+/* Shared bordered-grid look for the top info strip, the student/attendance
+   block, the strengths table, and the grade/effort scheme tables — quiet
+   gray hairlines between cells, bold small labels, matching the reference
+   document's plain data-table style (distinct from .report-card-table,
+   which stays borderless/quiet for the main subject table). */
+.report-card-bordered-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 0.75rem;
+	font-size: 0.8rem;
+	border: 1px solid var(--border);
+}
+
+.report-card-bordered-table th,
+.report-card-bordered-table td {
+	padding: 0.4rem 0.6rem;
+	border: 1px solid var(--border);
+	text-align: left;
+	font-weight: 400;
+}
+
+.report-card-bordered-table th {
+	width: 1%;
+	white-space: nowrap;
+	font-size: 0.7rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	color: var(--text-tertiary);
+	background: color-mix(in srgb, var(--rc-primary, var(--accent)) 6%, var(--surface));
+}
+
+.report-card-topinfo-table td,
+.report-card-student-table td {
+	font-weight: 600;
+}
+
+.report-card-photo-cell {
+	width: 1%;
+	padding: 0.4rem !important;
+	vertical-align: top;
+}
+
+.report-card-student-table .report-card-photo {
+	width: 108px;
+	height: 76px;
+	background: none;
+	border: none;
+	box-shadow: none;
+	border-radius: var(--radius-xs);
+}
+
+.report-card-student-name-cell {
+	font-size: 0.95rem;
+	font-weight: 700;
+	color: var(--rc-primary, var(--text));
+}
+
+.report-card-subhead-cell {
+	background: color-mix(in srgb, var(--rc-primary, var(--accent)) 6%, var(--surface));
+}
+
+/* Subject table's summary row — a client-side aggregate (see
+   deriveSubjectsAverageRow), visually set apart with a heavier top border
+   and tinted background rather than blending into the roster rows above
+   it. */
+.report-card-avg-row td {
+	border-top: 2px solid var(--rc-primary, var(--text));
+	background: color-mix(in srgb, var(--rc-primary, var(--accent)) 8%, var(--surface));
 	font-weight: 700;
 }
 
-/* On-screen only — useful while reviewing/publishing, but not part of the
-   physical document, so it's hidden when actually printed (see the print
-   rules further down). */
-.report-card-status {
-	margin: 1.25rem 0 0;
+.report-card-promo-bar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.4rem 1.5rem;
+	margin: 0.75rem 0;
+	padding: 0.5rem 0.85rem;
+	background: color-mix(in srgb, var(--rc-primary, var(--accent)) 12%, var(--surface));
+	border-radius: var(--radius-xs);
+	font-size: 0.85rem;
+}
+
+.report-card-promo-position {
+	color: var(--text-secondary);
+}
+
+/* Class Teacher's / Head Teacher's remarks + conduct/interest — a bordered
+   box per remark with a bold heading and italic body text, matching the
+   reference's plain boxed-note style (distinct from the colored-accent-bar
+   treatment used elsewhere in this app). */
+.report-card-remark-box {
+	margin-bottom: 0.5rem;
+	padding: 0.5rem 0.85rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-xs);
+}
+
+.report-card-remark-heading {
+	margin: 0 0 0.15rem;
 	font-size: 0.78rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	color: var(--rc-primary, var(--text));
+}
+
+.report-card-remark-text {
+	margin: 0;
+	font-size: 0.85rem;
+	font-style: italic;
+	color: var(--text-secondary);
+}
+
+/* Full-width colored section-title bar — reused for Learner Strengths,
+   Grade Scheme, Effort Scheme, Performance Chart, and Behaviour Progress,
+   matching the reference's colored section headers. */
+.report-card-bar-heading {
+	margin: 1rem 0 0.4rem;
+	padding: 0.35rem 0.75rem;
+	background: var(--rc-primary, var(--accent));
+	color: var(--rc-on-primary, #fff);
+	border-radius: var(--radius-xs);
+	font-size: 0.78rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.report-card-strengths-table th {
+	width: 160px;
+	color: var(--rc-primary, var(--text));
+}
+
+.report-card-bottom-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 1.25rem;
+	margin-top: 0.5rem;
+}
+
+.report-card-scheme-table th,
+.report-card-scheme-table td {
+	font-size: 0.75rem;
+	padding: 0.3rem 0.5rem;
+}
+
+.report-card-scheme-table tbody tr:nth-child(even) {
+	background: color-mix(in srgb, var(--rc-primary, var(--accent)) 5%, var(--surface));
+}
+
+.report-card-signature-block {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.3rem;
+	margin-bottom: 0.75rem;
+	padding-bottom: 0.75rem;
+	border-bottom: 1px dashed var(--border);
+	min-height: 48px;
+	justify-content: flex-end;
+}
+
+.report-card-signature-label {
+	margin: 0;
+	font-size: 0.7rem;
+	font-weight: 700;
+	text-align: center;
 	color: var(--text-tertiary);
+}
+
+/* Performance chart — a bordered box with a numeric y-axis (0-1000, fixed
+   scale so a term's total score is comparable term-to-term without the
+   axis rescaling) and one bar per confirmed prior term, matching the
+   reference's small boxed bar chart. */
+.report-card-chart-box {
+	display: flex;
+	gap: 0.5rem;
+	height: 150px;
+	padding: 0.5rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-xs);
+}
+
+.report-card-chart-axis {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	flex: none;
+	font-size: 0.62rem;
+	color: var(--text-tertiary);
+	text-align: right;
+}
+
+.report-card-chart-plot {
+	position: relative;
+	flex: 1;
+	display: flex;
+	align-items: flex-end;
+	gap: 0.5rem;
+	min-width: 0;
+	border-left: 1px solid var(--border);
+	padding-left: 0.4rem;
+}
+
+.report-card-chart-bar-col {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.15rem;
+	height: 100%;
+	min-width: 0;
+}
+
+.report-card-chart-bar-value {
+	font-size: 0.62rem;
+	font-weight: 700;
+	color: var(--text-secondary);
+}
+
+.report-card-chart-bar-track {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	width: 100%;
+	height: 108px;
+}
+
+.report-card-chart-bar {
+	width: 60%;
+	min-height: 2px;
+	background: var(--rc-primary, var(--accent));
+	border-radius: 2px 2px 0 0;
+}
+
+.report-card-chart-bar-label {
+	font-size: 0.6rem;
+	color: var(--text-tertiary);
+}
+
+.report-card-chart-empty {
+	align-self: center;
+	margin: 0 auto;
+	font-size: 0.75rem;
+}
+
+.report-card-qr {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.15rem;
+	margin-top: 0.5rem;
+}
+
+.report-card-qr img {
+	width: 56px;
+	height: 56px;
+}
+
+.report-card-qr span {
+	font-size: 0.65rem;
+	color: var(--text-tertiary);
+}
+
+/* Behaviour Progress — a 4-column (behaviour/progress ×2) bordered table.
+   Each row's bar uses its own fixed color (see BEHAVIOR_BAR_COLORS in
+   ReportCardDocument.jsx) rather than this app's usual single-accent rule —
+   a deliberate, explicitly-requested exception to match the reference
+   document exactly. */
+.report-card-behavior-table th,
+.report-card-behavior-table td {
+	font-size: 0.78rem;
+	padding: 0.35rem 0.6rem;
+}
+
+.report-card-behavior-bar-wrap {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.report-card-behavior-bar-track {
+	position: relative;
+	flex: 1;
+	height: 14px;
+	background: color-mix(in srgb, var(--text-tertiary) 12%, var(--surface));
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.report-card-behavior-bar-fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+}
+
+.report-card-behavior-bar-pct {
+	flex: none;
+	min-width: 2.4em;
+	font-size: 0.68rem;
+	font-weight: 700;
+	color: var(--text);
+}
+
+/* General Comments / Comments on Learning Behaviour / Comments on Growth
+   Mindset — a colored section header, then each field rendered as a
+   colored label row directly followed by an italic answer row (matching
+   the reference's stacked layout), alternating primary/secondary accent
+   per section via the `accent` prop. */
+.report-card-comment-section {
+	margin-top: 1rem;
+}
+
+.report-card-comment-heading {
+	margin: 0 0 0.4rem;
+	padding: 0.35rem 0.75rem;
+	border-radius: var(--radius-xs);
+	font-size: 0.78rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.report-card-comment-heading[data-accent='primary'] {
+	background: var(--rc-primary, var(--accent));
+	color: var(--rc-on-primary, #fff);
+}
+
+.report-card-comment-heading[data-accent='secondary'] {
+	background: var(--rc-secondary, var(--accent));
+	color: var(--rc-on-secondary, #fff);
+}
+
+.report-card-comment-table {
+	width: 100%;
+	border-collapse: collapse;
+	border: 1px solid var(--border);
+	font-size: 0.85rem;
+}
+
+.report-card-comment-label-row td {
+	padding: 0.3rem 0.6rem;
+	font-weight: 700;
+}
+
+.report-card-comment-label-row[data-accent='primary'] td {
+	background: color-mix(in srgb, var(--rc-primary, var(--accent)) 12%, var(--surface));
+}
+
+.report-card-comment-label-row[data-accent='secondary'] td {
+	background: color-mix(in srgb, var(--rc-secondary, var(--accent)) 16%, var(--surface));
+}
+
+.report-card-comment-answer {
+	padding: 0.4rem 0.6rem 0.75rem;
+	font-style: italic;
+	color: var(--text-secondary);
+	border-bottom: 1px solid var(--border);
+}
+
+/* Colored bar bookending the document, echoing the header ribbon. */
+.report-card-footerbar {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-top: 1.25rem;
+	padding: 0.4rem 0.85rem;
+	background: var(--rc-primary, var(--accent));
+	color: var(--rc-on-primary, #fff);
+	border-radius: var(--radius-xs);
+	font-size: 0.7rem;
+}
+
+
+/* Student ID card — CR80-proportioned (53.98mm x 85.60mm). Sized in px at
+   the CSS reference-pixel value (96px = 1in), which both screen and print
+   honor consistently, so 204x324px prints at true physical card size with
+   no separate @media print override needed. */
+.id-card {
+	display: flex;
+	flex-direction: column;
+	width: 204px;
+	height: 324px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: var(--card-shadow);
+	break-inside: avoid;
+}
+
+/* Header band — filled with the school's own chosen brand color
+   (--id-card-header-bg, set inline per card by IdCardDocument; falls back
+   to the app's fixed accent if unset) rather than the app's own fixed
+   accent, so this one printed document can carry the school's identity.
+   --id-card-header-fg is derived from that color via WCAG contrast, never
+   assumed, since a school can pick anything from near-white to near-black. */
+.id-card-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	/* Solid fallback first, gradient second — color-mix() support is near
+	   universal now but not guaranteed everywhere; a browser that can't
+	   parse it drops the whole declaration and keeps the solid one above
+	   rather than losing the header color entirely. */
+	background: var(--id-card-header-bg, var(--accent));
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--id-card-header-bg, var(--accent)) 100%, white 15%),
+		color-mix(in srgb, var(--id-card-header-bg, var(--accent)) 100%, black 18%)
+	);
+	color: var(--id-card-header-fg, #ffffff);
+}
+
+/* A white chip behind the logo, independent of the header's own color —
+   see IdCardDocument.jsx's comment on why a logo needs this regardless of
+   which brand color a school picks. */
+.id-card-logo-chip {
+	flex: none;
+	width: 36px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 4px;
+	background: #ffffff;
+	border-radius: 8px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.id-card-logo {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.id-card-header-text {
+	min-width: 0;
+}
+
+.id-card-school-name {
+	margin: 0;
+	font-size: 0.72rem;
+	font-weight: 700;
+	line-height: 1.15;
+	color: inherit;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.id-card-doc-title {
+	margin: 0;
+	font-size: 0.58rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: inherit;
+}
+
+.id-card-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	padding: 12px;
+}
+
+.id-card-photo {
+	align-self: center;
+	width: 88px;
+	height: 100px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	background: var(--muted);
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	font-size: 1.6rem;
+	font-weight: 700;
+	color: var(--text-tertiary);
+}
+
+.id-card-photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.id-card-name {
+	margin: 8px 0 0;
+	font-size: 0.85rem;
+	font-weight: 700;
+	text-align: center;
+	line-height: 1.2;
+}
+
+.id-card-class {
+	margin: 1px 0 0;
+	font-size: 0.68rem;
+	text-align: center;
+	color: var(--text-secondary);
+}
+
+.id-card-details {
+	margin: 8px 0 0;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 2px 6px;
+	font-size: 0.62rem;
+}
+
+.id-card-details dt {
+	font-weight: 600;
+	color: var(--text-tertiary);
+}
+
+.id-card-details dd {
+	margin: 0;
+	text-align: right;
+}
+
+.id-card-footer {
+	margin-top: auto;
+	padding-top: 8px;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 6px;
+	border-top: 1px dashed var(--border);
+}
+
+.id-card-qr {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+}
+
+.id-card-qr img {
+	width: 46px;
+	height: 46px;
+}
+
+.id-card-qr span {
+	font-size: 0.5rem;
+	color: var(--text-tertiary);
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+}
+
+.id-card-footer-meta {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+}
+
+.id-card-rfid-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	font-size: 0.55rem;
+	font-weight: 600;
+	color: var(--accent);
+}
+
+.id-card-year {
+	font-size: 0.55rem;
+	color: var(--text-tertiary);
+}
+
+.id-card-grid {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 20px;
+}
+
+.id-card-modal-preview {
+	display: flex;
+	justify-content: center;
+}
+
+/* "Badge" template — plain white header (logo + school name), a
+   ring-bordered circular photo, then a two-tone stripe along the bottom
+   with the QR code overlapping it. --id-card-badge-primary/secondary are
+   set inline per card by BadgeIdCard.jsx. */
+
+.id-card-badge {
+	position: relative;
+}
+
+.id-card-badge-body {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 14px 12px 10px;
+}
+
+.id-card-badge-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	align-self: flex-start;
+	margin-bottom: 14px;
+}
+
+.id-card-badge-logo {
+	flex: none;
+	width: 36px;
+	height: 36px;
+	object-fit: contain;
+	border-radius: 6px;
+}
+
+.id-card-badge-logo-fallback {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--id-card-badge-primary, var(--accent));
+	color: #ffffff;
+	font-weight: 700;
+	font-size: 0.8rem;
+}
+
+.id-card-badge-school-name {
+	margin: 0;
+	font-size: 0.78rem;
+	font-weight: 700;
+	line-height: 1.15;
+	color: var(--text);
+}
+
+.id-card-badge-photo-ring {
+	flex: none;
+	width: 84px;
+	height: 84px;
+	margin: 4px 0 10px;
+	border: 3px solid var(--id-card-badge-secondary, var(--accent));
+	border-radius: 50%;
+	overflow: hidden;
+	background: var(--muted);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.6rem;
+	font-weight: 700;
+	color: var(--text-tertiary);
+}
+
+.id-card-badge-photo-ring img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.id-card-badge-name {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 700;
+	text-align: center;
+}
+
+.id-card-badge-role {
+	margin: 2px 0 12px;
+	font-size: 0.68rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--id-card-badge-secondary, var(--accent));
+}
+
+.id-card-badge-details {
+	width: 100%;
+	margin-top: auto;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 4px 8px;
+	font-size: 0.68rem;
+}
+
+.id-card-badge-details dt {
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	color: var(--text-tertiary);
+}
+
+.id-card-badge-details dd {
+	margin: 0;
+	font-weight: 600;
+	text-align: right;
+}
+
+.id-card-badge-stripes {
+	position: relative;
+	flex: none;
+	height: 30px;
+}
+
+.id-card-badge-stripes::before,
+.id-card-badge-stripes::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 15px;
+}
+
+.id-card-badge-stripes::before {
+	top: 0;
+	background: var(--id-card-badge-primary, var(--accent));
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--id-card-badge-primary, var(--accent)) 100%, white 15%),
+		color-mix(in srgb, var(--id-card-badge-primary, var(--accent)) 100%, black 18%)
+	);
+}
+
+.id-card-badge-stripes::after {
+	bottom: 0;
+	background: var(--id-card-badge-secondary, var(--accent));
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--id-card-badge-secondary, var(--accent)) 100%, white 15%),
+		color-mix(in srgb, var(--id-card-badge-secondary, var(--accent)) 100%, black 18%)
+	);
+}
+
+.id-card-badge-qr {
+	position: absolute;
+	right: 12px;
+	bottom: 6px;
+	width: 46px;
+	height: 46px;
+	padding: 3px;
+	background: #ffffff;
+	border-radius: 6px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.id-card-badge-qr img {
+	width: 100%;
+	height: 100%;
+}
+
+/* "Banner" template — colored header (circular logo chip + school name)
+   above a white body with photo + QR side by side, and a colored footer
+   carrying the "Student" label. --id-card-banner-primary/secondary and
+   their -on- contrast counterparts are set inline per card by
+   BannerIdCard.jsx. */
+
+.id-card-banner-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 12px;
+	background: var(--id-card-banner-primary, var(--accent));
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--id-card-banner-primary, var(--accent)) 100%, white 15%),
+		color-mix(in srgb, var(--id-card-banner-primary, var(--accent)) 100%, black 18%)
+	);
+	color: var(--id-card-banner-on-primary, #ffffff);
+}
+
+.id-card-banner-logo-chip {
+	flex: none;
+	width: 40px;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #ffffff;
+	color: var(--id-card-banner-primary, var(--accent));
+	border-radius: 50%;
+	font-weight: 700;
+	font-size: 0.85rem;
+	overflow: hidden;
+}
+
+.id-card-banner-logo-chip img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.id-card-banner-school-name {
+	margin: 0;
+	font-size: 0.72rem;
+	font-weight: 700;
+	line-height: 1.25;
+	color: inherit;
+	text-transform: uppercase;
+	letter-spacing: 0.01em;
+}
+
+.id-card-banner-body {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 10px;
+	padding: 16px 12px 8px;
+}
+
+.id-card-banner-photo {
+	flex: none;
+	width: 76px;
+	height: 76px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--muted);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: var(--text-tertiary);
+	overflow: hidden;
+}
+
+.id-card-banner-photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.id-card-banner-qr {
+	flex: none;
+	width: 76px;
+	height: 76px;
+	padding: 4px;
+	background: #ffffff;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.id-card-banner-qr img {
+	width: 100%;
+	height: 100%;
+}
+
+.id-card-banner-name {
+	margin: 4px 0 0;
+	font-size: 0.9rem;
+	font-weight: 700;
+	text-align: center;
+}
+
+.id-card-banner-meta {
+	margin: 2px 0 0;
+	font-size: 0.65rem;
+	text-align: center;
+	color: var(--text-secondary);
+}
+
+.id-card-banner-footer {
+	margin-top: auto;
+	padding: 8px;
+	text-align: center;
+	font-size: 0.72rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	background: var(--id-card-banner-secondary, var(--accent));
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--id-card-banner-secondary, var(--accent)) 100%, white 15%),
+		color-mix(in srgb, var(--id-card-banner-secondary, var(--accent)) 100%, black 18%)
+	);
+	color: var(--id-card-banner-on-secondary, #ffffff);
+}
+
+/* "Crest" template — an angled header band (clip-path diagonal), a
+   bordered photo overlapping that diagonal edge, a rotated year label
+   along the left margin, and a pill-shaped "Student" ribbon. Modeled on a
+   staff/teacher badge design rather than the other templates' plain
+   rectangular bands. --id-card-crest-primary/secondary and their -on-
+   contrast counterparts are set inline per card by CrestIdCard.jsx. */
+
+.id-card-crest-header {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 12px 12px 26px;
+	background: var(--id-card-crest-primary, var(--accent));
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--id-card-crest-primary, var(--accent)) 100%, white 15%),
+		color-mix(in srgb, var(--id-card-crest-primary, var(--accent)) 100%, black 18%)
+	);
+	color: var(--id-card-crest-on-primary, #ffffff);
+	clip-path: polygon(0 0, 100% 0, 100% 62%, 0 100%);
+}
+
+.id-card-crest-logo-chip {
+	flex: none;
+	width: 34px;
+	height: 34px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #ffffff;
+	color: var(--id-card-crest-primary, var(--accent));
+	border-radius: 50%;
+	font-weight: 700;
+	font-size: 0.8rem;
+	overflow: hidden;
+}
+
+.id-card-crest-logo-chip img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.id-card-crest-header-text {
+	min-width: 0;
+}
+
+.id-card-crest-school-name {
+	margin: 0;
+	font-size: 0.74rem;
+	font-weight: 700;
+	line-height: 1.2;
+	color: inherit;
+}
+
+.id-card-crest-doc-title {
+	margin: 1px 0 0;
+	font-size: 0.56rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: inherit;
+}
+
+.id-card-crest-body {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 0 14px 10px;
+}
+
+.id-card-crest-year {
+	position: absolute;
+	left: 6px;
+	top: 8px;
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+	font-size: 0.55rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	color: var(--text-tertiary);
+}
+
+.id-card-crest-photo {
+	flex: none;
+	width: 72px;
+	height: 72px;
+	margin-top: -28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--muted);
+	border: 3px solid var(--id-card-crest-secondary, var(--accent));
+	border-radius: 10px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: var(--text-tertiary);
+	overflow: hidden;
+}
+
+.id-card-crest-photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.id-card-crest-name {
+	margin: 8px 0 0;
+	font-size: 0.9rem;
+	font-weight: 700;
+	text-align: center;
+}
+
+.id-card-crest-role {
+	margin: 4px 0 0;
+	padding: 3px 14px;
+	background: var(--id-card-crest-secondary, var(--accent));
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--id-card-crest-secondary, var(--accent)) 100%, white 15%),
+		color-mix(in srgb, var(--id-card-crest-secondary, var(--accent)) 100%, black 18%)
+	);
+	color: var(--id-card-crest-on-secondary, #ffffff);
+	border-radius: 999px;
+	font-size: 0.62rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.id-card-crest-details {
+	width: 100%;
+	margin-top: auto;
+	padding-top: 8px;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 4px 8px;
+	font-size: 0.65rem;
+	border-top: 1px dashed var(--border);
+}
+
+.id-card-crest-details dt {
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	color: var(--text-tertiary);
+}
+
+.id-card-crest-details dd {
+	margin: 0;
+	font-weight: 600;
+	text-align: right;
+}
+
+.id-card-crest-footer {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 8px;
+	border-top: 2px solid var(--id-card-crest-secondary, var(--accent));
+}
+
+.id-card-crest-qr {
+	width: 28px;
+	height: 28px;
+}
+
+.id-card-crest-footer-text {
+	font-size: 0.58rem;
+	font-weight: 600;
+	color: var(--text-tertiary);
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+/* Gate Log's "Scan ID" camera viewport */
+
+.gate-log-scan-viewport {
+	position: relative;
+	width: 100%;
+	max-width: 360px;
+	aspect-ratio: 1 / 1;
+	margin: 0 auto;
+	overflow: hidden;
+	background: #000;
+	border-radius: var(--radius-md);
+}
+
+.gate-log-scan-video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.gate-log-scan-overlay {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(15, 23, 42, 0.55);
+	color: #fff;
+	font-size: 0.9rem;
+	font-weight: 600;
 }
 
 .promotion-class-group {
@@ -7845,6 +10467,37 @@ th.cell-index {
 .promotion-advanced > summary {
 	cursor: pointer;
 	margin-bottom: 0.5rem;
+}
+
+/* Remarks form's Behavior Progress / General Comments / Learning Behaviour /
+   Growth Mindset sections — same collapsible pattern as
+   .promotion-class-group, but styled as a primary form section (not a
+   nested list item) since these sit directly in the main remarks form. */
+.remarks-section {
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	padding: 1rem 1.25rem;
+	margin-top: 0.5rem;
+}
+
+.remarks-section > summary {
+	cursor: pointer;
+	font-weight: 600;
+	font-size: 0.95rem;
+}
+
+.remarks-section-body {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	margin-top: 0.75rem;
+}
+
+.remarks-behavior-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 0.75rem 1.5rem;
+	margin-top: 0.75rem;
 }
 
 /* A little green wash on Teacher Assignments' two cards — subtle enough
@@ -7895,15 +10548,32 @@ th.cell-index {
 }
 
 .class-list-group h3 {
-	margin: 0 0 8px;
+	margin: 0;
 	font-size: 0.95rem;
 	font-weight: 600;
 	color: var(--text);
 }
 
+.class-list-group-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+	padding: 0.6rem 0.85rem;
+	background: var(--success-bg);
+	border: 1px solid var(--success-border);
+	border-radius: var(--radius-xs);
+}
+
+.class-list-group-icon {
+	display: inline-flex;
+	color: var(--success-text);
+}
+
 /* Plain <th> falls back to the browser default (text-align: center),
    which reads as misaligned against the left-aligned <td> data below it. */
-.class-list-group th {
+.class-list-group th,
+.admission-list-table th {
 	text-align: left;
 }
 
@@ -7939,6 +10609,14 @@ th.cell-index {
 	border-radius: var(--radius-xs);
 }
 
+/* Gate Log daily report only — light blue tint on the summary cards,
+   scoped off .gate-log-summary-grid so the shared .report-stat used by
+   every other report page stays untouched. */
+.gate-log-summary-grid .report-stat {
+	background: color-mix(in srgb, var(--info) 12%, var(--surface));
+	border-color: color-mix(in srgb, var(--info) 35%, transparent);
+}
+
 .report-stat-label {
 	font-size: 0.72rem;
 	font-weight: 400;
@@ -7952,6 +10630,128 @@ th.cell-index {
 	font-weight: 600;
 	color: var(--text);
 	font-variant-numeric: tabular-nums;
+}
+
+/* Yearbook — one photo-grid per class. auto-fill/minmax sizes the grid
+   itself responsively (more columns as the viewport widens) without needing
+   breakpoints; cards keep a comfortable minimum width down to a single
+   column on a phone. */
+.yearbook-group {
+	margin-bottom: 32px;
+}
+
+.yearbook-group:last-child {
+	margin-bottom: 0;
+}
+
+.yearbook-group-heading {
+	margin: 0 0 12px;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.yearbook-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 16px;
+}
+
+.yearbook-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	padding: 20px 16px 16px;
+	background: var(--surface);
+	border: 1px solid var(--card-border);
+	border-radius: var(--radius-md);
+	box-shadow: var(--card-shadow);
+	overflow: hidden;
+	transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+
+/* School-branded top edge — primary fading to secondary, same pair the ID
+   cards and report cards use, so a yearbook page reads as this school's
+   rather than a generic default. */
+.yearbook-card::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 4px;
+	background: linear-gradient(90deg, var(--yb-primary, var(--accent)) 0%, var(--yb-secondary, var(--accent-secondary)) 100%);
+}
+
+.yearbook-card:hover {
+	box-shadow: var(--card-shadow-hover);
+	border-color: color-mix(in srgb, var(--yb-primary, var(--accent)) 35%, var(--card-border));
+}
+
+.yearbook-card-view {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+}
+
+.yearbook-card-avatar {
+	margin-bottom: 10px;
+	border: 2px solid var(--yb-primary, var(--accent));
+	background: color-mix(in srgb, var(--yb-primary, var(--accent)) 12%, var(--surface));
+	color: var(--yb-primary, var(--accent));
+}
+
+.yearbook-card-name {
+	margin: 0;
+	font-size: 0.92rem;
+	font-weight: 600;
+	color: var(--text);
+	line-height: 1.3;
+}
+
+.yearbook-card-number {
+	margin: 2px 0 0;
+	font-size: 0.78rem;
+	color: var(--text-tertiary);
+	font-variant-numeric: tabular-nums;
+}
+
+.yearbook-card-meta {
+	display: flex;
+	width: 100%;
+	margin: 14px 0 0;
+	padding-top: 12px;
+	border-top: 1px solid var(--border);
+	gap: 8px;
+}
+
+.yearbook-card-meta > div {
+	flex: 1;
+	min-width: 0;
+}
+
+.yearbook-card-meta dt {
+	margin: 0;
+	font-size: 0.65rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: var(--text-tertiary);
+}
+
+.yearbook-card-meta dd {
+	margin: 2px 0 0;
+	font-size: 0.82rem;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.yearbook-card-dob {
+	margin: 8px 0 0;
+	font-size: 0.72rem;
+	color: var(--text-tertiary);
 }
 
 .report-document-footer {
@@ -7978,6 +10778,81 @@ th.cell-index {
 	max-height: 40px;
 	max-width: 120px;
 	object-fit: contain;
+}
+
+/* Public "scan to verify" page — what a report card's QR code opens.
+   Unauthenticated, so it's a standalone centered card, not built on the
+   AppLayout shell any other page in this app uses. */
+.verify-page {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 100dvh;
+	padding: 24px;
+	background: var(--bg);
+}
+
+.verify-card {
+	width: 100%;
+	max-width: 380px;
+	padding: 32px 28px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	text-align: center;
+}
+
+.verify-logo {
+	width: 56px;
+	height: 56px;
+	object-fit: contain;
+	margin: 0 auto 12px;
+	border-radius: var(--radius-xs);
+}
+
+.verify-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	margin-bottom: 12px;
+	border-radius: 999px;
+	font-size: 1.4rem;
+	font-weight: 700;
+}
+
+.verify-badge-ok {
+	background: color-mix(in srgb, #15803d 15%, var(--surface));
+	color: #15803d;
+}
+
+.verify-badge-fail {
+	background: color-mix(in srgb, #b91c1c 15%, var(--surface));
+	color: #b91c1c;
+}
+
+.verify-card h2 {
+	margin: 0 0 4px;
+	font-size: 1.15rem;
+}
+
+.verify-details {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	margin-top: 20px;
+	padding-top: 16px;
+	border-top: 1px dashed var(--border);
+	text-align: left;
+	font-size: 0.88rem;
+}
+
+.verify-details > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
 }
 
 /* Drop-off Recording — mobile-first: used mainly on a phone/tablet on the
@@ -8136,6 +11011,40 @@ th.cell-index {
 	transition: box-shadow 300ms ease;
 }
 
+/* Entrance animation for chart/stat cards as a page first renders them —
+   staggered so a grid of charts fades/slides in left-to-right, top-to-bottom
+   instead of popping in all at once. prefers-reduced-motion is handled
+   globally above (zeroes out animation-duration), so no extra guard needed
+   here. */
+@keyframes card-fade-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.chart-card,
+.dashboard-card {
+	animation: card-fade-in 420ms cubic-bezier(.23, 1, .32, 1) backwards;
+}
+
+.chart-grid > .chart-card:nth-child(2),
+.dashboard-card:nth-child(2) { animation-delay: 50ms; }
+.chart-grid > .chart-card:nth-child(3),
+.dashboard-card:nth-child(3) { animation-delay: 100ms; }
+.chart-grid > .chart-card:nth-child(4),
+.dashboard-card:nth-child(4) { animation-delay: 150ms; }
+.chart-grid > .chart-card:nth-child(5),
+.dashboard-card:nth-child(5) { animation-delay: 200ms; }
+.chart-grid > .chart-card:nth-child(6),
+.dashboard-card:nth-child(6) { animation-delay: 250ms; }
+.chart-grid > .chart-card:nth-child(n+7),
+.dashboard-card:nth-child(n+7) { animation-delay: 300ms; }
+
 .chart-card:hover {
 	box-shadow: var(--card-shadow-hover);
 }
@@ -8249,6 +11158,13 @@ th.cell-index {
 	letter-spacing: 0.03em;
 }
 
+/* Staff attrition report's summary table header is otherwise too low
+   contrast against this page's blue-tinted chrome — brighten it here
+   rather than for every .chart-data-table (shared by many report pages). */
+.chart-data-table-header-light th {
+	color: #fff;
+}
+
 /* Printing a bill preview (still shown in a modal, e.g. Billing's class-bill
    export) or a report (shown inline on its page, see .report-print-area):
    hide everything except the one subtree being printed — "hide all, reveal
@@ -8263,8 +11179,17 @@ th.cell-index {
 	body.printing-document .modal-overlay,
 	body.printing-document .modal-overlay *,
 	body.printing-document .report-print-area,
-	body.printing-document .report-print-area * {
+	body.printing-document .report-print-area *,
+	body.printing-document .id-card-print-area,
+	body.printing-document .id-card-print-area * {
 		visibility: visible;
+	}
+
+	body.printing-document .id-card-print-area {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		padding: 16px;
 	}
 
 	body.printing-document .modal-overlay {
@@ -8294,7 +11219,8 @@ th.cell-index {
 	body.printing-document .modal-header,
 	body.printing-document .bill-preview-toolbar,
 	body.printing-document .report-preview-toolbar,
-	body.printing-document .report-card-status {
+	body.printing-document .report-card-status,
+	body.printing-document .report-document-no-print {
 		display: none !important;
 	}
 
@@ -8411,11 +11337,33 @@ th.cell-index {
 	height: 18px;
 	padding: 0 4px;
 	margin-left: auto;
-	background: var(--destructive);
+	background: var(--nav-badge-color, var(--destructive));
 	color: white;
 	border-radius: var(--radius-pill);
 	font-size: 0.72rem;
 	font-weight: 600;
+	animation: nav-badge-pulse 2.2s ease-in-out infinite;
+}
+
+/* Admin sidebar/topbar only (not the parent portal's red badges elsewhere):
+   the brief's lime notification color. White text on lime fails WCAG AA
+   (~2:1) — swapped for the palette's own darkest green instead, which
+   clears it comfortably while still reading as "this badge belongs to the
+   sidebar's theme" rather than a generic alert red. */
+.app-sidebar .nav-badge,
+.app-topbar .nav-badge {
+	--nav-badge-color: var(--sidebar-badge-bg);
+	color: var(--sidebar-badge-text);
+}
+
+@keyframes nav-badge-pulse {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--nav-badge-color, var(--destructive)) 45%, transparent);
+	}
+	50% {
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--nav-badge-color, var(--destructive)) 0%, transparent);
+	}
 }
 
 /* ---- Admin: Issues list + thread ---- */

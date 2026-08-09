@@ -5,7 +5,7 @@ import { fetchLevels, fetchClasses } from '../academic/api';
 import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { PencilIcon } from '../../app/AppLayout';
+import { ChevronIcon, PencilIcon } from '../../app/AppLayout';
 
 const emptyParentFilters = { levelId: 'all', classId: 'all' };
 
@@ -18,6 +18,7 @@ function smsSegmentCount(length) {
 }
 
 export function ComposePage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -124,18 +125,25 @@ export function ComposePage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PencilIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PencilIcon /></span>
+        <div className="page-header-text">
           <h2>Compose Message</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Send an SMS and/or email to parents or teachers. Switch the tab below to change audience, then narrow
             parents by level/class or teachers by staff type before sending — a preview shows exactly who&apos;ll
             receive it.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="tabs">

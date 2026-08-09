@@ -30,6 +30,11 @@ export async function confirmBills(billIds) {
   return data;
 }
 
+export async function emailBills(billIds) {
+  const { data } = await apiClient.post('/api/v1/bills/email', { billIds });
+  return data;
+}
+
 export async function addBillItem(billId, payload) {
   const { data } = await apiClient.post(`/api/v1/bills/${billId}/items`, payload);
   return data;

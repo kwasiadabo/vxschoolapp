@@ -5,11 +5,13 @@ import {
   CATEGORY_LABELS, SEVERITY_LABELS, STATUS_LABELS, ACTION_TYPE_LABELS, ACTION_STATUS_LABELS,
 } from '../incidents/constants';
 import { formatDate } from '../../lib/formatDate';
-import { IssueIcon } from '../../app/AppLayout';
+import { useState } from 'react';
+import { ChevronIcon, IssueIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
 export function ChildIncidentsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
 
   const { data: children = EMPTY_ARRAY } = useQuery({ queryKey: ['parent-children'], queryFn: fetchChildren });
@@ -24,18 +26,25 @@ export function ChildIncidentsPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}`} className="back-link">← Back to {child?.fullName || 'profile'}</Link>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <IssueIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><IssueIcon /></span>
+        <div className="page-header-text">
           <h2>Incidents — {child?.fullName || ''}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Incidents recorded involving {child?.fullName?.split(' ')[0] || 'your child'}, and any disciplinary action taken.
             These are the same records the school keeps internally — nothing here is filtered or summarized
             differently for parents.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {isLoading ? (

@@ -3,8 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { fetchChildren, fetchChildTransportHistory } from './api';
 import { formatDate, formatDateTime } from '../../lib/formatDate';
-import { HistoryIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
+import { ChevronIcon, HistoryIcon } from '../../app/AppLayout';
 
 const PICKUP_LABELS = { PICKED_UP: 'Picked up', MISSED: 'Missed' };
 
@@ -20,6 +21,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 // covers any period a parent wants to review. See
 // parentPortal/service.js#getTransportHistory.
 export function ChildTransportHistoryPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { studentId } = useParams();
   const [range, setRange] = useState({ from: monthsAgo(1), to: today() });
 
@@ -35,34 +37,39 @@ export function ChildTransportHistoryPage() {
   return (
     <div>
       <Link to={`/parent/children/${studentId}/transport`} className="back-link">← Back to Transport</Link>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <HistoryIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><HistoryIcon /></span>
+        <div className="page-header-text">
           <h2>Pickup &amp; Drop-off History — {child?.fullName || ''}</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every recorded pickup and drop-off for this period. Choose a date range below — a missed pickup shows up
             here too, not just the successful ones, so this is the complete picture.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="history-from">From</label>
-          <input
+          <DatePicker
             id="history-from"
-            type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="history-to">To</label>
-          <input
+          <DatePicker
             id="history-to"
-            type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
           />

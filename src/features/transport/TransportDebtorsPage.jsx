@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchTransportDebtors, fetchVehicles } from './api';
 import { formatGHS } from '../../lib/formatCurrency';
-import { PersonAlertIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, PersonAlertIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -16,6 +16,7 @@ function printReport() {
 // what was billed per period, no payment reconciliation) and Transport
 // Statement (a single student's full running balance over time).
 export function TransportDebtorsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const [vehicleFilter, setVehicleFilter] = useState('all');
   const [search, setSearch] = useState('');
 
@@ -39,20 +40,24 @@ export function TransportDebtorsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PersonAlertIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PersonAlertIcon /></span>
+        <div>
           <h2>Transport Debtors</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every student with an outstanding transport balance, billed minus paid across all their invoices. Kept
             separate from the school-fees debtors report, since a student can owe on one and not the other.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={printReport}>Print</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -77,6 +82,9 @@ export function TransportDebtorsPage() {
                 ))}
               </select>
             </div>
+          </div>
+          <div className="page-header-actions">
+            <button type="button" onClick={printReport}>Print</button>
           </div>
         </PageCard.Header>
 

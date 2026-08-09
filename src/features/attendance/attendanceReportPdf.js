@@ -40,7 +40,7 @@ function shortDate(dateStr) {
   return `${day} ${MONTHS[month - 1]}`;
 }
 
-const ICONS = { PRESENT: '✓', ABSENT: '✗' };
+const ICONS = { PRESENT: '✓', LATE: 'L', ABSENT: '✗' };
 
 function drawReportHeader(doc, {
   schoolName, logoDataUrl, title, scopeLines,
@@ -84,7 +84,7 @@ function drawReportHeader(doc, {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(51, 65, 85);
-  doc.text(`Legend: ${ICONS.PRESENT} Present   ${ICONS.ABSENT} Absent`, centerX, y, { align: 'center' });
+  doc.text(`Legend: ${ICONS.PRESENT} Present   ${ICONS.LATE} Late   ${ICONS.ABSENT} Absent`, centerX, y, { align: 'center' });
 
   y += 12;
   doc.setDrawColor(226, 232, 240);
@@ -122,11 +122,12 @@ export function generateAttendanceReportPdf({
     scopeLines: [[className, termName, academicYearName].filter(Boolean).join('  ·  ')],
   });
 
-  const head = [['Student', ...dates.map(shortDate), 'Present', 'Absent']];
+  const head = [['Student', ...dates.map(shortDate), 'Present', 'Late', 'Absent']];
   const body = rows.map((row) => [
     row.student.fullName,
     ...dates.map((d) => (row.statusesByDate[d] ? ICONS[row.statusesByDate[d]] : '—')),
     String(row.counts.PRESENT),
+    String(row.counts.LATE),
     String(row.counts.ABSENT),
   ]);
 

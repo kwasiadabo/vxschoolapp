@@ -8,6 +8,8 @@ import { fetchNotifications } from '../features/notifications/api';
 import { useCurrentAcademicPeriod } from '../features/academic/useCurrentAcademicPeriod';
 import { CurrentPeriodBanner } from '../components/CurrentPeriodBanner';
 import { ThemeToggle } from './ThemeToggle';
+import { PageTransition } from './PageTransition';
+import { isValidHexColor, getOnColor } from '../lib/colorContrast';
 
 // System/access setup only — academic setup (years/classes/subjects/
 // activities/grading) moved into ACADEMICS_PATHS below, and fee/discount
@@ -24,9 +26,12 @@ const SETUP_PATHS = [
 
 const STUDENT_PATHS = [
   '/admin/students/admission',
+  '/admin/students/applicants',
   '/admin/students/enrollment',
   '/admin/students/directory',
   '/admin/students/class-lists',
+  '/admin/students/yearbook',
+  '/admin/students/id-cards',
   '/admin/students/class-assignment',
   '/admin/students/promotion',
   '/admin/students/graduation',
@@ -60,6 +65,7 @@ const ACADEMICS_PATHS = [
   '/admin/attendance/daily-overview',
   '/admin/attendance/analytics',
   '/admin/attendance/my-analytics',
+  '/admin/attendance/settings',
 ];
 
 // Everything money-related in one place: billing, levies, expenses,
@@ -136,6 +142,11 @@ const TRANSPORT_PATHS = [
   '/admin/transport/payments',
   '/admin/transport/debtors',
   '/admin/transport/statement',
+];
+const GATE_LOG_PATHS = [
+  '/admin/gate-log/today',
+  '/admin/gate-log/daily-report',
+  '/admin/gate-log/settings',
 ];
 
 // Best-effort initials for the topbar avatar — first letters of up to the
@@ -367,6 +378,37 @@ export function DirectoryIcon() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <rect x="4" y="3.5" width="16" height="17" rx="1.5" stroke="currentColor" strokeWidth="1.6" />
       <path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function YearbookIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 6.5c-1.6-1.3-3.8-2-6.5-2-.8 0-1.5.7-1.5 1.5v11c0 .8.7 1.5 1.5 1.5 2.7 0 4.9.7 6.5 2" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M12 6.5c1.6-1.3 3.8-2 6.5-2 .8 0 1.5.7 1.5 1.5v11c0 .8-.7 1.5-1.5 1.5-2.7 0-4.9.7-6.5 2z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M12 6.5v14" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+export function IdCardIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="8.5" cy="11" r="1.8" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M5.5 15.5c0.5-1.7 1.8-2.5 3-2.5s2.5 0.8 3 2.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M14 10h5M14 13h5M14 16h3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function GateIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 21V6.5L12 3l8 3.5V21" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M4 21h16M9 21v-7h6v7" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M9 12.5h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -869,6 +911,16 @@ export function PlayCircleIcon() {
   );
 }
 
+export function InfoIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M12 11v5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12" cy="7.8" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function SendIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1275,12 +1327,16 @@ function StudentNavGroup() {
   const canManage = hasModuleAccess('students', 'MANAGE');
 
   return (
-    <NavGroup paths={STUDENT_PATHS} icon={<StudentIcon />} label="Student">
+    <NavGroup paths={STUDENT_PATHS} icon={<span className="app-nav-icon"><StudentIcon /></span>} label="Student">
       {canManage && (
         <>
           <NavLink to="/admin/students/admission">
             <AdmissionFlowIcon />
             Admission
+          </NavLink>
+          <NavLink to="/admin/students/applicants">
+            <EnrollmentIcon />
+            Applicants
           </NavLink>
           <NavLink to="/admin/students/enrollment">
             <EnrollmentIcon />
@@ -1295,6 +1351,14 @@ function StudentNavGroup() {
       <NavLink to="/admin/students/class-lists">
         <RosterIcon />
         Class List
+      </NavLink>
+      <NavLink to="/admin/students/yearbook">
+        <YearbookIcon />
+        Yearbook
+      </NavLink>
+      <NavLink to="/admin/students/id-cards">
+        <IdCardIcon />
+        ID Cards
       </NavLink>
       {canManage && (
         <>
@@ -1325,7 +1389,7 @@ function SetupNavGroup() {
   const isSchoolAdmin = hasRole('SCHOOL_ADMIN');
 
   return (
-    <NavGroup paths={SETUP_PATHS} icon={<SetupIcon />} label="Setup">
+    <NavGroup paths={SETUP_PATHS} icon={<span className="app-nav-icon"><SetupIcon /></span>} label="Setup">
       {hasModuleAccess('duties', 'MANAGE') && (
         <NavLink to="/admin/staff-duty">
           <DutyIcon />
@@ -1341,7 +1405,7 @@ function SetupNavGroup() {
       {hasModuleAccess('schoolSettings', 'MANAGE') && (
         <NavLink to="/admin/messaging-settings">
           <MessagingIcon />
-          Messaging Settings
+          School Settings
         </NavLink>
       )}
       {hasModuleAccess('schoolSettings', 'MANAGE') && (
@@ -1387,7 +1451,7 @@ function FinancialsNavGroup() {
   const canSeeSetupItems = isSchoolAdmin || hasModuleAccess('feesSetup', 'MANAGE') || hasModuleAccess('schoolSettings', 'MANAGE');
 
   return (
-    <NavGroup paths={FINANCIALS_PATHS} icon={<FinancialsIcon />} label="Financials">
+    <NavGroup paths={FINANCIALS_PATHS} icon={<span className="app-nav-icon"><FinancialsIcon /></span>} label="Financials">
       {canSeeBilling && (
             <>
               <SectionLabel>Billing</SectionLabel>
@@ -1397,7 +1461,7 @@ function FinancialsNavGroup() {
               </NavLink>
               <NavLink to="/admin/financials/bills">
                 <ReceiptIcon />
-                View bills
+                View confirmed bills
               </NavLink>
               <NavLink to="/admin/financials/bill-analytics">
                 <TrendUpIcon />
@@ -1614,7 +1678,7 @@ function FinancialsNavGroup() {
 
 function MessagingNavGroup() {
   return (
-    <NavGroup paths={MESSAGING_PATHS} icon={<MessagingIcon />} label="Messaging">
+    <NavGroup paths={MESSAGING_PATHS} icon={<span className="app-nav-icon"><MessagingIcon /></span>} label="Messaging">
       <NavLink to="/admin/messaging/compose" end>
         <PencilIcon />
         Compose Message
@@ -1657,7 +1721,7 @@ function AcademicsNavGroup() {
   const canSeeAttendanceAnalytics = hasModuleAccess('attendance', 'MANAGE');
 
   return (
-    <NavGroup paths={ACADEMICS_PATHS} icon={<AssessmentIcon />} label="Academics">
+    <NavGroup paths={ACADEMICS_PATHS} icon={<span className="app-nav-icon"><AssessmentIcon /></span>} label="Academics">
       {canSeeSetupSection && (
             <>
               <SectionLabel>Setup</SectionLabel>
@@ -1719,7 +1783,7 @@ function AcademicsNavGroup() {
             <>
               <NavLink to="/admin/assessment/classwork" end>
                 <PencilIcon />
-                Classwork Scores
+                Tests
               </NavLink>
               <NavLink to="/admin/assessment/projects">
                 <LightbulbIcon />
@@ -1804,13 +1868,19 @@ function AcademicsNavGroup() {
               Analytics
             </NavLink>
           )}
+          {canSeeAttendanceAnalytics && (
+            <NavLink to="/admin/attendance/settings">
+              <ClockDocIcon />
+              Attendance Settings
+            </NavLink>
+          )}
     </NavGroup>
   );
 }
 
 function IncidentsNavGroup() {
   return (
-    <NavGroup paths={INCIDENT_PATHS} icon={<IssueIcon />} label="Incidents">
+    <NavGroup paths={INCIDENT_PATHS} icon={<span className="app-nav-icon"><IssueIcon /></span>} label="Incidents">
       <NavLink to="/admin/incidents" end>
         <IssueIcon />
         Incidents
@@ -1825,7 +1895,7 @@ function IncidentsNavGroup() {
 
 function HealthNavGroup() {
   return (
-    <NavGroup paths={HEALTH_PATHS} icon={<HealthIcon />} label="Health">
+    <NavGroup paths={HEALTH_PATHS} icon={<span className="app-nav-icon"><HealthIcon /></span>} label="Health">
       <NavLink to="/admin/health" end>
         <HealthIcon />
         Health Records
@@ -1840,7 +1910,7 @@ function HealthNavGroup() {
 
 function StaffNavGroup() {
   return (
-    <NavGroup paths={STAFF_PATHS} icon={<StaffIcon />} label="Staff">
+    <NavGroup paths={STAFF_PATHS} icon={<span className="app-nav-icon"><StaffIcon /></span>} label="Staff">
       <NavLink to="/admin/staff" end>
         <StaffIcon />
         Staff
@@ -1869,7 +1939,7 @@ function TransportNavGroup() {
   const canManage = hasModuleAccess('transportManagement', 'MANAGE');
 
   return (
-    <NavGroup paths={TRANSPORT_PATHS} icon={<TransportIcon />} label="Transport">
+    <NavGroup paths={TRANSPORT_PATHS} icon={<span className="app-nav-icon"><TransportIcon /></span>} label="Transport">
       {canManage && (
         <>
           <NavLink to="/admin/transport/vehicles">
@@ -1950,10 +2020,40 @@ function TransportNavGroup() {
   );
 }
 
+// Own top-level group, not nested under Attendance or Transport — a gate
+// event applies to every student regardless of bus usage, so it isn't a
+// sub-concern of either. "Check-in"/"Daily Report" are visible at the VIEW
+// tier the group itself is gated at (HEAD_TEACHER's default); only the
+// dismissal-time setting needs MANAGE.
+function GateLogNavGroup() {
+  const { hasModuleAccess } = useAuth();
+  const canManage = hasModuleAccess('gateLog', 'MANAGE');
+
+  return (
+    <NavGroup paths={GATE_LOG_PATHS} icon={<span className="app-nav-icon"><GateIcon /></span>} label="Gate Log">
+      <NavLink to="/admin/gate-log/today">
+        <GateIcon />
+        Check-in
+      </NavLink>
+      <NavLink to="/admin/gate-log/daily-report">
+        <DocumentChartIcon />
+        Daily Report
+      </NavLink>
+      {canManage && (
+        <NavLink to="/admin/gate-log/settings">
+          <ClockDocIcon />
+          Settings
+        </NavLink>
+      )}
+    </NavGroup>
+  );
+}
+
 export function AppLayout() {
   const {
     user, isPlatform, hasRole, hasModuleAccess, logout,
   } = useAuth();
+  const location = useLocation();
   // Off-canvas on phones/small tablets — with this many nav groups, the
   // generic .app-shell collapse (a horizontally-scrolling strip) has
   // nowhere near enough room to work with. Closed by default; the mobile
@@ -1993,7 +2093,21 @@ export function AppLayout() {
   };
   const brandName = isPlatform ? 'VX School' : user?.schoolName || 'Your School';
   const brandLogo = !isPlatform && user?.schoolLogoUrl || null;
+  // The school's own branding color (School Settings > Branding), reused
+  // here as the sidebar's single accent instead of the fixed gold default —
+  // same --rc-primary pattern ReportCardDocument/BillDocument/ID cards use,
+  // just as a CSS custom property on the sidebar rather than a print
+  // document. Guarded against colors too dark to read as small icon/text
+  // accents on the sidebar's own dark-green surface: getOnColor(hex) returns
+  // white when hex itself is dark (white reads best on it), so that case
+  // falls back to the default gold instead of a near-invisible accent.
+  const schoolBrandColor = !isPlatform && isValidHexColor(user?.schoolBrandColor) ? user.schoolBrandColor : null;
+  const sidebarAccent = schoolBrandColor && getOnColor(schoolBrandColor) !== '#ffffff' ? schoolBrandColor : null;
+  const sidebarStyle = sidebarAccent ? { '--sidebar-active-accent': sidebarAccent } : undefined;
   const isSchoolAdmin = hasRole('SCHOOL_ADMIN');
+  // Derived from the same role flags the nav already gates on — not a new
+  // concept, just a label for the footer identity card.
+  const footerRoleLabel = isPlatform ? 'Platform Admin' : isSchoolAdmin ? 'Administrator' : 'Staff';
   // Whether each nav group has anything at all to show this user — each
   // group itself re-derives its own finer per-section/per-link visibility
   // (see StudentNavGroup/FinancialsNavGroup/AcademicsNavGroup/etc. above),
@@ -2002,6 +2116,7 @@ export function AppLayout() {
   const canSeeStaff = hasModuleAccess('staff', 'MANAGE');
   const canSeeDuties = hasModuleAccess('duties', 'MANAGE');
   const canSeeTransport = hasModuleAccess('transportManagement');
+  const canSeeGateLog = hasModuleAccess('gateLog');
   const canSeeFinancials = ['billing', 'levies', 'expenses', 'pettyCash', 'inventory', 'accounting', 'fixedAssets', 'budgeting', 'payroll']
     .some((moduleKey) => hasModuleAccess(moduleKey));
   const canSeeSetup = isSchoolAdmin
@@ -2072,12 +2187,14 @@ export function AppLayout() {
         />
       )}
 
-      <aside className={`app-sidebar${mobileNavOpen ? ' app-sidebar-open' : ''}${collapsed ? ' collapsed' : ''}`}>
+      <aside
+        className={`app-sidebar${mobileNavOpen ? ' app-sidebar-open' : ''}${collapsed ? ' collapsed' : ''}`}
+        style={sidebarStyle}
+      >
         <div className="app-brand">
-          <span className="app-brand-mark">
-            {brandLogo ? <img src={brandLogo} alt="" /> : <SchoolMarkIcon />}
+          <span className="app-brand-mark" title={brandName}>
+            {brandLogo ? <img src={brandLogo} alt={brandName} /> : <SchoolMarkIcon />}
           </span>
-          <span className="app-brand-name">{brandName}</span>
           <button
             type="button"
             className="app-sidebar-collapse-toggle"
@@ -2089,6 +2206,15 @@ export function AppLayout() {
           </button>
         </div>
 
+        {!isPlatform && !collapsed && (currentTerm || currentAcademicYear) && (
+          <div className="app-sidebar-period" title={[currentTerm?.name, currentAcademicYear?.name].filter(Boolean).join(' · ')}>
+            <CalendarIcon />
+            <span>
+              {[currentTerm?.name, currentAcademicYear?.name].filter(Boolean).join(' · ')}
+            </span>
+          </div>
+        )}
+
         <SidebarCollapseContext.Provider value={{ collapsed, setCollapsed }}>
           <nav
             className="app-nav"
@@ -2099,45 +2225,50 @@ export function AppLayout() {
             {isPlatform ? (
               <>
                 <NavLink to="/platform/schools" title={collapsed ? 'Schools' : undefined}>
-                  <BuildingsIcon />
+                  <span className="app-nav-icon"><BuildingsIcon /></span>
                   <span className="app-nav-label">Schools</span>
                 </NavLink>
                 <NavLink to="/platform/analytics" title={collapsed ? 'Analytics' : undefined}>
-                  <AnalyticsIcon />
+                  <span className="app-nav-icon"><AnalyticsIcon /></span>
                   <span className="app-nav-label">Analytics</span>
                 </NavLink>
                 <NavLink to="/platform/statutory-settings" title={collapsed ? 'Statutory Settings' : undefined}>
-                  <SetupIcon />
+                  <span className="app-nav-icon"><SetupIcon /></span>
                   <span className="app-nav-label">Statutory Settings</span>
                 </NavLink>
               </>
             ) : (
               <>
                 <NavLink to="/admin/dashboard" end title={collapsed ? 'Dashboard' : undefined}>
-                  <DashboardIcon />
+                  <span className="app-nav-icon"><DashboardIcon /></span>
                   <span className="app-nav-label">Dashboard</span>
                 </NavLink>
                 <NavLink to="/admin/my-payslips" title={collapsed ? 'My Payslips' : undefined}>
-                  <PayrollIcon />
+                  <span className="app-nav-icon"><PayrollIcon /></span>
                   <span className="app-nav-label">My Payslips</span>
                 </NavLink>
+                <NavLink to="/admin/my-leave-requests" title={collapsed ? 'My Leave Requests' : undefined}>
+                  <span className="app-nav-icon"><CalendarIcon /></span>
+                  <span className="app-nav-label">My Leave Requests</span>
+                </NavLink>
                 <NavLink to="/admin/notifications" title={collapsed ? 'Notifications' : undefined}>
-                  <NotificationIcon />
+                  <span className="app-nav-icon"><NotificationIcon /></span>
                   <span className="app-nav-label">Notifications</span>
                   {unreadNotificationCount > 0 && <span className="nav-badge">{unreadNotificationCount}</span>}
                 </NavLink>
                 {canSeeStudents && <StudentNavGroup />}
                 {canSeeStaff && <StaffNavGroup />}
                 {canSeeDuties && (
-                  <NavLink to="/admin/duty-roster" title={collapsed ? 'Duty Roster' : undefined}>
-                    <RosterIcon />
-                    <span className="app-nav-label">Duty Roster</span>
+                  <NavLink to="/admin/duty-roster" title={collapsed ? 'Staff Duty Roster' : undefined}>
+                    <span className="app-nav-icon"><RosterIcon /></span>
+                    <span className="app-nav-label">Staff Duty Roster</span>
                   </NavLink>
                 )}
                 {canSeeTransport && <TransportNavGroup />}
+                {canSeeGateLog && <GateLogNavGroup />}
                 {isSchoolAdmin && (
                   <NavLink to="/admin/users" title={collapsed ? 'Users' : undefined}>
-                    <UsersIcon />
+                    <span className="app-nav-icon"><UsersIcon /></span>
                     <span className="app-nav-label">Users</span>
                   </NavLink>
                 )}
@@ -2146,19 +2277,19 @@ export function AppLayout() {
                 {canSeeSetup && <SetupNavGroup />}
                 {canSeeMessaging && (
                   <NavLink to="/admin/announcements" title={collapsed ? 'Announcements' : undefined}>
-                    <AnnouncementIcon />
+                    <span className="app-nav-icon"><AnnouncementIcon /></span>
                     <span className="app-nav-label">Announcements</span>
                   </NavLink>
                 )}
                 {canSeeMessaging && (
                   <NavLink to="/admin/newsletters" title={collapsed ? 'Newsletters' : undefined}>
-                    <NewsletterIcon />
+                    <span className="app-nav-icon"><NewsletterIcon /></span>
                     <span className="app-nav-label">Newsletters</span>
                   </NavLink>
                 )}
                 {canSeeMessaging && (
                   <NavLink to="/admin/issues" title={collapsed ? 'Issues' : undefined}>
-                    <IssueIcon />
+                    <span className="app-nav-icon"><IssueIcon /></span>
                     <span className="app-nav-label">Issues</span>
                     {openIssueCount > 0 && <span className="nav-badge">{openIssueCount}</span>}
                   </NavLink>
@@ -2166,7 +2297,7 @@ export function AppLayout() {
                 {canSeeMessaging && <MessagingNavGroup />}
                 {canSeeBirthdays && (
                   <NavLink to="/admin/students/birthdays" title={collapsed ? 'Birthdays' : undefined}>
-                    <BirthdayIcon />
+                    <span className="app-nav-icon"><BirthdayIcon /></span>
                     <span className="app-nav-label">Birthdays</span>
                   </NavLink>
                 )}
@@ -2182,7 +2313,13 @@ export function AppLayout() {
           onMouseOver={handleSidebarItemHover}
           onMouseOut={handleSidebarItemLeave}
         >
-          <span className="app-user-email">{user?.email}</span>
+          <div className="app-sidebar-identity" title={collapsed ? (user?.fullName || user?.email) : undefined}>
+            <span className="app-sidebar-avatar">{getInitials(user?.fullName, user?.email)}</span>
+            <span className="app-sidebar-identity-text">
+              <span className="app-user-email">{user?.fullName || user?.email}</span>
+              <span className="app-sidebar-role">{footerRoleLabel}</span>
+            </span>
+          </div>
           <div className="app-sidebar-footer-row">
             <ThemeToggle />
             <button type="button" onClick={logout} title={collapsed ? 'Log out' : undefined}>
@@ -2239,7 +2376,9 @@ export function AppLayout() {
         <CurrentPeriodBanner />
 
         <main className="app-main">
-          <Outlet />
+          <PageTransition routeKey={location.pathname}>
+            <Outlet />
+          </PageTransition>
         </main>
       </div>
     </div>

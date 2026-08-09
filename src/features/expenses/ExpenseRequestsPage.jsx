@@ -14,9 +14,7 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import {
-  ExpensesIcon, PencilIcon, CloseIcon, CheckIcon, CashIcon,
-} from '../../app/AppLayout';
+import { PencilIcon, CloseIcon, CheckIcon, CashIcon, ExpensesIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const EMPTY_ARRAY = [];
@@ -26,6 +24,7 @@ const STATUS_BADGE_CLASS = {
 };
 
 export function ExpenseRequestsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user, hasRole } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
@@ -103,23 +102,25 @@ export function ExpenseRequestsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <ExpensesIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><ExpensesIcon /></span>
+        <div>
           <h2>Expense Requests</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every expense request, from submission through approval or rejection. A request only becomes a recorded
             expense once a school admin or head teacher approves it — nobody can approve their own request. Filter by
             status to see what&apos;s still pending, and approving posts the amount to the general ledger right away.
           </p>
         </div>
-        {canRequest && (
-          <div className="dashboard-hero-actions">
-            <button type="button" onClick={handleNewRequest}>New request</button>
-          </div>
-        )}
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -145,6 +146,11 @@ export function ExpenseRequestsPage() {
               </select>
             </div>
           </div>
+          {canRequest && (
+            <div className="page-header-actions">
+              <button type="button" onClick={handleNewRequest}>New request</button>
+            </div>
+          )}
         </PageCard.Header>
 
         <PageCard.Body flush>

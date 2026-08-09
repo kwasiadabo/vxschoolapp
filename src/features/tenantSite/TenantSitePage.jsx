@@ -225,9 +225,9 @@ export function TenantSitePage() {
             <h1>{site.tagline}</h1>
             <p className="tenant-hero-copy">{site.heroSummary}</p>
             <div className="landing-hero-actions">
-              <a href={`mailto:${site.email}`} className="landing-btn tenant-btn-gold landing-btn-lg">
+              <Link to={`/s/${schoolCode}/apply`} className="landing-btn tenant-btn-gold landing-btn-lg">
                 Apply for admission
-              </a>
+              </Link>
               <Link to={`/s/${schoolCode}/login`} className="landing-btn tenant-btn-ghost landing-btn-lg">
                 Access the portal
               </Link>
@@ -241,10 +241,10 @@ export function TenantSitePage() {
             <BookIcon />
             Programs
           </a>
-          <a href={`mailto:${site.email}`}>
+          <Link to={`/s/${schoolCode}/apply`}>
             <SproutIcon />
             Admissions
-          </a>
+          </Link>
           <a href="#news">
             <CalendarIcon />
             News

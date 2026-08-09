@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchPaymentAccounts, createPaymentAccount, updatePaymentAccount } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { BankIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { BankIcon, ChevronIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 
@@ -19,6 +19,7 @@ const emptyForm = {
 // (see BillDocument.jsx / billPdf.js), so a provisional bill never
 // advertises payment details for an amount that could still change.
 export function PaymentAccountsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
   const [form, setForm] = useState(emptyForm);
@@ -60,17 +61,24 @@ export function PaymentAccountsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <BankIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><BankIcon /></span>
+        <div className="page-header-text">
           <h2>Payment Details</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             The bank accounts and mobile money numbers parents should pay fees to. Every active account listed here
             is printed on a bill once it&apos;s confirmed, so parents always know exactly where to pay.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>

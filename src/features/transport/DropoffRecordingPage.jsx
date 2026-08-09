@@ -4,7 +4,8 @@ import { fetchVehicles, fetchDropoffRecord, recordStudentDropoff } from './api';
 import { describeNotifications } from '../financials/notifications';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { LocationArrowIcon } from '../../app/AppLayout';
+import { ChevronIcon, LocationArrowIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -46,6 +47,7 @@ function getCurrentPosition() {
 // roster" step like Pickup Records, since each drop-off happens at its own
 // moment and location along the route.
 export function DropoffRecordingPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -85,18 +87,25 @@ export function DropoffRecordingPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <LocationArrowIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><LocationArrowIcon /></span>
+        <div className="page-header-text">
           <h2>Drop-off Recording</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Record each student as they're dropped off. Tap "Record drop-off" the moment it happens — your device's
             location (if allowed) and the current time are captured automatically, and the parent is texted/emailed
             right away. Best used from the vehicle itself, right as each student steps off.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="dropoff-recording-filters">
@@ -111,7 +120,7 @@ export function DropoffRecordingPage() {
         </div>
         <div className="form-field">
           <label htmlFor="dropoff-record-date">Date</label>
-          <input id="dropoff-record-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <DatePicker id="dropoff-record-date" value={date} onChange={(e) => setDate(e.target.value)} />
         </div>
       </div>
 

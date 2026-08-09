@@ -7,8 +7,8 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { StarIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, StarIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const RATING_OPTIONS = [
@@ -29,6 +29,7 @@ const EARLY_YEARS_CATEGORIES = ['NURSERY', 'KG'];
 // cards — Pre-school activities aren't taught by a per-subject teacher, so
 // there's no subject dimension here (unlike ExamScorePage).
 export function ActivityRatingPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -201,18 +202,25 @@ export function ActivityRatingPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <StarIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><StarIcon /></span>
+        <div className="page-header-text">
           <h2>Activity Ratings</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Rate each student on the developmental activities set up for their level. Confirm once done so the ratings can
             appear on report cards — confirming locks the class&apos;s entries for the term, and a school admin can
             reopen them if a correction is needed afterward.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {noAnyClasses ? (

@@ -5,9 +5,10 @@ import {
 } from 'recharts';
 import { fetchIncidentAnalytics } from './api';
 import { CATEGORY_LABELS, SEVERITY_LABELS, ACTION_TYPE_LABELS } from './constants';
+import { DatePicker } from '../../components/DatePicker';
 import { formatDate } from '../../lib/formatDate';
 import { useTheme } from '../../store/ThemeContext';
-import { AnalyticsIcon } from '../../app/AppLayout';
+import { AnalyticsIcon, ChevronIcon } from '../../app/AppLayout';
 
 // Same validated palette/chrome as BillAnalyticsPage — one shared visual
 // language for every analytics page in this app, not a per-page one-off.
@@ -37,6 +38,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export function IncidentAnalyticsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { theme } = useTheme();
   const categorical = CATEGORICAL[theme] || CATEGORICAL.light;
   const chrome = CHROME[theme] || CHROME.light;
@@ -76,34 +78,39 @@ export function IncidentAnalyticsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <AnalyticsIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><AnalyticsIcon /></span>
+        <div className="page-header-text">
           <h2>Incident analytics</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Incident volume, severity, and disciplinary action trends across students and staff. Choose a date range
             below to see the breakdown by severity, subject type, and disciplinary action for that period.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
         <div className="form-field">
           <label htmlFor="incident-analytics-from">From</label>
-          <input
+          <DatePicker
             id="incident-analytics-from"
-            type="date"
             value={scope.from}
             onChange={(e) => setScope({ ...scope, from: e.target.value })}
           />
         </div>
         <div className="form-field">
           <label htmlFor="incident-analytics-to">To</label>
-          <input
+          <DatePicker
             id="incident-analytics-to"
-            type="date"
             value={scope.to}
             onChange={(e) => setScope({ ...scope, to: e.target.value })}
           />

@@ -10,7 +10,8 @@ import { generateAccountingReportPdf } from './reportPdf';
 import { printReport, useClearPrintClassAfterPrint } from './usePrintDocument';
 import { loadImageAsDataUrl } from '../financials/billPdf';
 import { useAuth } from '../../store/AuthContext';
-import { NotebookIcon } from '../../app/AppLayout';
+import { ChevronIcon, NotebookIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 
@@ -45,6 +46,7 @@ function sourceLabel(sourceType) {
 // natural home in the other modules (bank charges, opening-balance
 // corrections, adjustments).
 export function JournalEntriesPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -168,24 +170,26 @@ export function JournalEntriesPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <NotebookIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><NotebookIcon /></span>
+        <div>
           <h2>Journal Entries</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             The audit trail of every posted transaction in the general ledger — who recorded it, which accounts moved,
             and by how much. Entries from bill/levy/admission payments, expenses, and payroll post here automatically —
             use &quot;New manual entry&quot; only for adjustments with no natural home elsewhere. Every entry must
             balance — total debits equal total credits — before it can be saved.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={() => setShowForm((v) => !v)}>
-            {showForm ? 'Cancel' : 'New manual entry'}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       {showForm && (
@@ -193,9 +197,8 @@ export function JournalEntriesPage() {
           <div className="modal-form-grid">
             <div className="form-field">
               <label htmlFor="je-date">Date</label>
-              <input
+              <DatePicker
                 id="je-date"
-                type="date"
                 value={form.entryDate}
                 onChange={(e) => setForm({ ...form, entryDate: e.target.value })}
                 required
@@ -275,11 +278,11 @@ export function JournalEntriesPage() {
       <div className="table-toolbar">
         <div className="form-field">
           <label htmlFor="je-filter-from">From</label>
-          <input id="je-filter-from" type="date" value={filters.from} onChange={(e) => setFilter({ from: e.target.value })} />
+          <DatePicker id="je-filter-from" value={filters.from} onChange={(e) => setFilter({ from: e.target.value })} />
         </div>
         <div className="form-field">
           <label htmlFor="je-filter-to">To</label>
-          <input id="je-filter-to" type="date" value={filters.to} onChange={(e) => setFilter({ to: e.target.value })} />
+          <DatePicker id="je-filter-to" value={filters.to} onChange={(e) => setFilter({ to: e.target.value })} />
         </div>
         <select value={filters.sourceType} onChange={(e) => setFilter({ sourceType: e.target.value })}>
           <option value="all">All sources</option>
@@ -292,6 +295,11 @@ export function JournalEntriesPage() {
         {hasActiveFilters && (
           <button type="button" onClick={() => setFilter(emptyFilters)}>Clear filters</button>
         )}
+        <div className="table-toolbar-actions">
+          <button type="button" onClick={() => setShowForm((v) => !v)}>
+            {showForm ? 'Cancel' : 'New manual entry'}
+          </button>
+        </div>
       </div>
 
       {isLoading ? <p>Loading…</p> : isError ? (

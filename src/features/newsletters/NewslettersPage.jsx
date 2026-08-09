@@ -8,14 +8,16 @@ import { formatDate } from '../../lib/formatDate';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { NewsletterIcon, PencilIcon, TrashIcon } from '../../app/AppLayout';
+import { PencilIcon, TrashIcon, NewsletterIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const emptyForm = () => ({ title: '', body: '', publishedAt: todayISO() });
 
 export function NewslettersPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -153,24 +155,33 @@ export function NewslettersPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <NewsletterIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><NewsletterIcon /></span>
+        <div>
           <h2>Newsletters</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Newsletters published by the school — visible to every parent on their portal from the publish date.
             Set a future date to schedule one in advance; it stays hidden from parents and marked &quot;scheduled&quot;
             here until that date arrives.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={openCreate}>Publish newsletter</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
+        <PageCard.Header>
+          <div className="page-header-actions">
+            <button type="button" onClick={openCreate}>Publish newsletter</button>
+          </div>
+        </PageCard.Header>
         <PageCard.Body flush>
           {isLoading ? (
             <p style={{ padding: '24px' }}>Loading…</p>
@@ -241,9 +252,8 @@ export function NewslettersPage() {
           </div>
           <div className="form-field">
             <label htmlFor="newsletter-published-at">Publish date</label>
-            <input
+            <DatePicker
               id="newsletter-published-at"
-              type="date"
               value={form.publishedAt}
               onChange={(e) => setForm((prev) => ({ ...prev, publishedAt: e.target.value }))}
               disabled={saving}

@@ -5,6 +5,7 @@ import {
   fetchStaff, fetchStaffDocuments, createStaffDocument, deleteStaffDocument,
   fetchStaffAppraisals, createStaffAppraisal, deleteStaffAppraisal,
   fetchUnlinkedUsers, createStaffLogin, resetStaffLoginPassword, linkStaffToUser,
+  fetchStaffLeaveRequests, updateLeaveRequestStatus,
 } from './api';
 import { fetchRoles } from '../users/api';
 import { fetchIncidents } from '../incidents/api';
@@ -18,6 +19,7 @@ import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
 import { roleDisplayLabel } from '../../lib/permissions';
 import { TrashIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const STAFF_TYPE_LABELS = {
   TEACHING: 'Teaching',
@@ -42,8 +44,18 @@ const DOCUMENT_TYPE_LABELS = {
   CONTRACT: 'Contract',
   ID: 'ID',
   CERTIFICATE: 'Certificate',
+  LICENSE: 'License',
+  CV: 'CV / Resume',
+  COVER_LETTER: 'Cover letter',
   OTHER: 'Other',
 };
+
+const REQUEST_TYPE_LABELS = { LEAVE: 'Leave of absence', DUTY_EXCUSE: 'Excuse from duty' };
+const LEAVE_TYPE_LABELS = {
+  ANNUAL: 'Annual', SICK: 'Sick', MATERNITY: 'Maternity', PATERNITY: 'Paternity',
+  PERSONAL: 'Personal', UNPAID: 'Unpaid', OTHER: 'Other',
+};
+const REQUEST_STATUS_LABELS = { PENDING: 'Pending', APPROVED: 'Approved', DENIED: 'Denied' };
 
 const ALLOWED_DOCUMENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
 const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024; // 5MB — mirrors backend/src/middleware/staffDocumentUpload.js's limit.
@@ -337,9 +349,8 @@ function ContractsTab({ staffId }) {
           </div>
           <div className="form-field">
             <label htmlFor="document-issue-date">Issue date</label>
-            <input
+            <DatePicker
               id="document-issue-date"
-              type="date"
               value={form.issueDate}
               onChange={(e) => setForm({ ...form, issueDate: e.target.value })}
               disabled={createMutation.isPending}
@@ -347,9 +358,8 @@ function ContractsTab({ staffId }) {
           </div>
           <div className="form-field">
             <label htmlFor="document-expiry-date">Expiry date</label>
-            <input
+            <DatePicker
               id="document-expiry-date"
-              type="date"
               value={form.expiryDate}
               onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
               disabled={createMutation.isPending}
@@ -505,9 +515,8 @@ function AppraisalsTab({ staffId }) {
           </div>
           <div className="form-field">
             <label htmlFor="appraisal-review-date">Review date *</label>
-            <input
+            <DatePicker
               id="appraisal-review-date"
-              type="date"
               value={form.reviewDate}
               onChange={(e) => setForm({ ...form, reviewDate: e.target.value })}
               disabled={createMutation.isPending}
@@ -541,6 +550,118 @@ function AppraisalsTab({ staffId }) {
             <button type="button" onClick={closeModal} disabled={createMutation.isPending}>Cancel</button>
             <button type="submit" disabled={createMutation.isPending || !form.reviewerStaffId}>
               {createMutation.isPending ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+function LeaveTab({ staffId }) {
+  const toast = useToast();
+  const confirm = useConfirm();
+  const queryClient = useQueryClient();
+  const [denyTarget, setDenyTarget] = useState(null);
+  const [denyNotes, setDenyNotes] = useState('');
+
+  const { data: requests = EMPTY_ARRAY, isLoading } = useQuery({
+    queryKey: ['staff-leave-requests', staffId],
+    queryFn: () => fetchStaffLeaveRequests(staffId),
+  });
+
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['staff-leave-requests', staffId] });
+
+  const decideMutation = useMutation({
+    mutationFn: ({ id, payload }) => updateLeaveRequestStatus(id, payload),
+    onSuccess: (_, { payload }) => {
+      invalidate();
+      toast.success(payload.status === 'APPROVED' ? 'Request approved.' : 'Request denied.');
+      setDenyTarget(null);
+      setDenyNotes('');
+    },
+    onError: (err) => toast.error(getErrorMessage(err, 'Failed to update this request.')),
+  });
+
+  const handleApprove = async (request) => {
+    const ok = await confirm({
+      title: 'Approve this request?',
+      message: `Approve ${REQUEST_TYPE_LABELS[request.requestType]} for ${request.startDate === request.endDate ? formatDate(request.startDate) : `${formatDate(request.startDate)} – ${formatDate(request.endDate)}`}?`,
+      confirmLabel: 'Approve',
+    });
+    if (!ok) return;
+    decideMutation.mutate({ id: request.id, payload: { status: 'APPROVED' } });
+  };
+
+  const openDenyModal = (request) => {
+    setDenyTarget(request);
+    setDenyNotes('');
+  };
+
+  const handleDenySubmit = (e) => {
+    e.preventDefault();
+    decideMutation.mutate({ id: denyTarget.id, payload: { status: 'DENIED', decisionNotes: denyNotes || undefined } });
+  };
+
+  if (isLoading) return <p>Loading…</p>;
+  if (requests.length === 0) return <p className="cell-muted">No leave or duty-excuse requests from this staff member.</p>;
+
+  return (
+    <div>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Decided by</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {requests.map((r) => (
+              <tr key={r.id}>
+                <td>
+                  {REQUEST_TYPE_LABELS[r.requestType]}
+                  {r.leaveType && <span className="cell-muted"> — {LEAVE_TYPE_LABELS[r.leaveType]}</span>}
+                </td>
+                <td className="cell-muted">
+                  {r.startDate === r.endDate ? formatDate(r.startDate) : `${formatDate(r.startDate)} – ${formatDate(r.endDate)}`}
+                </td>
+                <td>{r.reason}</td>
+                <td><span className={`badge badge-status-${r.status.toLowerCase()}`}>{REQUEST_STATUS_LABELS[r.status]}</span></td>
+                <td className="cell-muted">{r.decidedBy?.fullName || '—'}</td>
+                <td>
+                  {r.status === 'PENDING' && (
+                    <div className="row-actions">
+                      <button type="button" disabled={decideMutation.isPending} onClick={() => handleApprove(r)}>
+                        Approve
+                      </button>
+                      <button type="button" disabled={decideMutation.isPending} onClick={() => openDenyModal(r)}>
+                        Deny
+                      </button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <Modal open={!!denyTarget} onClose={() => setDenyTarget(null)} title="Deny request">
+        <form className="modal-form" onSubmit={handleDenySubmit}>
+          <div className="form-field form-field-span-2">
+            <label htmlFor="deny-notes">Reason (optional, shown to the staff member)</label>
+            <textarea
+              id="deny-notes"
+              rows={3}
+              value={denyNotes}
+              onChange={(e) => setDenyNotes(e.target.value)}
+              disabled={decideMutation.isPending}
+            />
+          </div>
+          <div className="modal-actions">
+            <button type="button" onClick={() => setDenyTarget(null)} disabled={decideMutation.isPending}>Cancel</button>
+            <button type="submit" disabled={decideMutation.isPending}>
+              {decideMutation.isPending ? 'Saving…' : 'Deny request'}
             </button>
           </div>
         </form>
@@ -758,10 +879,13 @@ export function StaffProfilePage() {
           Disciplinary
         </button>
         <button type="button" className={`tab-button${activeTab === 'contracts' ? ' active' : ''}`} onClick={() => setActiveTab('contracts')}>
-          Contracts
+          Documents
         </button>
         <button type="button" className={`tab-button${activeTab === 'appraisals' ? ' active' : ''}`} onClick={() => setActiveTab('appraisals')}>
           Appraisals
+        </button>
+        <button type="button" className={`tab-button${activeTab === 'leave' ? ' active' : ''}`} onClick={() => setActiveTab('leave')}>
+          Leave
         </button>
         <button type="button" className={`tab-button${activeTab === 'login' ? ' active' : ''}`} onClick={() => setActiveTab('login')}>
           Login
@@ -772,6 +896,7 @@ export function StaffProfilePage() {
       {activeTab === 'disciplinary' && <DisciplinaryTab staffId={member.id} />}
       {activeTab === 'contracts' && <ContractsTab staffId={member.id} />}
       {activeTab === 'appraisals' && <AppraisalsTab staffId={member.id} />}
+      {activeTab === 'leave' && <LeaveTab staffId={member.id} />}
       {activeTab === 'login' && <LoginTab staffId={member.id} member={member} />}
     </div>
   );

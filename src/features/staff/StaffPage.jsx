@@ -6,8 +6,9 @@ import { formatDate } from '../../lib/formatDate';
 import { Modal } from '../../components/Modal';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { StaffIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, StaffIcon, InfoIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 function EyeIcon() {
   return (
@@ -174,9 +175,8 @@ function StaffForm({ form, onChange, disabled }) {
       </div>
       <div className="form-field">
         <label htmlFor="staff-dob">Date of birth</label>
-        <input
+        <DatePicker
           id="staff-dob"
-          type="date"
           value={form.dateOfBirth}
           onChange={(e) => onChange({ ...form, dateOfBirth: e.target.value })}
           disabled={disabled}
@@ -185,9 +185,8 @@ function StaffForm({ form, onChange, disabled }) {
       </div>
       <div className="form-field">
         <label htmlFor="staff-dateHired">Date hired</label>
-        <input
+        <DatePicker
           id="staff-dateHired"
-          type="date"
           value={form.dateHired}
           onChange={(e) => onChange({ ...form, dateHired: e.target.value })}
           disabled={disabled}
@@ -243,7 +242,11 @@ function StaffForm({ form, onChange, disabled }) {
         />
       </div>
 
-      <h4>Statutory identifiers (optional — used on the SSNIT and PAYE payroll returns)</h4>
+      <h4 className="form-section-heading">
+        <InfoIcon />
+        Statutory identifiers
+      </h4>
+      <p className="form-field-hint form-section-hint">Optional — used on the SSNIT and PAYE payroll returns.</p>
       <div className="form-field">
         <label htmlFor="staff-ssnitNumber">SSNIT number</label>
         <input
@@ -263,7 +266,11 @@ function StaffForm({ form, onChange, disabled }) {
         />
       </div>
 
-      <h4>Bank details (optional — used to generate the payroll salary advice)</h4>
+      <h4 className="form-section-heading">
+        <InfoIcon />
+        Bank details
+      </h4>
+      <p className="form-field-hint form-section-hint">Optional — used to generate the payroll salary advice.</p>
       <div className="form-field">
         <label htmlFor="staff-bankName">Bank name</label>
         <select
@@ -313,6 +320,7 @@ function StaffForm({ form, onChange, disabled }) {
 }
 
 export function StaffPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const [modalMode, setModalMode] = useState(null); // null | 'create' | 'edit'
   const [editingId, setEditingId] = useState(null);
@@ -409,56 +417,63 @@ export function StaffPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <StaffIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><StaffIcon /></span>
+        <div className="page-header-text">
           <h2>Staff</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Every staff member at the school, teaching and non-teaching — add new hires, update their details, and
             manage their login access from here.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={openCreateModal}>Add staff</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
         <PageCard.Header>
-          <div className="table-toolbar">
-            <input
-              className="table-search"
-              placeholder="Search by name or phone"
-              value={filters.search}
-              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-            />
-            <label className="form-field-inline-label">
-              Hired from
+          <div className="table-toolbar-stack table-toolbar-stack-spaced">
+            <div className="table-toolbar">
               <input
-                type="date"
-                value={filters.hiredFrom}
-                onChange={(e) => setFilters({ ...filters, hiredFrom: e.target.value })}
+                className="table-search"
+                placeholder="Search by name or phone"
+                value={filters.search}
+                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
               />
-            </label>
-            <label className="form-field-inline-label">
-              Hired to
-              <input
-                type="date"
-                value={filters.hiredTo}
-                onChange={(e) => setFilters({ ...filters, hiredTo: e.target.value })}
-              />
-            </label>
-            <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
-              <option value="all">All statuses</option>
-              {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
-              ))}
-            </select>
-            {hasActiveFilters && (
-              <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
-            )}
+              <label className="form-field-inline-label">
+                Hired from
+                <DatePicker
+                  value={filters.hiredFrom}
+                  onChange={(e) => setFilters({ ...filters, hiredFrom: e.target.value })}
+                />
+              </label>
+              <label className="form-field-inline-label">
+                Hired to
+                <DatePicker
+                  value={filters.hiredTo}
+                  onChange={(e) => setFilters({ ...filters, hiredTo: e.target.value })}
+                />
+              </label>
+              <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+                <option value="all">All statuses</option>
+                {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+              {hasActiveFilters && (
+                <button type="button" onClick={() => setFilters(emptyFilters)}>Clear filters</button>
+              )}
+            </div>
+            <div className="table-toolbar-actions">
+              <button type="button" onClick={openCreateModal}>Add staff</button>
+            </div>
           </div>
         </PageCard.Header>
 

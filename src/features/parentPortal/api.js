@@ -15,6 +15,16 @@ export async function fetchChildBills(studentId) {
   return data;
 }
 
+export async function initializeFeePayment(studentId) {
+  const { data } = await apiClient.post(`/api/v1/parent/children/${studentId}/bills/pay`);
+  return data;
+}
+
+export async function verifyFeePayment(reference) {
+  const { data } = await apiClient.get(`/api/v1/parent/billing/verify/${reference}`);
+  return data;
+}
+
 export async function fetchChildLevies(studentId) {
   const { data } = await apiClient.get(`/api/v1/parent/children/${studentId}/levies`);
   return data;

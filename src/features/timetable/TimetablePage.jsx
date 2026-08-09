@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchClassTimetable, saveClassTimetable } from './api';
 import { fetchClasses, fetchAcademicYears, fetchTerms } from '../academic/api';
+import { fetchSubjects } from '../subjects/api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { GridIcon } from '../../app/AppLayout';
+import { ChevronIcon, GridIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const DAYS = [
@@ -22,6 +23,7 @@ function cellKey(dayOfWeek, periodId) {
 }
 
 export function TimetablePage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -31,6 +33,7 @@ export function TimetablePage() {
   const [academicYearId, setAcademicYearId] = useState('');
 
   const { data: classes = EMPTY_ARRAY } = useQuery({ queryKey: ['classes'], queryFn: () => fetchClasses() });
+  const { data: allSubjects = EMPTY_ARRAY } = useQuery({ queryKey: ['subjects'], queryFn: fetchSubjects });
   const { data: academicYears = EMPTY_ARRAY } = useQuery({ queryKey: ['academic-years'], queryFn: fetchAcademicYears });
   const { data: terms = EMPTY_ARRAY } = useQuery({
     queryKey: ['terms', academicYearId],
@@ -79,7 +82,10 @@ export function TimetablePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timetable]);
 
-  const noTeachersAssigned = !!classId && !isLoading && subjectTeachers.length === 0;
+  // A class can build a timetable as long as it has either subject teachers
+  // (Teacher Assignments) or a class teacher who can cover slots directly —
+  // only a class with neither has nothing to build from.
+  const noTeachersAssigned = !!classId && !isLoading && subjectTeachers.length === 0 && classTeachers.length === 0;
 
   const saveMutation = useMutation({
     mutationFn: saveClassTimetable,
@@ -117,11 +123,31 @@ export function TimetablePage() {
     return options;
   };
 
+  // Subjects with their own subject teacher, plus — only when there's a
+  // class teacher available to cover the rest — every other subject in the
+  // school, so a class with no subject teachers assigned yet can still be
+  // scheduled entirely off its class teacher.
+  const subjectOptions = useMemo(() => {
+    const options = subjectTeachers
+      .filter((st) => st.Subject)
+      .map((st) => ({ id: st.subjectId, name: st.Subject.name, teacherLabel: st.Staff?.fullName }));
+    if (classTeacherOptions.length > 0) {
+      const covered = new Set(options.map((o) => o.id));
+      allSubjects.forEach((s) => {
+        if (!covered.has(s.id)) options.push({ id: s.id, name: s.name, teacherLabel: null });
+      });
+    }
+    return options;
+  }, [subjectTeachers, classTeacherOptions, allSubjects]);
+
   const colorBySubjectId = useMemo(() => {
     const map = new Map();
     subjectTeachers.forEach((st) => map.set(st.subjectId, st.Subject?.color || FALLBACK_COLOR));
+    allSubjects.forEach((s) => {
+      if (!map.has(s.id)) map.set(s.id, s.color || FALLBACK_COLOR);
+    });
     return map;
-  }, [subjectTeachers]);
+  }, [subjectTeachers, allSubjects]);
 
   const slotByCell = useMemo(() => {
     const map = new Map();
@@ -135,9 +161,10 @@ export function TimetablePage() {
       setDrafts((prev) => ({ ...prev, [key]: null }));
       return;
     }
-    // Defaults to the subject's own teacher — the picker below lets it be
-    // overridden to one of the class teachers instead.
-    const defaultStaffId = subjectTeacherBySubjectId.get(subjectId)?.staffId || null;
+    // Defaults to the subject's own teacher if it has one, otherwise the
+    // first available class teacher — the picker below lets it be
+    // overridden to any of the class teachers instead.
+    const defaultStaffId = teacherOptionsForSubject(subjectId)[0]?.staffId || null;
     setDrafts((prev) => ({ ...prev, [key]: { subjectId, staffId: defaultStaffId } }));
   };
 
@@ -167,51 +194,28 @@ export function TimetablePage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <GridIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card page-header-card-compact${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><GridIcon /></span>
+        <div className="page-header-text">
           <h2>Timetable</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Build a class's weekly schedule from the subjects and teachers already set up in Teacher Assignments. Each
             period defaults to that subject's own teacher, but can be handed to one of the class's class teachers
-            instead. Saving replaces the whole week for this class at once, and a teacher already booked into another
-            class at the same day and period is blocked. Set up the bell schedule under Timetable Periods first if you
+            instead — a class teacher can also directly cover a subject that has no subject teacher assigned yet.
+            Saving replaces the whole week for this class at once, and a teacher already booked into another class at
+            the same day and period is blocked. Set up the bell schedule under Timetable Periods first if you
             haven&apos;t already.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <div className="row-actions">
-            {showContent && (
-              <div className="tabs" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={view === 'grid'}
-                  className={`tab-button${view === 'grid' ? ' active' : ''}`}
-                  onClick={() => setView('grid')}
-                >
-                  Grid
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={view === 'calendar'}
-                  className={`tab-button${view === 'calendar' ? ' active' : ''}`}
-                  onClick={() => setView('calendar')}
-                >
-                  Calendar
-                </button>
-              </div>
-            )}
-            {showContent && view === 'grid' && (
-              <button type="button" onClick={handleSave} disabled={saveMutation.isPending}>
-                {saveMutation.isPending ? 'Saving…' : 'Save timetable'}
-              </button>
-            )}
-          </div>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">
@@ -238,6 +242,35 @@ export function TimetablePage() {
             <p className="form-field-static">{classTeacherNames}</p>
           </div>
         )}
+        <div className="page-header-actions">
+          {showContent && (
+            <div className="tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === 'grid'}
+                className={`tab-button${view === 'grid' ? ' active' : ''}`}
+                onClick={() => setView('grid')}
+              >
+                Grid
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === 'calendar'}
+                className={`tab-button${view === 'calendar' ? ' active' : ''}`}
+                onClick={() => setView('calendar')}
+              >
+                Calendar
+              </button>
+            </div>
+          )}
+          {showContent && view === 'grid' && (
+            <button type="button" onClick={handleSave} disabled={saveMutation.isPending}>
+              {saveMutation.isPending ? 'Saving…' : 'Save timetable'}
+            </button>
+          )}
+        </div>
       </div>
 
       {!classId ? (
@@ -246,8 +279,8 @@ export function TimetablePage() {
         <p>Loading…</p>
       ) : noTeachersAssigned ? (
         <p className="cell-muted">
-          This class has no subject teachers assigned yet. Set them up in Teacher Assignments before building a
-          timetable.
+          This class has no subject teachers or class teacher assigned yet. Set at least one of them up in Teacher
+          Assignments before building a timetable.
         </p>
       ) : periods.length === 0 ? (
         <p className="cell-muted">No timetable periods have been set up yet — add them under Timetable Periods first.</p>
@@ -290,9 +323,9 @@ export function TimetablePage() {
                             disabled={saveMutation.isPending}
                           >
                             <option value="">— Free —</option>
-                            {subjectTeachers.map((st) => (
-                              <option key={st.subjectId} value={st.subjectId}>
-                                {st.Subject?.name} ({st.Staff?.fullName})
+                            {subjectOptions.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.name} ({s.teacherLabel || 'class teacher'})
                               </option>
                             ))}
                           </select>

@@ -6,15 +6,14 @@ import { NewPaymentModal } from './NewPaymentModal';
 import { EditPaymentModal } from './EditPaymentModal';
 import { ReceiptPreviewModal } from './ReceiptPreviewModal';
 import { RevisionHistoryModal } from './RevisionHistoryModal';
+import { DatePicker } from '../../components/DatePicker';
 import { formatDate } from '../../lib/formatDate';
 import { formatGHS } from '../../lib/formatCurrency';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { useAuth } from '../../store/AuthContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import {
-  CardIcon, EyeIcon, PencilIcon, HistoryIcon, TrashIcon,
-} from '../../app/AppLayout';
+import { EyeIcon, PencilIcon, HistoryIcon, TrashIcon, CardIcon, ChevronIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -25,6 +24,7 @@ function issuedByLabel(payment) {
 }
 
 export function FeePaymentsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const confirm = useConfirm();
   const { user, hasRole } = useAuth();
@@ -93,20 +93,24 @@ export function FeePaymentsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <CardIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><CardIcon /></span>
+        <div>
           <h2>Fee Payments</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Payments recorded for the selected period. A receipt is generated automatically and sent
             to the student&apos;s parents by SMS and email, with the full receipt attached to the email as a PDF.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <button type="button" onClick={() => setNewPaymentOpen(true)}>New payment</button>
-        </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -121,12 +125,15 @@ export function FeePaymentsPage() {
             />
             <div className="fee-payments-date-range">
               <label htmlFor="fee-payments-from">From</label>
-              <input id="fee-payments-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <DatePicker id="fee-payments-from" value={from} onChange={(e) => setFrom(e.target.value)} />
               <span className="fee-payments-date-sep">–</span>
               <label htmlFor="fee-payments-to">To</label>
-              <input id="fee-payments-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+              <DatePicker id="fee-payments-to" value={to} onChange={(e) => setTo(e.target.value)} />
               <button type="button" onClick={handleToday}>Today</button>
             </div>
+          </div>
+          <div className="page-header-actions">
+            <button type="button" onClick={() => setNewPaymentOpen(true)}>New payment</button>
           </div>
         </PageCard.Header>
 

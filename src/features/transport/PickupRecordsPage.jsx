@@ -3,8 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchVehicles, fetchPickupRecord, savePickupRecord } from './api';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { InboxDownIcon } from '../../app/AppLayout';
 import { PageCard } from '../../components/PageCard';
+import { ChevronIcon, InboxDownIcon } from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
 
 const EMPTY_ARRAY = [];
 const STATUSES = [
@@ -20,6 +21,7 @@ function today() {
 // no separate driver login (see plan decision). Same "locked once saved"
 // shape as AttendanceRegisterPage, vehicleId in place of classId.
 export function PickupRecordsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -101,18 +103,25 @@ export function PickupRecordsPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <InboxDownIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><InboxDownIcon /></span>
+        <div className="page-header-text">
           <h2>Pickup Records</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Record which enrolled students the driver actually picked up when the vehicle arrives at school. A student is
             locked once saved for the day — only students not yet marked stay editable. A student marked missed still
             shows up in their pickup history, so the record stays honest either way.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <PageCard>
@@ -129,7 +138,7 @@ export function PickupRecordsPage() {
             </div>
             <div className="form-field">
               <label htmlFor="pickup-record-date">Date</label>
-              <input id="pickup-record-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              <DatePicker id="pickup-record-date" value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
           </div>
         </PageCard.Header>

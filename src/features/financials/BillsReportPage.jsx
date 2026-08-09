@@ -8,7 +8,7 @@ import { loadImageAsDataUrl } from './billPdf';
 import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import { DocumentCheckIcon } from '../../app/AppLayout';
+import { ChevronIcon, DocumentCheckIcon } from '../../app/AppLayout';
 
 const emptyScope = { academicYearId: '', termId: '', levelId: 'all', classId: 'all' };
 
@@ -21,6 +21,7 @@ function printReport() {
 }
 
 export function BillsReportPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user } = useAuth();
   const toast = useToast();
 
@@ -113,17 +114,24 @@ export function BillsReportPage() {
 
   return (
     <div>
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <DocumentCheckIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><DocumentCheckIcon /></span>
+        <div className="page-header-text">
           <h2 className="report-page-title">Bills Report</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             Generate a printable, downloadable PDF report of confirmed bills for a term, optionally scoped to a level or
             class. Provisional (not yet confirmed) bills are excluded, since they haven&apos;t posted to any ledger yet.
           </p>
         </div>
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
       </div>
 
       <div className="fee-amount-scope-row">

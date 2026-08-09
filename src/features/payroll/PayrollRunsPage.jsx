@@ -16,9 +16,8 @@ import { useAuth } from '../../store/AuthContext';
 import { useToast } from '../../store/ToastContext';
 import { useConfirm } from '../../store/ConfirmContext';
 import { getErrorMessage } from '../../lib/errorMessage';
-import {
-  PlayCircleIcon, EyeIcon, InboxDownIcon, SendIcon,
-} from '../../app/AppLayout';
+import { DatePicker } from '../../components/DatePicker';
+import { EyeIcon, InboxDownIcon, SendIcon, PlayCircleIcon, ChevronIcon } from '../../app/AppLayout';
 
 const EMPTY_ARRAY = [];
 const emptyForm = { payPeriodStart: '', payPeriodEnd: '', payPeriodLabel: '' };
@@ -30,6 +29,7 @@ const STATUS_BADGE_CLASS = { DRAFT: 'badge-status-open', APPROVED: 'badge-status
 // the payroll liability in the GL) -> Pay (cash actually leaves an
 // account) — mirrors the expense approve/mark-paid two-step split.
 export function PayrollRunsPage() {
+  const [headerExpanded, setHeaderExpanded] = useState(true);
   const { user, hasRole } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
@@ -558,41 +558,49 @@ export function PayrollRunsPage() {
 
   return (
     <div className="accounting-page">
-      <div className="dashboard-hero">
-        <div className="dashboard-hero-icon" aria-hidden="true">
-          <PlayCircleIcon />
-        </div>
-        <div className="dashboard-hero-body">
+      <div className={`page-header-card${headerExpanded ? '' : ' collapsed'}`}>
+        <span className="page-header-icon" aria-hidden="true"><PlayCircleIcon /></span>
+        <div>
           <h2>Payroll Runs</h2>
-          <p className="dashboard-subhead">
+          <p className="page-subhead">
             One payslip per staff member with an active salary structure, for the pay period you choose. A run moves
             from Draft to Approved to Paid; approving locks in the figures before any payment is recorded against it.
           </p>
         </div>
-        <div className="dashboard-hero-actions">
-          <div className="row-actions">
-            <button type="button" onClick={() => setShowHistory((v) => !v)}>
-              {showHistory ? 'Hide history' : 'View history'}
+        <button
+          type="button"
+          className="page-header-toggle"
+          onClick={() => setHeaderExpanded((v) => !v)}
+          aria-expanded={headerExpanded}
+          aria-label={headerExpanded ? 'Collapse header' : 'Expand header'}
+        >
+          <ChevronIcon open={headerExpanded} />
+        </button>
+      </div>
+
+      <div className="table-toolbar">
+        <div className="table-toolbar-actions">
+          <button type="button" onClick={() => setShowHistory((v) => !v)}>
+            {showHistory ? 'Hide history' : 'View history'}
+          </button>
+          {canManageRuns ? (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveRevealed(true);
+                setShowForm((v) => !v);
+              }}
+            >
+              {showForm ? 'Cancel' : 'New payroll run'}
             </button>
-            {canManageRuns ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveRevealed(true);
-                  setShowForm((v) => !v);
-                }}
-              >
-                {showForm ? 'Cancel' : 'New payroll run'}
-              </button>
-            ) : (
-              // ACCOUNTANT/HEAD_TEACHER can't create a run, but still need a
-              // way to reveal the Draft/Approved list (e.g. an accountant
-              // paying an already-approved run) without the create-run button.
-              <button type="button" onClick={() => setActiveRevealed((v) => !v)}>
-                {activeRevealed ? 'Hide current runs' : 'View current runs'}
-              </button>
-            )}
-          </div>
+          ) : (
+            // ACCOUNTANT/HEAD_TEACHER can't create a run, but still need a
+            // way to reveal the Draft/Approved list (e.g. an accountant
+            // paying an already-approved run) without the create-run button.
+            <button type="button" onClick={() => setActiveRevealed((v) => !v)}>
+              {activeRevealed ? 'Hide current runs' : 'View current runs'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -609,11 +617,11 @@ export function PayrollRunsPage() {
           </div>
           <div className="form-field">
             <label htmlFor="run-start">Period start</label>
-            <input id="run-start" type="date" value={form.payPeriodStart} onChange={(e) => setForm({ ...form, payPeriodStart: e.target.value })} />
+            <DatePicker id="run-start" value={form.payPeriodStart} onChange={(e) => setForm({ ...form, payPeriodStart: e.target.value })} />
           </div>
           <div className="form-field">
             <label htmlFor="run-end">Period end</label>
-            <input id="run-end" type="date" value={form.payPeriodEnd} onChange={(e) => setForm({ ...form, payPeriodEnd: e.target.value })} />
+            <DatePicker id="run-end" value={form.payPeriodEnd} onChange={(e) => setForm({ ...form, payPeriodEnd: e.target.value })} />
           </div>
           <button type="submit" disabled={createMutation.isPending}>
             {createMutation.isPending ? 'Creating…' : 'Create run'}
